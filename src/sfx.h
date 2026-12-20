@@ -2,9 +2,8 @@
 #define SFX_H
 #include <genesis.h>
 
-/* MGF's sound effects (its gen/sfx_ids.h). They will be PCM on the Genesis
- * (XGM2 plays PCM through FM6; gtools/generate_sfx.py, to come): for now
- * these are silent. */
+/* MGF's sound effects (its gen/sfx_ids.h), played as PCM samples that
+ * gtools/generate_sfx.py renders from its OPL2 streams (sfx.c). */
 enum
 {
     SFX_VULCAN,

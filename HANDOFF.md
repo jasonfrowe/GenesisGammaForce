@@ -1,13 +1,15 @@
-# Handoff — 2026-12-20 (milestone 2 in progress: stage 1 playable, committed)
+# Handoff — 2026-12-20 (end of session: milestone 2 done, stage 1 playable with music and sound)
 
 ## State
 - Stage 1 plays: title (stage select, boss rush), the stage's waves and ground units, the warning,
-  GAMMA CORE, results, the next stage, game over. Music by XGM2 (`res/resources.res`, 19 tracks).
+  GAMMA CORE, results (Victory, or the jingle if the boss escaped), the next stage, game over.
+  Music by XGM2 (`res/resources.res`, 20 tracks). Sound effects: MGF's 18, rendered from its OPL2
+  streams to PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - Ported from MGF, keeping its names: player, shots, bullets, enemies, stage, targets, fx, score,
   boss, boss1, util, main's states. Bosses 2-9 are NULL in `stage_defs`: those stages end after the
   warning.
 - New for the Genesis: `pftext.c` (sprite text), `overlay.c` (the shared 160 tiles), `hud_gfx`
-  (panel tiles for digits, icons, gems, portrait), `music.c`, `sfx.c` (silent stubs). The VRAM plan
+  (panel tiles for digits, icons, gems, portrait), `music.c`, `sfx.c`. The VRAM plan
   and the decisions are in docs/PLAN.md.
 - `gtools/import_mgf.py` also writes the sprite sheets and layouts, enemy art per stage, waves and
   ground units, boss art and wreck copies, portraits, the logo, `gen/tables.c`, and the `resident`
@@ -18,11 +20,12 @@
   - Test hooks: `test_god` (poke 1), `first_stage` (9 = boss rush), `lag_at[8]`, `frame_end_max`,
     `prof_line[4]`, `spr_dropped`, `pft_missing`, `enemy_no_art`.
 
-## Next (milestone 2)
-1. PCM sfx: `gtools/generate_sfx.py` (MGF's `music/sfx` list), rescomp `WAV`, XGM2 on FM6; fill in `sfx.c`.
-2. A Victory track (MGF's is hand-made OPL2): results after a destroyed boss.
-3. Look at it in an interactive MAME (sword, hyper sword, homing and combos haven't had eyes on them yet).
-4. Push (main is ahead of origin).
+## Next
+1. Play-test stage 1 by hand (`mame genesis -ctrl1 md6button -cart out/rom.bin -window`). The sword,
+   hyper sword, homing and combos haven't had eyes on them. Check the effects' level against the music:
+   with the vulcan held they come out about 3-4 times the music's loudness (`GAIN` in generate_sfx.py).
+   Master Victory in Furnace if wanted (`music/fur/Victory.fur`).
+2. Milestone 3: stages 2-9 (docs/PLAN.md), starting with the boss VRAM overruns on stages 2 and 5.
 
 ## Backlog
 - Speed: the boss fight is at the edge of the frame. Bullets are the most costly (34 lines a frame on average,

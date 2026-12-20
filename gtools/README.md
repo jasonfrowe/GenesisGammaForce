@@ -14,6 +14,29 @@ the colours that moved far. `--preview out/preview` writes MGF-beside-Genesis PN
 .venv/bin/python gtools/import_mgf.py --preview out/preview
 ```
 
+## Sound effects: `generate_sfx.py`
+
+MegaGammaForce's effects are OPL2 register streams (its `music/sfx/<name>.vgm`). This renders each
+through Nuked OPL2 Lite (`opl2render/`, built with `cc` into `out/`), trims and fades the tail,
+resamples to 13300 Hz and writes `res/sfx/<name>.wav`; `res/resources.res` lists them as rescomp
+`WAV ... XGM2`. One gain (`GAIN`) for all keeps MGF's balance; `MAX_SECONDS` caps the long ones.
+The game plays them on XGM2's PCM channels 2 (player) and 3 (enemies), mixed on FM6.
+
+```sh
+.venv/bin/python gtools/generate_sfx.py
+```
+
+## Hand-made tracks: `arrange_fur.py`
+
+MegaGammaForce's Victory was written by hand in Furnace (OPL2), not composed, but on the
+composer's channels and bank numbers. `arrange_fur.py` reads it (`musicgen/furreader.py`) and runs
+it through the same arranger: `music/fur/Victory.fur`, `res/music/Victory.vgm`. As with the composed
+tracks, once mastered, rerun only with `--scratch`.
+
+```sh
+python3 gtools/arrange_fur.py Victory
+```
+
 ## Music: `generate_music.py`
 
 MegaGammaForce's composer (`musicgen/compose.py`, `silvergun.py`, `arcade.py`, `tracks.py`,

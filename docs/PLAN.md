@@ -54,6 +54,12 @@ story and the things around the game.
   At most 2 rows render per frame.
 - **Colours:** the hit flash is PAL0, MGF's white FLASH (PAL1 for the player). A boss's wreck art
   is a copy in PAL1.
+- **Sound effects** are MGF's own: its OPL2 streams rendered through Nuked OPL2 Lite to 13.3 kHz
+  PCM (`gtools/generate_sfx.py`), not new Furnace instruments. XGM2 plays them on PCM channels 2
+  (player) and 3 (enemies) with MGF's priorities. Its rule, where a lower priority never cuts off a
+  higher one, is XGM2's too.
+- **Victory** is MGF's hand-made module, read and run through the same arranger as the composed
+  tracks (`gtools/arrange_fur.py`).
 - **Speed:** HUD cells are written straight to the VDP's data port. Bullets and shots write their
   sprite entries through one pointer; the target boxes are packed for hit tests. No divides in the
   frame.
@@ -110,8 +116,8 @@ goes on plane B instead.
 | Sprites and tiles | `gtools/import_mgf.py`: MGF's `images/` PNGs → palette-mapped PNGs → rescomp `SPRITE`/`TILESET` |
 | Stage maps | MGF `map.bin` (16x16 metatiles, 12 columns) streamed into plane B a row at a time as it scrolls. Same for the sky layer and hulls on plane A |
 | Waves, ground units, masks | MGF `script.bin` and `src/gen/*.h` tables, used as they are |
-| Music | Done: 19 tracks. To add: AGF's 4 story tunes from their seeds, and Victory |
-| Sound effects | XGM2 effects are PCM only. `gtools/generate_sfx.py` makes them as FM instruments in Furnace and renders them to 8-bit WAVs (rescomp `WAV`, `XGM2` driver). MGF's sfx list is the menu |
+| Music | Done: 19 tracks and Victory. To add: AGF's 4 story tunes from their seeds |
+| Sound effects | Done: MGF's 18, rendered from its OPL2 streams to PCM (`gtools/generate_sfx.py`, rescomp `WAV`, `XGM2`) |
 | Cutscenes | AGF's `script.txt` as it is. Pictures: AGF's 160x96 panels widened to 320x96 and recoloured first; redrawn at full Genesis resolution later. Portraits likewise |
 | Save | Battery SRAM (SGDK `SRAM_*`): high scores and RUSH HI |
 
