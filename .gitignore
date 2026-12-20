@@ -6,3 +6,10 @@ __pycache__/
 ._*
 # rescomp dependency file (regenerated each build)
 res/*.d
+music/scratch/
+*.xgc.tmp
+*.tmp.vgm
+# MAME run outside tools/play.sh
+/cfg/
+/nvram/
+/snap/

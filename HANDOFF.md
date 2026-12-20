@@ -11,8 +11,16 @@
    planes A/B + window for HUD, 80 sprites / 20 per line), what MegaGammaForce's `gtools` can be reused for.
 2. Asset pipeline: convert `images/` to indexed PNGs rescomp accepts; stage maps → MAP/TILEMAP resources.
 3. Player + Vulcan/Homing/Spread on a scrolling stage 1 with A/B/C + X/Y/Z combos (6-button).
-4. Music: re-export Furnace songs for Genesis (YM2612+PSG) → XGM2; sfx as PCM or PSG.
+4. Music: the generator works (`gtools/generate_music.py`); no tracks kept yet. Pick styles/seeds per track
+   (MegaGammaForce's `gtools/music_manifest.json` has its seeds), keep them, master in Furnace, wire XGM2_play.
+   Sfx: PCM through XGM2 (channels 2-3; FM6 is the DAC).
 5. Story: cutscene engine (portrait + teletype text) fed from AtariGammaForce `storyboard/script.txt`.
+
+## Music generator (2026-12-19)
+- All 19 tracks from MegaGammaForce's manifest generated, exported and converted by xgm2tool. A test ROM
+  playing Stage 1 via XGM2 matched Furnace's own render (envelope correlation 0.98, no dropouts).
+- Patches: 103 Furnace-library .fui files in `gtools/musicgen/fui/`, macros kept (the drums are arp sweeps).
+- Known: snares render ~half as loud as kicks; master in Furnace.
 
 ## Notes
 - First `tools/build.sh` must be serial (it is): with `make -j`, C files can compile before `res/resources.h` exists.

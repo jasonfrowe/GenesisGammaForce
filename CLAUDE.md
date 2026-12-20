@@ -5,8 +5,7 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 ## Sources to port from
 - `../../rp6502/MegaGammaForce` (C, llvm-mos): **gameplay, graphics, music, 6-button controls.**
   `src/` game code (`boss1..9.c`, `shots.c`, `player.c`, `stage.c`…), `src/gen/` stage data,
-  `images/` art (`images/stageN/`), `gtools/` art/music generators, `music/*.vgm` (OPL: must be
-  re-made for YM2612+PSG from Furnace sources in `music/fur_levels`), `music/sfx`.
+  `images/` art (`images/stageN/`), `gtools/` art generators, `music/` (OPL2: not usable here), `music/sfx`.
 - `../../Atari7800/AtariGammaForce`: **story.** `storyboard/` (narrative bible, character sheets,
   `script.txt` cutscene text, `panels/` pictures), cutscene before every stage + epilogue, high scores, jukebox.
 - `../MySegaGame`: an earlier SGDK game of mine (XGM2 music/PCM sfx, sprites, HUD): working SGDK examples.
@@ -23,9 +22,16 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - Interactive (only when asked): `mame genesis -ctrl1 md6button -cart out/rom.bin -window`.
 - SGDK docs/headers: `../SGDK/inc`, samples `../SGDK/sample` (e.g. `game/sonic`, `snd/sound-test`).
 
+## Music
+- `python3 gtools/generate_music.py` (see `gtools/README.md`): MegaGammaForce's composer (same seeds →
+  same notes) arranged for YM2612+PSG with Furnace-library patches → `music/fur/<Track>.fur` (the user
+  masters these in Furnace) + `res/music/<Track>.vgm` (rescomp `XGM2`). Try ideas with `--scratch`.
+- Never regenerate a track without `--scratch` once the user has mastered it: it overwrites the .fur and .vgm.
+- Music must leave FM6 free (XGM2 plays PCM sfx through it). Check audio by recording (see HANDOFF.md).
+
 ## Layout
 - `src/` C, `inc/` headers, `res/*.res` rescomp resources (PNG/VGM/WAV), `src/boot/` ROM header (edit `rom_head.c`).
-- `tools/` build, play, setup; `tests/` play scripts.
+- `tools/` build, play, setup; `tests/` play scripts; `gtools/` asset generators (music); `music/fur/` Furnace sources.
 
 ## Conventions
 - Commit style: one-line imperative subject naming the area ("Stage 1: ...", "Tools: ..."), prose body on why.
