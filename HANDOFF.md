@@ -1,23 +1,24 @@
 # Handoff — 2026-12-19
 
 ## State
-- Repo created: SGDK skeleton only. `src/main.c` is a placeholder (title text + live 6-button pad readout).
+- SGDK skeleton, music pipeline and the 19 draft tracks. `src/main.c` is a placeholder (title text + live 6-button pad readout).
 - Toolchain on this Mac: SGDK v2.11 (`../SGDK`, libmd rebuilt), m68k-elf-gcc 13.2.0 (`../toolchain/m68k-gcc13`),
   Homebrew binutils/openjdk/MAME 0.289; env in `../sgdk-env.sh`. `tools/setup_macos.sh` redoes all of it.
 - Verified: `../MySegaGame` builds and runs headless with music (checked by recording audio with `-wavwrite`).
 
 ## Next
-1. Plan the port in `docs/DESIGN.md`: Picocomputer → Genesis video mapping (320×224, 4×16-color palettes,
-   planes A/B + window for HUD, 80 sprites / 20 per line), what MegaGammaForce's `gtools` can be reused for.
-2. Asset pipeline: convert `images/` to indexed PNGs rescomp accepts; stage maps → MAP/TILEMAP resources.
-3. Player + Vulcan/Homing/Spread on a scrolling stage 1 with A/B/C + X/Y/Z combos (6-button).
-4. Music: the generator works (`gtools/generate_music.py`); no tracks kept yet. Pick styles/seeds per track
-   (MegaGammaForce's `gtools/music_manifest.json` has its seeds), keep them, master in Furnace, wire XGM2_play.
-   Sfx: PCM through XGM2 (channels 2-3; FM6 is the DAC).
-5. Story: cutscene engine (portrait + teletype text) fed from AtariGammaForce `storyboard/script.txt`.
+The plan is `docs/PLAN.md` (sources, hardware mapping, decisions, milestones). Milestone 1, the engine:
+1. `gtools/import_mgf.py`: MegaGammaForce's PNGs → the four Genesis palettes (report lost colours).
+2. Screen layout: H40, HUD on plane B side columns (high priority, column vscroll 0), ground on plane B,
+   sky layer on plane A with parallax; stage 1's map streamed a row at a time.
+3. Sprite list with the budget (80, 20 a line), priority groups that rotate on overflow; 6-button input
+   as decided (A/B/C guns, chords for combos, X sword, Y hyper).
+4. Test: stage 1 scrolls to the boss with no lag frames (a lag counter read by a play script).
+Music: 19 tracks kept (MegaGammaForce's seeds), not yet mastered or wired up (`XGM2_play`). Still to make:
+AtariGammaForce's 4 story tunes (seeds in its `tools/music_manifest.json`), Victory, PCM sfx.
 
 ## Music generator (2026-12-19)
-- All 19 tracks from MegaGammaForce's manifest generated, exported and converted by xgm2tool. A test ROM
+- All 19 tracks from MegaGammaForce's manifest are kept in `music/fur` + `res/music` (266 KB as XGM2). A test ROM
   playing Stage 1 via XGM2 matched Furnace's own render (envelope correlation 0.98, no dropouts).
 - Patches: 103 Furnace-library .fui files in `gtools/musicgen/fui/`, macros kept (the drums are arp sweeps).
 - Known: snares render ~half as loud as kicks; master in Furnace.

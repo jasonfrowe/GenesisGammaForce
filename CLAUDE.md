@@ -30,7 +30,7 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - Music must leave FM6 free (XGM2 plays PCM sfx through it). Check audio by recording (see HANDOFF.md).
 
 ## Layout
-- `src/` C, `inc/` headers, `res/*.res` rescomp resources (PNG/VGM/WAV), `src/boot/` ROM header (edit `rom_head.c`).
+- `docs/PLAN.md` the port plan and decisions. `src/` C, `inc/` headers, `res/*.res` rescomp resources (PNG/VGM/WAV), `src/boot/` ROM header (edit `rom_head.c`).
 - `tools/` build, play, setup; `tests/` play scripts; `gtools/` asset generators (music); `music/fur/` Furnace sources.
 
 ## Conventions
