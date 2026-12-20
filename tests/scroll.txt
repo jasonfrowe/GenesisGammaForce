@@ -1,0 +1,20 @@
+# Milestone 1: stage 1 scrolls to its loop with no lag frames; the ship flies and banks.
+# tools/play.sh tests/scroll.txt
+60 snap start
+120 press P1 Left
+150 snap bank_left
+151 release P1 Left
+200 press P1 Up
+260 release P1 Up
+300 press P1 Right
+330 snap bank_right
+331 release P1 Right
+1500 snap mid
+4700 snap looping
+4705 peek {bg_distance} 2
+4705 peek {lag_frames} 2
+4705 peek {spr_count} 1
+4705 peek {cpu_peak} 2
+6000 snap after_loop
+6000 peek {lag_frames} 2
+6001 exit

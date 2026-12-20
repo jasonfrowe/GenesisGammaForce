@@ -1,12 +1,22 @@
 #!/bin/sh
 # Run a ROM headless in MAME with a scripted input file (see tools/emu/play.lua).
 #   tools/play.sh script.txt [out_dir]   -> out_dir/*.png, out_dir/play.txt, out_dir/emu.log
+# {symbol} in the script becomes that symbol's address, from the ELF (ELF=path, default out/rom.out).
 # ROM=path overrides out/rom.bin. MAME_ARGS adds MAME options; HEADLESS=0 MAME_ARGS="-video bgfx" to watch.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+[ -f "$ROOT/../sgdk-env.sh" ] && . "$ROOT/../sgdk-env.sh"
 SCRIPT=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 OUT=${2:-$ROOT/out/play}
 ROMFILE=${ROM:-$ROOT/out/rom.bin}
 rm -rf "$OUT"; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
+if grep -q '{[A-Za-z_][A-Za-z0-9_]*}' "$SCRIPT"; then
+  ELFFILE=${ELF:-$ROOT/out/rom.out}
+  [ -f "$ELFFILE" ] || { echo "play.sh: no $ELFFILE for the script's {symbols}"; exit 1; }
+  m68k-elf-nm "$ELFFILE" | awk '{print "s/{" $3 "}/" $1 "/g"}' > "$OUT/.syms.sed"
+  sed -f "$OUT/.syms.sed" "$SCRIPT" > "$OUT/script.txt"; rm "$OUT/.syms.sed"
+  if grep -n '{[A-Za-z_][A-Za-z0-9_]*}' "$OUT/script.txt"; then echo "play.sh: unknown symbols above"; exit 1; fi
+  SCRIPT="$OUT/script.txt"
+fi
 # Snapshots go to a temp dir (MAME may add a <driver>/ level), then are flattened into OUT.
 SNAP="$OUT/.snap"
 # Headless must never touch the display: MAME on macOS defaults to full screen, and even with

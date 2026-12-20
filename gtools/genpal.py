@@ -1,0 +1,163 @@
+"""The Genesis palettes, and how MegaGammaForce's palettes map onto them.
+
+The Genesis has four palettes of 15 colours (entry 0 is transparent),
+3 bits a channel. MegaGammaForce has eleven resident palettes and five a
+stage, so the two shared ones are designed here by hand and every MGF
+palette entry is mapped to the nearest colour among those it may use.
+
+    PAL0 FIRE   player, shots, bullets, explosions, HUD text and panels
+    PAL1 ENEMY  enemies: shared metal and glow, and one 3-shade ramp per
+                chain colour (red, blue, yellow); gray enemies use metal.
+                Each chain colour is its own copy of the art.
+    PAL2 GROUND the stage's ground (MGF TILES, as it is)
+    PAL3 SKY    the stage's sky layer; during the boss, the boss and its hull
+"""
+
+import sys
+from pathlib import Path
+
+MGF = Path(__file__).resolve().parents[3] / "rp6502" / "MegaGammaForce"
+sys.path.insert(0, str(MGF / "gtools" / "art"))
+import palettes as P  # noqa: E402  (MegaGammaForce's palettes)
+
+T = None
+
+
+def L(r, g, b):
+    """A colour given in Genesis levels, 0-7 a channel."""
+    return (round(r * 255 / 7), round(g * 255 / 7), round(b * 255 / 7))
+
+
+FIRE = [
+    T,
+    L(0, 0, 1),  # 1 outline, HUD panel
+    L(1, 2, 3),  # 2 silver ramp (blue-gray), HUD border
+    L(3, 3, 4),  # 3
+    L(4, 5, 6),  # 4
+    L(6, 6, 7),  # 5
+    L(1, 3, 6),  # 6 blue: player accent, blue bullets
+    L(3, 6, 7),  # 7 light blue: canopy, cyan shots, blue bullets' glow
+    L(7, 7, 7),  # 8 white
+    L(6, 1, 4),  # 9 pink bullets
+    L(7, 4, 6),  # 10 pink light
+    L(7, 4, 1),  # 11 orange: engine, explosions, spread
+    L(7, 6, 2),  # 12 yellow
+    L(6, 1, 1),  # 13 red: trim, explosions
+    L(1, 6, 3),  # 14 green shots
+    L(4, 2, 7),  # 15 violet
+]
+
+ENEMY = [
+    T,
+    L(1, 0, 1),  # 1 outline
+    L(1, 1, 2),  # 2 metal (and gray enemies' armour)
+    L(3, 3, 4),  # 3
+    L(5, 5, 6),  # 4
+    L(3, 0, 1),  # 5 red ramp
+    L(6, 1, 1),  # 6
+    L(7, 4, 3),  # 7
+    L(0, 1, 4),  # 8 blue ramp
+    L(2, 4, 7),  # 9
+    L(5, 6, 7),  # 10
+    L(4, 3, 0),  # 11 yellow ramp
+    L(7, 6, 1),  # 12
+    L(7, 7, 4),  # 13
+    L(2, 7, 4),  # 14 green glow
+    L(7, 7, 7),  # 15 white
+]
+
+_SHARED_ENEMY = [1, 2, 3, 4, 14, 15]
+ENEMY_ALLOWED = {
+    "RED": _SHARED_ENEMY + [5, 6, 7],
+    "BLUE": _SHARED_ENEMY + [8, 9, 10],
+    "YELLOW": _SHARED_ENEMY + [11, 12, 13],
+    "GRAY": _SHARED_ENEMY,
+}
+
+# Which Genesis palette each MGF resident palette's art is drawn into.
+RESIDENT = {
+    "PLAYER": "FIRE",
+    "SHOTS": "FIRE",
+    "BULLET_PINK": "FIRE",
+    "BULLET_BLUE": "FIRE",
+    "EXPLOSION": "FIRE",
+    "HUD": "FIRE",
+}
+
+PAL_INDEX = {"FIRE": 0, "ENEMY": 1, "GROUND": 2, "SKY": 3}
+
+
+def level(v):
+    """An 8-bit channel to the Genesis's 3 bits."""
+    return min(7, (v * 7 + 127) // 255)
+
+
+def q(c):
+    return None if c is None else tuple(level(v) for v in c)
+
+
+def shown(c):
+    """What a Genesis colour looks like, 8 bits a channel (linear levels)."""
+    return None if c is None else tuple(round(v * 255 / 7) for v in q(c))
+
+
+def vdp(c):
+    """A colour as a VDP CRAM word: 0000 BBB0 GGG0 RRR0."""
+    if c is None:
+        return 0
+    r, g, b = q(c)
+    return (b << 9) | (g << 5) | (r << 1)
+
+
+def dist(a, b):
+    """Redmean colour distance, on 8-bit colours."""
+    rm = (a[0] + b[0]) / 2
+    dr, dg, db = a[0] - b[0], a[1] - b[1], a[2] - b[2]
+    return (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db
+
+
+def nearest(c, pal, allowed=None):
+    """Index in pal (never 0) closest to colour c, among allowed indices."""
+    idx = allowed or [i for i in range(1, len(pal)) if pal[i] is not None]
+    return min(idx, key=lambda i: dist(c, shown(pal[i])))
+
+
+def remap(src, pal, allowed=None, keep_zero=True):
+    """A 16-entry index map from MGF palette src into Genesis palette pal.
+    Entry 0 stays transparent unless keep_zero is False."""
+    m = []
+    for i, c in enumerate(src):
+        if c is None or (i == 0 and keep_zero):
+            m.append(0)
+        else:
+            m.append(nearest(c, pal, allowed))
+    return m
+
+
+def stage_palette(src):
+    """A stage's own palette (ground or sky), quantized as it is. Entry 0 is
+    kept: the ground's is the backdrop colour."""
+    return [shown(c) if c is not None else None for c in src]
+
+
+def report(name, src, pal, m):
+    """Lines describing how far each used colour moved."""
+    out = []
+    for i, c in enumerate(src):
+        if c is None or m[i] == 0:
+            continue
+        g = shown(pal[m[i]])
+        d = dist(c, g) ** 0.5
+        if d > 60:
+            out.append(f"  {name}[{i}] {c} -> {m[i]} {g}  (moved {d:.0f})")
+    return out
+
+
+def resident_maps():
+    """Index maps for every MGF resident palette, keyed by its name."""
+    maps = {}
+    for name, target in RESIDENT.items():
+        maps[name] = remap(getattr(P, name), FIRE)
+    for col, allowed in ENEMY_ALLOWED.items():
+        maps["ENEMY_" + col] = remap(getattr(P, "ENEMY_" + col), ENEMY, allowed)
+    return maps

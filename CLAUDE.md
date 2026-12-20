@@ -14,13 +14,21 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - `tools/build.sh` → `out/rom.bin` (log `out/build.log`). Sources `../sgdk-env.sh` itself.
   Toolchain: `tools/setup_macos.sh` (SGDK v2.11 in `../SGDK`, m68k-elf-gcc **13.2** in `../toolchain`).
   Never use GCC ≥15/16: GCC 16 miscompiles SGDK (Z80 driver loads 1 byte off → no sound).
-- Headless: `tools/play.sh tests/smoke.txt [out_dir]` → `out/play/*.png` + `play.txt` (MAME `genesis`,
+- `PROFILE=1 tools/build.sh`: a test build with extra counters (sprites per line).
+- Headless: `tools/play.sh tests/scroll.txt [out_dir]` → `out/play/*.png` + `play.txt` (MAME `genesis`,
   6-button pad, ~10× speed). Script format (`<frame> press|release|tap|snap|peek|poke|pc|exit`) is at
-  the top of `tools/emu/play.lua`. RAM is `$FF0000`–`$FFFFFF`. Look at the PNGs to check a change.
+  the top of `tools/emu/play.lua`; `{symbol}` becomes its address. Pokes are hex. Look at the PNGs.
 - Never run MAME headless without `tools/play.sh` (or its SDL dummy-driver env + `-window`):
   it goes full screen over the user's display.
 - Interactive (only when asked): `mame genesis -ctrl1 md6button -cart out/rom.bin -window`.
 - SGDK docs/headers: `../SGDK/inc`, samples `../SGDK/sample` (e.g. `game/sonic`, `snd/sound-test`).
+
+## Art
+- `.venv/bin/python gtools/import_mgf.py [--preview out/preview]` (venv: `python3 -m venv .venv &&
+  .venv/bin/pip install -r gtools/requirements.txt`) runs MegaGammaForce's own art generators and writes
+  `src/gen/*.c/.h` (committed; never edit by hand). Palettes are designed in `gtools/genpal.py`.
+- Four palettes: PAL0 FIRE (player, shots, bullets, fx, HUD), PAL1 ENEMY, PAL2 stage ground, PAL3 stage
+  sky / boss. VRAM tile layout is `src/vram.h`.
 
 ## Music
 - `python3 gtools/generate_music.py` (see `gtools/README.md`): MegaGammaForce's composer (same seeds →

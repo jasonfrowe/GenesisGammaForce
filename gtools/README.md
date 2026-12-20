@@ -1,6 +1,18 @@
 # gtools: asset generators
 
-Not part of the build: run by hand. Python 3 standard library only.
+Not part of the build: run by hand. Music: Python 3 standard library only. Art: the repo's
+`.venv` (Pillow, numpy; `gtools/requirements.txt`).
+
+## Art: `import_mgf.py`
+
+Runs MegaGammaForce's own art generators (its `gtools/art`, found at `../../rp6502/MegaGammaForce`)
+and writes `src/gen/`: Genesis 4bpp tiles as C arrays, maps, palettes and the stage table.
+`genpal.py` holds the four Genesis palettes and maps MegaGammaForce's colours onto them; it prints
+the colours that moved far. `--preview out/preview` writes MGF-beside-Genesis PNGs and map renders.
+
+```sh
+.venv/bin/python gtools/import_mgf.py --preview out/preview
+```
 
 ## Music: `generate_music.py`
 

@@ -1,0 +1,21 @@
+# Milestone 1: the sprite list under load (release build). Pokes are hex:
+# 0x58 = 88 dummy 8x8 sprites in rows of 24, past 80 in all and past 20 a
+# line, so some drop and flicker (load88_a/_b differ); 0x86 = 134 also
+# overflows the groups. No lag either way. (Per-line counts, spr_line_peak
+# and spr_line_over, are in PROFILE=1 builds only.)
+# tools/play.sh tests/sprites.txt
+100 peek {lag_frames} 2
+100 peek {cpu_load} 2
+100 poke {test_sprites} 58
+160 snap load88_a
+161 snap load88_b
+162 peek {spr_count} 1
+162 peek {lag_frames} 2
+162 peek {cpu_load} 2
+163 poke {test_sprites} 86
+220 snap load134
+222 peek {spr_count} 1
+222 peek {lag_frames} 2
+222 peek {cpu_load} 2
+222 peek {cpu_peak} 2
+223 exit

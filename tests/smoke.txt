@@ -1,7 +1,4 @@
-# Smoke test: boots, reads the 6-button pad. Run: tools/play.sh tests/smoke.txt
+# Smoke test: boots and draws a frame. Run: tools/play.sh tests/smoke.txt
 60 snap boot
-100 press P1 X
-104 snap pad_x
-104 release P1 X
-106 pc
-120 exit
+60 peek {lag_frames} 2
+61 exit

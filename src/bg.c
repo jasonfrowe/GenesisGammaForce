@@ -1,0 +1,167 @@
+#include "bg.h"
+#include "game.h"
+#include "vram.h"
+
+#define TILE 16
+#define MAP_COLS 12
+#define PF_COL (PF_X / 8)     /* first plane cell column of the playfield */
+#define PF_COL16 (PF_X / 16)  /* first 16-pixel scroll column of the playfield */
+#define SCROLL_COLS (SCREEN_W / 16)
+#define RING_ROWS 16          /* map rows plane B holds (32 cells) */
+
+u16 bg_distance;
+bool bg_looping;
+
+static const stage_gfx_t *gfx;
+static s16 view_top;   /* ground map pixel row at the top of the screen */
+static u16 map_h_px, loop_h_px;
+static u8 frac;
+static u8 speed = 128;
+static s16 top_row;    /* the topmost map row written into the ring */
+
+static bool sky_on;
+s16 bg_sky_top;        /* sky map pixel row at the top of the screen */
+static u16 sky_frac;
+static s16 sky_row;    /* the topmost sky row written into plane A's ring */
+
+static s16 vscroll_b[SCROLL_COLS], vscroll_a[SCROLL_COLS];
+
+void bg_init(void)
+{
+    VDP_setScrollingMode(HSCROLL_PLANE, VSCROLL_COLUMN);
+    memset(vscroll_b, 0, sizeof(vscroll_b));
+    memset(vscroll_a, 0, sizeof(vscroll_a));
+    VDP_setVerticalScrollTile(BG_B, 0, vscroll_b, SCROLL_COLS, CPU);
+    VDP_setVerticalScrollTile(BG_A, 0, vscroll_a, SCROLL_COLS, CPU);
+}
+
+/* Write map row r into its two cell rows of a plane's ring. */
+static void put_map_row(VDPPlane plane, const u8 *map, s16 r, u16 base, u16 pal, TransferMethod tm)
+{
+    u16 top[MAP_COLS * 2], bot[MAP_COLS * 2];
+    const u8 *ids = &map[r * MAP_COLS];
+    for (u8 c = 0; c < MAP_COLS; c++) {
+        u16 t = TILE_ATTR_FULL(pal, FALSE, FALSE, FALSE, base + ids[c] * 4);
+        top[c * 2] = t;         /* TL */
+        top[c * 2 + 1] = t + 2; /* TR */
+        bot[c * 2] = t + 1;     /* BL */
+        bot[c * 2 + 1] = t + 3; /* BR */
+    }
+    u16 row = (u16)((r % RING_ROWS) * 2);
+    VDP_setTileMapDataRow(plane, top, row, PF_COL, MAP_COLS * 2, tm);
+    VDP_setTileMapDataRow(plane, bot, (u16)(row + 1), PF_COL, MAP_COLS * 2, tm);
+}
+
+static void put_row(s16 r, TransferMethod tm)
+{
+    put_map_row(BG_B, gfx->ground_map, r, VT_GROUND, PAL_GROUND, tm);
+}
+
+static void put_sky_row(s16 r, TransferMethod tm)
+{
+    put_map_row(BG_A, gfx->sky_map, r, VT_SKY, PAL_SKY, tm);
+}
+
+void bg_load(const stage_gfx_t *g)
+{
+    gfx = g;
+    PAL_setPalette(PAL_GROUND, g->pal_ground, CPU);
+    VDP_setBackgroundColor(PAL_GROUND * 16); /* entry 0, the stage's backdrop */
+    VDP_loadTileData(g->ground_tiles, VT_GROUND, g->ground_tiles_n, CPU);
+    sky_on = g->sky_rows != 0;
+    if (sky_on) {
+        PAL_setPalette(PAL_SKY, g->pal_sky, CPU);
+        VDP_loadTileData(g->sky_tiles, VT_SKY, g->sky_tiles_n, CPU);
+    }
+    map_h_px = g->map_rows * TILE;
+    loop_h_px = g->loop_rows * TILE;
+    bg_reset();
+}
+
+void bg_reset(void)
+{
+    view_top = (s16)(map_h_px - PF_H);
+    frac = 0;
+    bg_distance = 0;
+    bg_looping = false;
+    speed = 128;
+    /* Fill the ring with the rows on screen and the one above. */
+    top_row = (s16)(view_top / TILE);
+    for (s16 r = top_row; r <= top_row + (PF_H + TILE - 1) / TILE && r < (s16)gfx->map_rows; r++)
+        put_row(r, CPU);
+    if (top_row > 0)
+        put_row(--top_row, CPU);
+
+    /* The sky starts at the bottom of its map, or plane A is empty. */
+    VDP_clearTileMapRect(BG_A, PF_COL, 0, MAP_COLS * 2, RING_ROWS * 2);
+    if (sky_on) {
+        bg_sky_top = (s16)(gfx->sky_rows * TILE - PF_H);
+        sky_frac = 0;
+        sky_row = (s16)(bg_sky_top / TILE);
+        for (s16 r = sky_row; r <= sky_row + (PF_H + TILE - 1) / TILE && r < (s16)gfx->sky_rows; r++)
+            put_sky_row(r, CPU);
+        if (sky_row > 0)
+            put_sky_row(--sky_row, CPU);
+    } else {
+        bg_sky_top = 0;
+    }
+    bg_commit();
+}
+
+void bg_set_speed(u8 speed_q8)
+{
+    speed = speed_q8;
+}
+
+u8 bg_update(void)
+{
+    u16 f = (u16)frac + speed;
+    u8 px = (u8)(f >> 8);
+    frac = (u8)f;
+    view_top -= px;
+    bg_distance += px;
+    if (view_top <= 0) {
+        /* Jump back one copy of the looping stretch: the ring already holds
+         * the same rows in the same places (loop_rows is a multiple of 16). */
+        view_top += (s16)loop_h_px;
+        top_row += (s16)gfx->loop_rows;
+        bg_looping = true;
+    }
+
+    /* The sky is nearer, so it scrolls faster, until its last row. */
+    if (sky_on && bg_sky_top > 0) {
+        sky_frac += (u16)speed * gfx->sky_speed / 4;
+        bg_sky_top -= (s16)(sky_frac >> 8);
+        sky_frac &= 0xFF;
+        if (bg_sky_top < 0)
+            bg_sky_top = 0;
+    }
+    return px;
+}
+
+void bg_commit(void)
+{
+    /* Keep one row written above the top of the screen. */
+    s16 want = (s16)(view_top / TILE - 1);
+    if (want < 0)
+        want = 0;
+    while (top_row > want)
+        put_row(--top_row, DMA_QUEUE_COPY);
+
+    s16 v = (s16)(view_top & 0xFF);
+    for (u8 c = PF_COL16; c < PF_COL16 + MAP_COLS; c++)
+        vscroll_b[c] = v;
+    VDP_setVerticalScrollTile(BG_B, 0, vscroll_b, SCROLL_COLS, DMA_QUEUE);
+
+    if (sky_on) {
+        s16 want_sky = (s16)(bg_sky_top / TILE - 1);
+        if (want_sky < 0)
+            want_sky = 0;
+        while (sky_row > want_sky)
+            put_sky_row(--sky_row, DMA_QUEUE_COPY);
+    }
+    s16 va = (s16)(bg_sky_top & 0xFF);
+    for (u8 c = PF_COL16; c < PF_COL16 + MAP_COLS; c++)
+        vscroll_a[c] = va;
+    VDP_setVerticalScrollTile(BG_A, 0, vscroll_a, SCROLL_COLS, DMA_QUEUE);
+}
