@@ -1,0 +1,8 @@
+out/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+._*
+# rescomp dependency file (regenerated each build)
+res/*.d
