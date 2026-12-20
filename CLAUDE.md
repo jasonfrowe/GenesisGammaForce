@@ -38,8 +38,17 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - Music must leave FM6 free (XGM2 plays PCM sfx through it). Check audio by recording (see HANDOFF.md).
 
 ## Layout
-- `docs/PLAN.md` the port plan and decisions. `src/` C, `inc/` headers, `res/*.res` rescomp resources (PNG/VGM/WAV), `src/boot/` ROM header (edit `rom_head.c`).
-- `tools/` build, play, setup; `tests/` play scripts; `gtools/` asset generators (music); `music/fur/` Furnace sources.
+- `docs/PLAN.md` the port plan and decisions (milestones). `src/` the game: `main.c`, `bg.c` (plane rings,
+  column scroll), `hud.c`, `sprites.c` (priority groups), `input.c`, `vram.h`, `game.h`; `src/gen/` generated.
+  `src/boot/` ROM header (edit `rom_head.c`). `res/` rescomp resources (music).
+- `tools/` build, play, setup; `tests/` play scripts; `gtools/` generators (art import, music); `music/fur/`.
+
+## Porting
+- Port MegaGammaForce's C module by module, keeping its names, structure and comments (bullet space,
+  Q4, `stage_def_t`…); change only what the hardware needs, and say why in a comment.
+- The 68000 is slow per instruction: no divides or per-pixel loops in per-frame code; measure with
+  `cpu_load`/`lag_frames` in a play script after any change to the frame loop.
+- Test-only globals read by play scripts must be `volatile` (LTO drops unread ones).
 
 ## Conventions
 - Commit style: one-line imperative subject naming the area ("Stage 1: ...", "Tools: ..."), prose body on why.

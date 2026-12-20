@@ -1,4 +1,4 @@
-# Handoff — 2026-12-19
+# Handoff — 2026-12-19 (end of session: milestone 1 pushed, `9686ddf`)
 
 ## State
 - Milestone 1 (engine) done; `src/main.c` is a test flight over a stage, not yet the game.
