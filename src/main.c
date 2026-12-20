@@ -1,131 +1,354 @@
-// Genesis Gamma Force. Milestone 1: the engine. A test flight over stage 1:
-// the ground scrolling between the HUD panels, the ship flying with
-// MegaGammaForce's movement, and the counters the play scripts read.
+// Genesis Gamma Force: MegaGammaForce's main.c, its game states and loop.
 #include <genesis.h>
 #include "bg.h"
+#include "boss.h"
+#include "bullets.h"
+#include "enemies.h"
+#include "fx.h"
 #include "game.h"
-#include "gen/gfx.h"
 #include "hud.h"
 #include "input.h"
+#include "music.h"
+#include "overlay.h"
+#include "pftext.h"
+#include "player.h"
+#include "score.h"
+#include "sfx.h"
+#include "shots.h"
 #include "sprites.h"
+#include "stage.h"
+#include "targets.h"
+#include "util.h"
 #include "vram.h"
 
 u16 frame_count;
+bool frame_loaded;
+
+/* Frames the game logic overran, for profiling from the emulator. */
 volatile u16 lag_frames;
 static volatile u16 vint_count;
 volatile u16 cpu_load; /* SYS_getCPULoad(), percent, last frame */
-volatile u16 cpu_peak; /* the highest since the game loop began */
+volatile u16 cpu_peak; /* the highest since the game began playing */
+volatile u8 game_state; /* gstate, for play scripts */
+volatile u16 lag_at[8];   /* frame_count at the last 8 lag frames, for play scripts */
+/* The line the frame had reached at most, for play scripts: [3] at its start
+ * (after the vblank's work), [0] after the game logic, [1] after the text,
+ * [2] after the sprite list. 224 and up is the next vblank: a lag frame. */
+volatile u8 prof_line[4];
+static void prof(u8 k)
+{
+    u8 v = (u8)GET_VCOUNTER;
+    if (v < 224 && v > prof_line[k])
+        prof_line[k] = v;
+}
 
-/* Test hook: a play script pokes a count of dummy 8x8 sprites to draw, in
- * rows of 24 across the playfield, to load the sprite list. */
-volatile u8 test_sprites;
-/* Test hook: a play script pokes test_stage (0-based), then test_reload
- * to 1, to fly over that stage from its start. */
-volatile u8 test_stage;
-volatile u8 test_reload;
+/* The line counted from the start of the vblank (0-37), then the display
+ * (38-261): the VDP's counter runs 224-234, jumps back to 229, then wraps
+ * to 0 for the display (NTSC). */
+static u16 line_now(void)
+{
+    u8 v = (u8)GET_VCOUNTER;
+    return v >= 224 ? (u16)(v - 224) : (u16)(v + 38);
+}
+volatile u16 frame_start_max, frame_end_max; /* lines from the vblank, at most: 262 a frame */
 
-/* The ship, as MegaGammaForce's player.c moves it (12.4 fixed point). */
-static s16 pl_x, pl_y;
-static s8 bank;
-#define X_MIN Q4(10)
-#define X_MAX Q4(PF_W - 10)
-#define Y_MIN Q4(16)
-#define Y_MAX Q4(PF_H - 14)
+enum
+{
+    GS_TITLE,
+    GS_PLAY,
+    GS_RESULTS,
+    GS_GAMEOVER,
+};
+
+static u8 gstate;
+static u16 gtimer;
+static bool paused;
+static u16 results_bonus;
+static bool all_clear; /* the results of the last stage, then the ending */
 
 static void vint(void)
 {
     vint_count++;
 }
 
-static void load_art(void)
+static void clear_playfield(void)
 {
-    PAL_setPalette(PAL_FIRE, pal_fire, CPU);
-    PAL_setPalette(PAL_ENEMY, pal_enemy, CPU);
-    VDP_loadTileData(spr_player, VT_SPR_PLAYER, SPR_PLAYER_TILES, CPU);
-    VDP_loadTileData(spr_flame, VT_SPR_FLAME, SPR_FLAME_TILES, CPU);
+    for (u8 r = 0; r < HUD_ROWS; r++)
+        hud_clear_row(r);
 }
 
-/* MegaGammaForce's panel labels (main.c draw_labels), on 28 rows. */
+static void reset_world(void)
+{
+    bullets_reset();
+    shots_reset();
+    enemies_reset();
+    fx_reset();
+    boss_reset();
+    tgt_clear();
+    ov_banner_hide();
+}
+
+/* A double rule across a panel, between its sections. */
+static void rule(u8 col, u8 row)
+{
+    hud_fill(col, row, 7, GLYPH_HLINE2, HC_BORDER, HC_PANEL);
+}
+
+/*
+ * The side panels. Big digits, icons, gems and the boss portrait are panel
+ * tiles (score.c, player.c, boss.c); MGF's were HUD sprites.
+ *
+ *   left                    right
+ *    1  SCORE                2-3  [weapon icon] LV, progress
+ *    2-3  score digits       4-5  weapon name
+ *    5  HISCORE              6    SWORD, 7 gauge, 8-9 hyper sign
+ *    6-7  high score         10   LIVES, 12 "03 x" and a ship
+ *    8  ===                  13   ===
+ *    9  CHAIN, 10 x9,        14-15 [portrait] BOSS
+ *       11 gems              16   DESTROY, 17 percent
+ *    12 BONUS, 13 value      19   core label, 20 its health
+ *    14 ===
+ *    26 STAGE, 26-27 number
+ */
 static void draw_labels(void)
 {
     hud_frame();
-    hud_text(0, 1, "SCORE", HC_CYAN);
-    hud_text(0, 2, "0000000", HC_WHITE);
-    hud_text(0, 5, "HISCORE", HC_CYAN);
-    hud_text(0, 6, "0000000", HC_WHITE);
-    hud_fill(0, 8, 7, GLYPH_HLINE2, HC_BORDER);
-    hud_text(0, 9, "CHAIN", HC_CYAN);
-    hud_text(0, 12, "BONUS", HC_GRAY);
-    hud_fill(0, 14, 7, GLYPH_HLINE2, HC_BORDER);
-    hud_text(0, 25, "STAGE", HC_GRAY);
-    hud_text(6, 25, "1", HC_YELLOW);
-    hud_text(33, 2, "VULCAN", HC_WHITE);
-    hud_text(33, 6, "SWORD", HC_CYAN);
-    hud_fill(33, 7, 6, GLYPH_DOT, HC_GRAY);
-    hud_text(33, 10, "LIVES", HC_CYAN);
-    hud_text(33, 12, "03", HC_WHITE);
-    hud_fill(33, 13, 7, GLYPH_HLINE2, HC_BORDER);
+    hud_text(0, 1, "SCORE", HC_CYAN, HC_PANEL);
+    hud_text(0, 5, stage_boss_rush ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
+    rule(0, 8);
+    hud_text(0, 9, "CHAIN", HC_CYAN, HC_PANEL);
+    hud_text(0, 12, "BONUS", HC_GRAY, HC_PANEL);
+    rule(0, 14);
+    hud_text(0, 26, "STAGE", HC_GRAY, HC_PANEL);
+    /* MGF's gold digit sat at y 204, between rows; rows 26-27 here. */
+    hud_gfx(6, 26, (u16)(VT_DIGITS + (stage_num + 1 + 10) * DIGITS_FT), 1, 2, PAL_FIRE);
+    hud_text(33, 6, "SWORD", HC_CYAN, HC_PANEL);
+    hud_text(33, 10, "LIVES", HC_CYAN, HC_PANEL);
+    rule(33, 13);
+    score_hud(TRUE);
+    player_hud(TRUE);
 }
 
-static void player_reset(void)
+/* The title's stage select: left and right choose where a game starts. */
+static void title_stage(void)
 {
-    pl_x = Q4(PF_W / 2);
-    pl_y = Q4(PF_H - 30);
-    bank = 0;
+    char t[] = "<  STAGE 1  >";
+    t[9] = (char)('1' + first_stage);
+    hud_clear_row(16);
+    hud_center(16, first_stage < STAGE_COUNT ? t : "<  BOSS RUSH  >", HC_CYAN);
+    hud_clear_row(17);
+    hud_center(17, stage_title(first_stage), HC_WHITE);
+    /* Each mode shows its own high score. */
+    hiscore_select(first_stage >= STAGE_COUNT);
+    hud_text(0, 5, first_stage >= STAGE_COUNT ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
+    score_hud_hiscore();
 }
 
-static void player_update(void)
+static void enter_title(void)
 {
-    u16 held = in_held;
-    u16 w = held & IN_FIRE;
-    s16 sp = w ? ((held & IN_SWORD) ? 18 : 24) : 32;
-    s16 dx = 0, dy = 0;
-    if (held & IN_LEFT)
-        dx = -sp;
-    if (held & IN_RIGHT)
-        dx = sp;
-    if (held & IN_UP)
-        dy = -sp;
-    if (held & IN_DOWN)
-        dy = sp;
-    if (dx && dy) {
-        dx = (s16)((dx * 3) >> 2);
-        dy = (s16)((dy * 3) >> 2);
+    gstate = GS_TITLE;
+    gtimer = 0;
+    stage_boss_rush = FALSE;
+    reset_world();
+    stage_load(0); /* the title flies over stage 1, and its art has the logo */
+    stage_logo_load();
+    bg_reset();
+    bg_set_speed(96);
+    hud_frame();
+    clear_playfield();
+    pft_overlay(TRUE); /* the title shows more rows of text than play */
+    hud_center(13, "THE GAMMA CORE RISES.", HC_GRAY);
+    hud_center(14, "ONE SHIP. NO RETREAT.", HC_GRAY);
+    title_stage();
+    /* MGF's keyboard keys, as the pad's buttons (docs/PLAN.md). */
+    hud_center(22, "A VULCAN  B HOMING", HC_GRAY);
+    hud_center(23, "C SPREAD  X SWORD", HC_GRAY);
+    hud_center(24, "Y HYPER SWORD", HC_GRAY);
+    hud_center(25, "COMBINE A B C FOR MORE", HC_GRAY);
+    music_play(music_title);
+}
+
+/* The logo, three 64x64 frames across the playfield (MGF's boss sprites). */
+static void title_draw(void)
+{
+    const layout_t *lay = stage_gfx[0].logo->lay;
+    for (u8 k = 0; k < 3; k++)
+        spr_put(SG_BOSS, (s16)(PF_X + k * 64), 34, lay,
+                TILE_ATTR_FULL(PAL_BOSS, FALSE, FALSE, FALSE, logo_vt + k * lay->tiles), FALSE);
+}
+
+/* Start the current stage; score, lives and the chain carry over. */
+static void begin_stage(void)
+{
+    gstate = GS_PLAY;
+    gtimer = 0;
+    paused = FALSE;
+    reset_world();
+    clear_playfield();
+    bg_reset();
+    bg_set_speed(stage->speed);
+    player_respawn();
+    draw_labels();
+    stage_reset();
+}
+
+static void enter_play(void)
+{
+    music_stop();
+    pft_overlay(FALSE);
+    score_reset();
+    player_reset();
+    stage_boss_rush = first_stage >= STAGE_COUNT;
+    hiscore_select(stage_boss_rush);
+    stage_load(stage_boss_rush ? 0 : first_stage);
+    begin_stage();
+}
+
+static void next_stage(void)
+{
+    stage_load((u8)(stage_num + 1));
+    begin_stage();
+}
+
+static void enter_results(void)
+{
+    gstate = GS_RESULTS;
+    gtimer = 0;
+    bullets_reset();
+    clear_playfield();
+    results_bonus = (u16)boss_destruction * 100;
+    if (boss_destruction >= 100)
+        results_bonus += 10000;
+    all_clear = stage_is_last();
+    hud_center(4, stage->name, HC_WHITE);
+    hud_center(6, boss_escaped ? "BOSS ESCAPED" : "STAGE CLEAR", boss_escaped ? HC_RED : HC_YELLOW);
+    hud_text(10, 10, "DESTRUCTION", HC_CYAN, HC_CLEAR);
+    hud_u16(23, 10, boss_destruction, 3, HC_WHITE, HC_CLEAR);
+    hud_text(26, 10, "%", HC_WHITE, HC_CLEAR);
+    hud_text(10, 12, "MAX CHAIN", HC_CYAN, HC_CLEAR);
+    hud_u16(23, 12, chain_max, 3, HC_WHITE, HC_CLEAR);
+    hud_text(10, 14, "BONUS", HC_CYAN, HC_CLEAR);
+    hud_u16(21, 14, results_bonus, 5, HC_YELLOW, HC_CLEAR);
+    if (boss_destruction >= 100)
+        hud_center(17, "PERFECT DESTRUCTION!", HC_PINK);
+    /* MGF played its Victory track for a destroyed boss, the jingle alone
+     * when it got away. The Genesis has no Victory track yet. */
+    music_stop();
+    sfx_player(SFX_CLEAR, SFX_PRI_TOP);
+}
+
+static void enter_gameover(void)
+{
+    hiscore_save();
+    gstate = GS_GAMEOVER;
+    gtimer = 0;
+    hud_center(13, "GAME OVER", HC_RED);
+    music_play_once(music_gameover);
+}
+
+static void play_frame(void)
+{
+    if (in_pressed & IN_START) {
+        paused = !paused;
+        if (paused)
+            hud_center(16, "PAUSE", HC_WHITE);
+        else
+            hud_clear_row(16);
     }
-    pl_x += dx;
-    pl_y += dy;
-    if (pl_x < X_MIN)
-        pl_x = X_MIN;
-    if (pl_x > X_MAX)
-        pl_x = X_MAX;
-    if (pl_y < Y_MIN)
-        pl_y = Y_MIN;
-    if (pl_y > Y_MAX)
-        pl_y = Y_MAX;
-    if (dx < 0 && bank > -10)
-        bank--;
-    else if (dx > 0 && bank < 10)
-        bank++;
-    else if (dx == 0 && bank)
-        bank += bank > 0 ? -1 : 1;
+    if (paused)
+        return;
+
+    u8 scroll = bg_update();
+    tgt_clear();
+    stage_update(scroll);
+    enemies_update(scroll);
+    boss_update();
+    player_update(stage_phase != SP_CLEAR);
+    shots_update();
+    bullets_update();
+    fx_update(0);
+    score_hud(FALSE);
+    player_hud(FALSE);
+    boss_hud(FALSE);
+
+    if (pl_state == PL_DEAD && pl_lives == 0) {
+        if (++gtimer > 120)
+            enter_gameover();
+    } else if (stage_phase == SP_CLEAR) {
+        if (++gtimer > 90)
+            enter_results();
+    }
 }
 
-static void player_draw(void)
+static void game_frame(void)
 {
-    s16 sx = (s16)(PF_X + (pl_x >> 4) - 12), sy = (s16)((pl_y >> 4) - 12);
-    u8 ab = (u8)(bank < 0 ? -bank : bank);
-    u8 f = ab < 4 ? 0 : (ab < 9 ? 1 : 2);
-    bool flip = bank < 0;
-    spr_add(SG_PLAYER, sx, sy, SPRITE_SIZE(3, 3),
-            TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, flip, VT_SPR_PLAYER + f * 9));
-    static const s8 flame_l[3] = {4, 5, 6}, flame_r[3] = {11, 10, 9};
-    u8 ff = (u8)((frame_count >> 1) & 3);
-    for (u8 k = 0; k < 2; k++) {
-        s16 off = k ? flame_r[f] : flame_l[f];
-        if (flip) /* mirrored frames: the flames swap sides */
-            off = (s16)(23 - 7 - (k ? flame_l[f] : flame_r[f]));
-        spr_add(SG_PLAYER, (s16)(sx + off), (s16)(sy + 21), SPRITE_SIZE(1, 1),
-                TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, FALSE, VT_SPR_FLAME + ((ff + k * 2) & 3)));
+    switch (gstate) {
+    case GS_TITLE:
+        bg_update();
+        gtimer++;
+        title_draw();
+        hud_center(19, (gtimer & 32) ? "PRESS START" : "           ", HC_YELLOW);
+        if (in_pressed & (IN_LEFT | IN_RIGHT)) {
+            /* The stages, then the boss rush. */
+            first_stage = (u8)((first_stage + (in_pressed & IN_LEFT ? STAGE_COUNT : 1)) % (STAGE_COUNT + 1));
+            title_stage();
+            sfx_player(SFX_LOCK, SFX_PRI_EVENT);
+        } else if (in_pressed & (IN_START | IN_FIRE)) {
+            enter_play();
+        }
+        break;
+    case GS_PLAY:
+        play_frame();
+        break;
+    case GS_RESULTS:
+        bg_update();
+        enemies_draw();
+        player_update(FALSE);
+        fx_update(0);
+        gtimer++;
+        /* Count the bonus into the score. */
+        if (results_bonus && gtimer > 60) {
+            u16 step = results_bonus > 500 ? 500 : results_bonus;
+            score_add(step);
+            results_bonus -= step;
+            hud_u16(21, 14, results_bonus, 5, HC_YELLOW, HC_CLEAR);
+        }
+        score_hud(FALSE);
+        if (gtimer > 240 && (in_pressed & (IN_START | IN_FIRE))) {
+            hiscore_save();
+            if (!all_clear) {
+                next_stage();
+            } else if (gtimer < 0x8000) {
+                /* The ending: one more screen, then the title. */
+                gtimer = 0x8000;
+                clear_playfield();
+                hud_center(8, stage_boss_rush ? "BOSS RUSH CLEAR!" : "ALL CLEAR!", HC_YELLOW);
+                hud_center(11, "THE GAMMA CORE IS DEAD.", HC_WHITE);
+                hud_center(13, "THE SUN BURNS CLEAN.", HC_GRAY);
+                hud_center(17, "FINAL SCORE", HC_CYAN);
+                hud_digits(16, 19, score_d, SCORE_DIGITS, HC_YELLOW);
+                sfx_player(SFX_CLEAR, SFX_PRI_TOP);
+            } else if (gtimer > 0x8000 + 120) {
+                enter_title();
+            }
+        }
+        break;
+    case GS_GAMEOVER: {
+        /* The world carries on without the player, so ground targets
+         * stay pinned to the scrolling map. Nothing fires at a dead ship. */
+        u8 scroll = bg_update();
+        tgt_clear();
+        enemies_update(scroll);
+        boss_update();
+        shots_update();
+        bullets_update();
+        fx_update(0);
+        gtimer++;
+        /* Back to the title when the music ends, or on a button. */
+        if (gtimer > 1440 || (gtimer > 90 && (in_pressed & (IN_START | IN_FIRE))))
+            enter_title();
+        break;
+    }
     }
 }
 
@@ -139,49 +362,61 @@ int main(bool hard_reset)
     SYS_enableInts();
 
     input_init();
-    load_art();
-    hud_init();
     bg_init();
-    bg_load(&stage_gfx[0]);
-    bg_set_speed(160); /* stage 1's speed */
-    draw_labels();
-    player_reset();
+    hud_init();
+    PAL_setPalette(PAL_FIRE, pal_fire, CPU);
+    PAL_setPalette(PAL_ENEMY, pal_enemy, CPU);
+    for (u8 i = 0; i < (u8)(sizeof(resident) / sizeof(resident[0])); i++)
+        VDP_loadTileData(resident[i].sh->tiles, resident[i].vt,
+                         (u16)(resident[i].sh->frames * resident[i].sh->lay->tiles), DMA);
+    music_init();
+    sfx_init();
+    rng_seed((u8)GET_HVCOUNTER);
+    hiscore_load();
+    enter_title();
 
     u16 last = vint_count;
     while (TRUE) {
-        if (test_reload) {
-            test_reload = 0;
-            u8 st = test_stage < STAGE_COUNT ? test_stage : 0;
-            char num[2] = {(char)('1' + st), 0};
-            bg_load(&stage_gfx[st]);
-            bg_set_speed(160);
-            hud_text(6, 25, num, HC_YELLOW);
-        }
         input_update();
-        bg_update();
-        player_update();
+        frame_count++;
 
+        /* MGF's sprites stayed where they were while paused. The list here
+         * is rebuilt each frame, so a paused frame keeps the last one's
+         * entries and only draws the text again. */
+        u8 last_n[SG_COUNT];
+        memcpy(last_n, spr_n, sizeof(last_n));
+        u16 fs = line_now();
+        if (fs > frame_start_max && fs < 200)
+            frame_start_max = fs;
         spr_begin();
-        player_draw();
-        for (u8 i = 0, col = 0, y = 40; i < test_sprites; i++) {
-            spr_add(i < 64 ? SG_BULLET : SG_FX, (s16)(PF_X + col * 8), y, SPRITE_SIZE(1, 1),
-                    TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, FALSE, VT_SPR_FLAME + (i & 3)));
-            if (++col == 24) {
-                col = 0;
-                y += 12;
-            }
+        prof(3);
+        game_frame();
+        prof(0);
+        if (gstate == GS_PLAY && paused) {
+            memcpy(spr_n, last_n, sizeof(last_n));
+            spr_n[SG_TEXT] = 0;
         }
+        ov_banner_draw();
+        pft_draw();
+        prof(1);
         spr_end();
         bg_commit();
-        frame_count++;
+        prof(2);
+        u16 fe = line_now();
+        if (fe > frame_end_max)
+            frame_end_max = fe;
+        game_state = gstate;
 
         SYS_doVBlankProcess();
         u16 now = vint_count;
-        if ((u16)(now - last) > 1)
+        if ((u16)(now - last) > 1 && !frame_loaded) {
+            lag_at[lag_frames & 7] = frame_count;
             lag_frames += (u16)(now - last - 1);
+        }
+        frame_loaded = FALSE;
         last = now;
         cpu_load = SYS_getCPULoad();
-        if (cpu_load > cpu_peak && frame_count > 30) /* past the start's loading */
+        if (cpu_load > cpu_peak && gstate == GS_PLAY && gtimer == 0)
             cpu_peak = cpu_load;
     }
     return 0;

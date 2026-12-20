@@ -2,14 +2,85 @@
 #ifndef GEN_STAGE4_H
 #define GEN_STAGE4_H
 #include <genesis.h>
+#include "../art.h"
+#include "gfx.h"
 
 extern const u16 s4_pal_ground[16]; /* PAL2; entry 0 is the backdrop */
-extern const u32 s4_ground_tiles[1312]; /* 41 16x16 tiles, 4 cells each */
-#define S4_GROUND_TILES_TILES 164
+extern const u32 s4_ground_tiles[1208]; /* 41 16x16 tiles as 151 unique cells */
+#define S4_GROUND_TILES_TILES 151
+extern const u16 s4_ground_cells[164]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s4_ground_map[2496]; /* 12 x 208 tile ids, top row first */
 extern const u16 s4_pal_sky[16]; /* PAL3; entry 0 is transparent */
-extern const u32 s4_sky_tiles[544]; /* 17 16x16 tiles, 4 cells each */
-#define S4_SKY_TILES_TILES 68
+extern const u32 s4_sky_tiles[392]; /* 17 16x16 tiles as 49 unique cells */
+#define S4_SKY_TILES_TILES 49
+extern const u16 s4_sky_cells[68]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s4_sky_map[3504]; /* 12 x 292 tile ids, top row first */
+extern const wave_t s4_waves[25];
+extern const ground_t s4_ground[22];
+extern const u8 s4_enemy_sets[15]; /* indices in enemy_art */
+extern const u16 s4_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
+extern const u32 spr_b4_boss_head[288]; /* 1 frames 48x48, PAL3 */
+#define SPR_B4_BOSS_HEAD_TILES 36
+#define B4_BOSS_HEAD_FRAMES 1
+#define B4_BOSS_HEAD_FT 36 /* tiles a frame */
+#define B4_BOSS_HEAD_W 48
+#define B4_BOSS_HEAD_H 48
+extern const sheet_t sh_b4_boss_head;
+
+#define B4_BOSS_HEAD 0 /* index in boss_art */
+extern const u32 spr_b4_boss_head_wreck[288]; /* 1 frames 48x48, PAL1, wrecked */
+#define SPR_B4_BOSS_HEAD_WRECK_TILES 36
+#define B4_BOSS_HEAD_WRECK_FRAMES 1
+#define B4_BOSS_HEAD_WRECK_FT 36 /* tiles a frame */
+#define B4_BOSS_HEAD_WRECK_W 48
+#define B4_BOSS_HEAD_WRECK_H 48
+extern const sheet_t sh_b4_boss_head_wreck;
+
+#define B4_BOSS_HEAD_WRECK 1
+extern const u32 spr_b4_boss_seg[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B4_BOSS_SEG_TILES 32
+#define B4_BOSS_SEG_FRAMES 2
+#define B4_BOSS_SEG_FT 16 /* tiles a frame */
+#define B4_BOSS_SEG_W 32
+#define B4_BOSS_SEG_H 32
+extern const sheet_t sh_b4_boss_seg;
+
+#define B4_BOSS_SEG 2 /* index in boss_art */
+extern const u32 spr_b4_boss_seg_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B4_BOSS_SEG_WRECK_TILES 16
+#define B4_BOSS_SEG_WRECK_FRAMES 1
+#define B4_BOSS_SEG_WRECK_FT 16 /* tiles a frame */
+#define B4_BOSS_SEG_WRECK_W 32
+#define B4_BOSS_SEG_WRECK_H 32
+extern const sheet_t sh_b4_boss_seg_wreck;
+
+#define B4_BOSS_SEG_WRECK 3
+extern const u32 spr_b4_boss_tail[128]; /* 1 frames 32x32, PAL3 */
+#define SPR_B4_BOSS_TAIL_TILES 16
+#define B4_BOSS_TAIL_FRAMES 1
+#define B4_BOSS_TAIL_FT 16 /* tiles a frame */
+#define B4_BOSS_TAIL_W 32
+#define B4_BOSS_TAIL_H 32
+extern const sheet_t sh_b4_boss_tail;
+
+#define B4_BOSS_TAIL 4 /* index in boss_art */
+extern const u32 spr_b4_boss_tail_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B4_BOSS_TAIL_WRECK_TILES 16
+#define B4_BOSS_TAIL_WRECK_FRAMES 1
+#define B4_BOSS_TAIL_WRECK_FT 16 /* tiles a frame */
+#define B4_BOSS_TAIL_WRECK_W 32
+#define B4_BOSS_TAIL_WRECK_H 32
+extern const sheet_t sh_b4_boss_tail_wreck;
+
+#define B4_BOSS_TAIL_WRECK 5
+extern const sheet_t *const s4_boss_art[6];
+extern const u32 spr_b4_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
+#define SPR_B4_PORTRAIT_TILES 4
+#define B4_PORTRAIT_FRAMES 1
+#define B4_PORTRAIT_FT 4 /* tiles a frame */
+#define B4_PORTRAIT_W 16
+#define B4_PORTRAIT_H 16
+extern const sheet_t sh_b4_portrait;
+
 
 #endif

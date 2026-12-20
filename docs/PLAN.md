@@ -32,6 +32,32 @@ story and the things around the game.
 - **Cutscene pictures:** AGF's panels converted first. Full-resolution
   Genesis pictures come in the polish milestone.
 
+## Decisions (2026-12-20, milestone 2)
+
+- **VRAM** (`src/vram.h`, placed by `gtools/import_mgf.py`, which prints the budget):
+  - The panel font from tile 16: only the glyphs each colour needs (257 tiles).
+  - Then the resident sprites, the overlay (160 tiles), the text slots, and from VT_STAGE (761)
+    to 1536 a stage region of 775 tiles. Sprites also fill the holes at 1664-1791 (the unused
+    window plane) and 1972-2047.
+  - The stage region holds the ground, then the stage's enemy art, then the sky. Each stage loads
+    only the (type, colour) art its script uses.
+  - The boss's art loads over the sky, which has scrolled away by then; the title logo goes there too.
+  - Every play phase fits. At boss time stages 2 (778) and 5 (813) are over: milestone 3.
+- **Sprites:** groups in depth order (text, bullets, fx, player, shots, enemies, boss, ground). Past
+  80, they are kept in priority order text, player, boss, bullets, enemies, ground, shots, fx, and
+  each group rotates its start every frame.
+  - Frames bigger than 32x32 are pieces (`layout_t`), mirrored as one.
+- **Overlay:** 160 tiles for MGF's doubled sprites, owned by one thing at a time: the stage banner,
+  the warning, the hyper sword and its beam, or the title's extra text rows.
+- **Playfield text** is sprites: each row is rendered from the font bits with a drop shadow into a
+  24-tile slot, shown as 32x8 sprites. Play has 6 slots; the title borrows the overlay for 6 more.
+  At most 2 rows render per frame.
+- **Colours:** the hit flash is PAL0, MGF's white FLASH (PAL1 for the player). A boss's wreck art
+  is a copy in PAL1.
+- **Speed:** HUD cells are written straight to the VDP's data port. Bullets and shots write their
+  sprite entries through one pointer; the target boxes are packed for hit tests. No divides in the
+  frame.
+
 ## Hardware mapping
 
 | | MGF (RP6502 VGA) | Genesis |

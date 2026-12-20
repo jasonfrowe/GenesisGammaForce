@@ -2,21 +2,373 @@
 #ifndef GEN_GFX_H
 #define GEN_GFX_H
 #include <genesis.h>
+#include "../art.h"
 
 extern const u16 pal_fire[16]; /* PAL0 */
 extern const u16 pal_enemy[16]; /* PAL1 */
 
 extern const u32 spr_player[216]; /* 3 frames 24x24, PAL0 */
 #define SPR_PLAYER_TILES 27
-#define SPR_PLAYER_FRAMES 3
-#define SPR_PLAYER_W 24
-#define SPR_PLAYER_H 24
+#define PLAYER_FRAMES 3
+#define PLAYER_FT 9 /* tiles a frame */
+#define PLAYER_W 24
+#define PLAYER_H 24
+extern const sheet_t sh_player;
 
 extern const u32 spr_flame[32]; /* 4 frames 8x8, PAL0 */
 #define SPR_FLAME_TILES 4
-#define SPR_FLAME_FRAMES 4
-#define SPR_FLAME_W 8
-#define SPR_FLAME_H 8
+#define FLAME_FRAMES 4
+#define FLAME_FT 1 /* tiles a frame */
+#define FLAME_W 8
+#define FLAME_H 8
+extern const sheet_t sh_flame;
+
+extern const u32 spr_miniship[32]; /* 1 frames 16x16, PAL0 */
+#define SPR_MINISHIP_TILES 4
+#define MINISHIP_FRAMES 1
+#define MINISHIP_FT 4 /* tiles a frame */
+#define MINISHIP_W 16
+#define MINISHIP_H 16
+extern const sheet_t sh_miniship;
+
+extern const u32 spr_vulcan[32]; /* 2 frames 8x16, PAL0 */
+#define SPR_VULCAN_TILES 4
+#define VULCAN_FRAMES 2
+#define VULCAN_FT 2 /* tiles a frame */
+#define VULCAN_W 8
+#define VULCAN_H 16
+extern const sheet_t sh_vulcan;
+
+extern const u32 spr_shot8[64]; /* 8 frames 8x8, PAL0 */
+#define SPR_SHOT8_TILES 8
+#define SHOT8_FRAMES 8
+#define SHOT8_FT 1 /* tiles a frame */
+#define SHOT8_W 8
+#define SHOT8_H 8
+extern const sheet_t sh_shot8;
+
+extern const u32 spr_sword[768]; /* 4 frames 48x32, PAL0 */
+#define SPR_SWORD_TILES 96
+#define SWORD_FRAMES 4
+#define SWORD_FT 24 /* tiles a frame */
+#define SWORD_W 48
+#define SWORD_H 32
+extern const sheet_t sh_sword;
+
+extern const u32 spr_missile[64]; /* 8 frames 8x8, PAL0 */
+#define SPR_MISSILE_TILES 8
+#define MISSILE_FRAMES 8
+#define MISSILE_FT 1 /* tiles a frame */
+#define MISSILE_W 8
+#define MISSILE_H 8
+extern const sheet_t sh_missile;
+
+extern const u32 spr_lock[64]; /* 2 frames 16x16, PAL0 */
+#define SPR_LOCK_TILES 8
+#define LOCK_FRAMES 2
+#define LOCK_FT 4 /* tiles a frame */
+#define LOCK_W 16
+#define LOCK_H 16
+extern const sheet_t sh_lock;
+
+extern const u32 spr_icons[320]; /* 10 frames 16x16, PAL0, HUD tiles */
+#define SPR_ICONS_TILES 40
+#define ICONS_FRAMES 10
+#define ICONS_FT 4 /* tiles a frame */
+#define ICONS_W 16
+#define ICONS_H 16
+extern const sheet_t sh_icons;
+
+extern const u32 spr_digits[320]; /* 20 frames 8x16, PAL0, HUD tiles */
+#define SPR_DIGITS_TILES 40
+#define DIGITS_FRAMES 20
+#define DIGITS_FT 2 /* tiles a frame */
+#define DIGITS_W 8
+#define DIGITS_H 16
+extern const sheet_t sh_digits;
+
+extern const u32 spr_bullet8_pink[32]; /* 4 frames 8x8, PAL0 */
+#define SPR_BULLET8_PINK_TILES 4
+#define BULLET8_PINK_FRAMES 4
+#define BULLET8_PINK_FT 1 /* tiles a frame */
+#define BULLET8_PINK_W 8
+#define BULLET8_PINK_H 8
+extern const sheet_t sh_bullet8_pink;
+
+extern const u32 spr_bullet8_blue[32]; /* 4 frames 8x8, PAL0 */
+#define SPR_BULLET8_BLUE_TILES 4
+#define BULLET8_BLUE_FRAMES 4
+#define BULLET8_BLUE_FT 1 /* tiles a frame */
+#define BULLET8_BLUE_W 8
+#define BULLET8_BLUE_H 8
+extern const sheet_t sh_bullet8_blue;
+
+extern const u32 spr_bullet16_pink[64]; /* 2 frames 16x16, PAL0 */
+#define SPR_BULLET16_PINK_TILES 8
+#define BULLET16_PINK_FRAMES 2
+#define BULLET16_PINK_FT 4 /* tiles a frame */
+#define BULLET16_PINK_W 16
+#define BULLET16_PINK_H 16
+extern const sheet_t sh_bullet16_pink;
+
+extern const u32 spr_bullet16_blue[64]; /* 2 frames 16x16, PAL0 */
+#define SPR_BULLET16_BLUE_TILES 8
+#define BULLET16_BLUE_FRAMES 2
+#define BULLET16_BLUE_FT 4 /* tiles a frame */
+#define BULLET16_BLUE_W 16
+#define BULLET16_BLUE_H 16
+extern const sheet_t sh_bullet16_blue;
+
+extern const u32 spr_expl16[192]; /* 6 frames 16x16, PAL0 */
+#define SPR_EXPL16_TILES 24
+#define EXPL16_FRAMES 6
+#define EXPL16_FT 4 /* tiles a frame */
+#define EXPL16_W 16
+#define EXPL16_H 16
+extern const sheet_t sh_expl16;
+
+extern const u32 spr_expl32[768]; /* 6 frames 32x32, PAL0 */
+#define SPR_EXPL32_TILES 96
+#define EXPL32_FRAMES 6
+#define EXPL32_FT 16 /* tiles a frame */
+#define EXPL32_W 32
+#define EXPL32_H 32
+extern const sheet_t sh_expl32;
+
+extern const u32 spr_gem[32]; /* 4 frames 8x8, PAL1, HUD tiles: unlit, red, blue, yellow */
+#define SPR_GEM_TILES 4
+#define GEM_FRAMES 4
+#define GEM_FT 1 /* tiles a frame */
+#define GEM_W 8
+#define GEM_H 8
+extern const sheet_t sh_gem;
+
+extern const u32 spr_hyper[3072]; /* 4 frames 96x64, PAL0, overlay */
+#define SPR_HYPER_TILES 384
+#define HYPER_FRAMES 4
+#define HYPER_FT 96 /* tiles a frame */
+#define HYPER_W 96
+#define HYPER_H 64
+extern const sheet_t sh_hyper;
+
+extern const u32 spr_beam[1024]; /* 2 frames 32x128, PAL0, overlay (MGF: VDOUBLE) */
+#define SPR_BEAM_TILES 128
+#define BEAM_FRAMES 2
+#define BEAM_FT 64 /* tiles a frame */
+#define BEAM_W 32
+#define BEAM_H 128
+extern const sheet_t sh_beam;
+
+extern const u32 spr_banner[512]; /* 1 frames 128x32, PAL0, overlay */
+#define SPR_BANNER_TILES 64
+#define BANNER_FRAMES 1
+#define BANNER_FT 64 /* tiles a frame */
+#define BANNER_W 128
+#define BANNER_H 32
+extern const sheet_t sh_banner;
+
+extern const u32 spr_bannernum[1152]; /* 9 frames 32x32, PAL0, overlay */
+#define SPR_BANNERNUM_TILES 144
+#define BANNERNUM_FRAMES 9
+#define BANNERNUM_FT 16 /* tiles a frame */
+#define BANNERNUM_W 32
+#define BANNERNUM_H 32
+extern const sheet_t sh_bannernum;
+
+extern const u32 spr_warn_gold[768]; /* 1 frames 192x32, PAL0, overlay */
+#define SPR_WARN_GOLD_TILES 96
+#define WARN_GOLD_FRAMES 1
+#define WARN_GOLD_FT 96 /* tiles a frame */
+#define WARN_GOLD_W 192
+#define WARN_GOLD_H 32
+extern const sheet_t sh_warn_gold;
+
+extern const u32 spr_warn_red[768]; /* 1 frames 192x32, PAL1, overlay */
+#define SPR_WARN_RED_TILES 96
+#define WARN_RED_FRAMES 1
+#define WARN_RED_FT 96 /* tiles a frame */
+#define WARN_RED_W 192
+#define WARN_RED_H 32
+extern const sheet_t sh_warn_red;
+
+extern const u32 spr_en_dart_red[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_DART_RED_TILES 8
+#define EN_DART_RED_FRAMES 2
+#define EN_DART_RED_FT 4 /* tiles a frame */
+#define EN_DART_RED_W 16
+#define EN_DART_RED_H 16
+extern const sheet_t sh_en_dart_red;
+
+extern const u32 spr_en_dart_blue[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_DART_BLUE_TILES 8
+#define EN_DART_BLUE_FRAMES 2
+#define EN_DART_BLUE_FT 4 /* tiles a frame */
+#define EN_DART_BLUE_W 16
+#define EN_DART_BLUE_H 16
+extern const sheet_t sh_en_dart_blue;
+
+extern const u32 spr_en_dart_yellow[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_DART_YELLOW_TILES 8
+#define EN_DART_YELLOW_FRAMES 2
+#define EN_DART_YELLOW_FT 4 /* tiles a frame */
+#define EN_DART_YELLOW_W 16
+#define EN_DART_YELLOW_H 16
+extern const sheet_t sh_en_dart_yellow;
+
+extern const u32 spr_en_saucer_red[128]; /* 4 frames 16x16, PAL1 */
+#define SPR_EN_SAUCER_RED_TILES 16
+#define EN_SAUCER_RED_FRAMES 4
+#define EN_SAUCER_RED_FT 4 /* tiles a frame */
+#define EN_SAUCER_RED_W 16
+#define EN_SAUCER_RED_H 16
+extern const sheet_t sh_en_saucer_red;
+
+extern const u32 spr_en_saucer_blue[128]; /* 4 frames 16x16, PAL1 */
+#define SPR_EN_SAUCER_BLUE_TILES 16
+#define EN_SAUCER_BLUE_FRAMES 4
+#define EN_SAUCER_BLUE_FT 4 /* tiles a frame */
+#define EN_SAUCER_BLUE_W 16
+#define EN_SAUCER_BLUE_H 16
+extern const sheet_t sh_en_saucer_blue;
+
+extern const u32 spr_en_saucer_yellow[128]; /* 4 frames 16x16, PAL1 */
+#define SPR_EN_SAUCER_YELLOW_TILES 16
+#define EN_SAUCER_YELLOW_FRAMES 4
+#define EN_SAUCER_YELLOW_FT 4 /* tiles a frame */
+#define EN_SAUCER_YELLOW_W 16
+#define EN_SAUCER_YELLOW_H 16
+extern const sheet_t sh_en_saucer_yellow;
+
+extern const u32 spr_en_drone_red[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_DRONE_RED_TILES 8
+#define EN_DRONE_RED_FRAMES 2
+#define EN_DRONE_RED_FT 4 /* tiles a frame */
+#define EN_DRONE_RED_W 16
+#define EN_DRONE_RED_H 16
+extern const sheet_t sh_en_drone_red;
+
+extern const u32 spr_en_drone_blue[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_DRONE_BLUE_TILES 8
+#define EN_DRONE_BLUE_FRAMES 2
+#define EN_DRONE_BLUE_FT 4 /* tiles a frame */
+#define EN_DRONE_BLUE_W 16
+#define EN_DRONE_BLUE_H 16
+extern const sheet_t sh_en_drone_blue;
+
+extern const u32 spr_en_drone_yellow[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_DRONE_YELLOW_TILES 8
+#define EN_DRONE_YELLOW_FRAMES 2
+#define EN_DRONE_YELLOW_FT 4 /* tiles a frame */
+#define EN_DRONE_YELLOW_W 16
+#define EN_DRONE_YELLOW_H 16
+extern const sheet_t sh_en_drone_yellow;
+
+extern const u32 spr_en_gunship_gray[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_GUNSHIP_GRAY_TILES 32
+#define EN_GUNSHIP_GRAY_FRAMES 2
+#define EN_GUNSHIP_GRAY_FT 16 /* tiles a frame */
+#define EN_GUNSHIP_GRAY_W 32
+#define EN_GUNSHIP_GRAY_H 32
+extern const sheet_t sh_en_gunship_gray;
+
+extern const u32 spr_en_turret_red[256]; /* 8 frames 16x16, PAL1 */
+#define SPR_EN_TURRET_RED_TILES 32
+#define EN_TURRET_RED_FRAMES 8
+#define EN_TURRET_RED_FT 4 /* tiles a frame */
+#define EN_TURRET_RED_W 16
+#define EN_TURRET_RED_H 16
+extern const sheet_t sh_en_turret_red;
+
+extern const u32 spr_en_turret_blue[256]; /* 8 frames 16x16, PAL1 */
+#define SPR_EN_TURRET_BLUE_TILES 32
+#define EN_TURRET_BLUE_FRAMES 8
+#define EN_TURRET_BLUE_FT 4 /* tiles a frame */
+#define EN_TURRET_BLUE_W 16
+#define EN_TURRET_BLUE_H 16
+extern const sheet_t sh_en_turret_blue;
+
+extern const u32 spr_en_turret_yellow[256]; /* 8 frames 16x16, PAL1 */
+#define SPR_EN_TURRET_YELLOW_TILES 32
+#define EN_TURRET_YELLOW_FRAMES 8
+#define EN_TURRET_YELLOW_FT 4 /* tiles a frame */
+#define EN_TURRET_YELLOW_W 16
+#define EN_TURRET_YELLOW_H 16
+extern const sheet_t sh_en_turret_yellow;
+
+extern const u32 spr_en_tank_red[256]; /* 8 frames 16x16, PAL1 */
+#define SPR_EN_TANK_RED_TILES 32
+#define EN_TANK_RED_FRAMES 8
+#define EN_TANK_RED_FT 4 /* tiles a frame */
+#define EN_TANK_RED_W 16
+#define EN_TANK_RED_H 16
+extern const sheet_t sh_en_tank_red;
+
+extern const u32 spr_en_tank_blue[256]; /* 8 frames 16x16, PAL1 */
+#define SPR_EN_TANK_BLUE_TILES 32
+#define EN_TANK_BLUE_FRAMES 8
+#define EN_TANK_BLUE_FT 4 /* tiles a frame */
+#define EN_TANK_BLUE_W 16
+#define EN_TANK_BLUE_H 16
+extern const sheet_t sh_en_tank_blue;
+
+extern const u32 spr_en_tank_yellow[256]; /* 8 frames 16x16, PAL1 */
+#define SPR_EN_TANK_YELLOW_TILES 32
+#define EN_TANK_YELLOW_FRAMES 8
+#define EN_TANK_YELLOW_FT 4 /* tiles a frame */
+#define EN_TANK_YELLOW_W 16
+#define EN_TANK_YELLOW_H 16
+extern const sheet_t sh_en_tank_yellow;
+
+extern const u32 spr_en_wasp_red[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_WASP_RED_TILES 8
+#define EN_WASP_RED_FRAMES 2
+#define EN_WASP_RED_FT 4 /* tiles a frame */
+#define EN_WASP_RED_W 16
+#define EN_WASP_RED_H 16
+extern const sheet_t sh_en_wasp_red;
+
+extern const u32 spr_en_wasp_blue[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_WASP_BLUE_TILES 8
+#define EN_WASP_BLUE_FRAMES 2
+#define EN_WASP_BLUE_FT 4 /* tiles a frame */
+#define EN_WASP_BLUE_W 16
+#define EN_WASP_BLUE_H 16
+extern const sheet_t sh_en_wasp_blue;
+
+extern const u32 spr_en_wasp_yellow[64]; /* 2 frames 16x16, PAL1 */
+#define SPR_EN_WASP_YELLOW_TILES 8
+#define EN_WASP_YELLOW_FRAMES 2
+#define EN_WASP_YELLOW_FT 4 /* tiles a frame */
+#define EN_WASP_YELLOW_W 16
+#define EN_WASP_YELLOW_H 16
+extern const sheet_t sh_en_wasp_yellow;
+
+extern const u32 spr_en_gunboat_red[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_GUNBOAT_RED_TILES 32
+#define EN_GUNBOAT_RED_FRAMES 2
+#define EN_GUNBOAT_RED_FT 16 /* tiles a frame */
+#define EN_GUNBOAT_RED_W 32
+#define EN_GUNBOAT_RED_H 32
+extern const sheet_t sh_en_gunboat_red;
+
+extern const u32 spr_en_gunboat_blue[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_GUNBOAT_BLUE_TILES 32
+#define EN_GUNBOAT_BLUE_FRAMES 2
+#define EN_GUNBOAT_BLUE_FT 16 /* tiles a frame */
+#define EN_GUNBOAT_BLUE_W 32
+#define EN_GUNBOAT_BLUE_H 32
+extern const sheet_t sh_en_gunboat_blue;
+
+extern const u32 spr_en_gunboat_yellow[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_GUNBOAT_YELLOW_TILES 32
+#define EN_GUNBOAT_YELLOW_FRAMES 2
+#define EN_GUNBOAT_YELLOW_FT 16 /* tiles a frame */
+#define EN_GUNBOAT_YELLOW_W 32
+#define EN_GUNBOAT_YELLOW_H 32
+extern const sheet_t sh_en_gunboat_yellow;
+
+extern const enemy_art_t enemy_art[22];
+#define ENEMY_ART_N 22
 
 extern const u8 font_bits[808]; /* 8x8 font, a byte a row: ASCII 32-127, then FONT_EXTRA glyphs */
 #define FONT_GLYPHS 101
@@ -25,5 +377,50 @@ extern const u8 font_bits[808]; /* 8x8 font, a byte a row: ASCII 32-127, then FO
 #define FONT_CPDB 98 /* a CP437 glyph MGF's HUD uses */
 #define FONT_CPDD 99 /* a CP437 glyph MGF's HUD uses */
 #define FONT_CPFA 100 /* a CP437 glyph MGF's HUD uses */
+extern const u32 font_panel[2056]; /* the side panels' glyphs, on PAL0 entry 1 */
+#define FONT_PANEL_TILES 257
+extern const u16 hud_glyph[16][101]; /* HC_ colour, glyph -> tile in font_panel */
+extern const u8 hud_color[16]; /* HC_ colour -> PAL0 entry */
+/* VRAM, as tile indices (vram.h). */
+#define VT_FONT 16 /* 257 panel glyphs */
+#define VT_SWORD 1664 /* 96 tiles */
+#define VT_EXPL32 273 /* 96 tiles */
+#define VT_ICONS 1972 /* 40 tiles */
+#define VT_DIGITS 369 /* 40 tiles */
+#define VT_PLAYER 1760 /* 27 tiles */
+#define VT_EXPL16 2012 /* 24 tiles */
+#define VT_SHOT8 2036 /* 8 tiles */
+#define VT_MISSILE 409 /* 8 tiles */
+#define VT_LOCK 417 /* 8 tiles */
+#define VT_BULLET16_PINK 425 /* 8 tiles */
+#define VT_BULLET16_BLUE 433 /* 8 tiles */
+#define VT_FLAME 1787 /* 4 tiles */
+#define VT_MINISHIP 2044 /* 4 tiles */
+#define VT_VULCAN 441 /* 4 tiles */
+#define VT_BULLET8_PINK 445 /* 4 tiles */
+#define VT_BULLET8_BLUE 449 /* 4 tiles */
+#define VT_GEM 453 /* 4 tiles */
+#define VT_OVERLAY 457 /* 160 tiles: hyper sword and beam, banners, or more text */
+#define VT_OVERLAY_N 160
+#define VT_TEXT 617 /* 6 rows of 24 cells */
+#define VT_TEXT_ROWS 6
+#define VT_STAGE 761 /* ground, sky, enemies, boss: loaded with the stage */
+#define VT_STAGE_END 1536
+/* Left in the holes: 1 at 1791, 0 at 2048 */
+extern const resident_t resident[17]; /* loaded at power on */
+
+extern const layout_t lay_8x8;
+extern const layout_t lay_8x16;
+extern const layout_t lay_16x16;
+extern const layout_t lay_24x24;
+extern const layout_t lay_32x32;
+extern const layout_t lay_32x64;
+extern const layout_t lay_32x128;
+extern const layout_t lay_48x32;
+extern const layout_t lay_48x48;
+extern const layout_t lay_64x64;
+extern const layout_t lay_96x64;
+extern const layout_t lay_128x32;
+extern const layout_t lay_192x32;
 
 #endif

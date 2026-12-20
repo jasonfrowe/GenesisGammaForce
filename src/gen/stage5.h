@@ -2,14 +2,94 @@
 #ifndef GEN_STAGE5_H
 #define GEN_STAGE5_H
 #include <genesis.h>
+#include "../art.h"
+#include "gfx.h"
 
 extern const u16 s5_pal_ground[16]; /* PAL2; entry 0 is the backdrop */
-extern const u32 s5_ground_tiles[928]; /* 29 16x16 tiles, 4 cells each */
-#define S5_GROUND_TILES_TILES 116
+extern const u32 s5_ground_tiles[808]; /* 29 16x16 tiles as 101 unique cells */
+#define S5_GROUND_TILES_TILES 101
+extern const u16 s5_ground_cells[116]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s5_ground_map[2496]; /* 12 x 208 tile ids, top row first */
 extern const u16 s5_pal_sky[16]; /* PAL3; entry 0 is transparent */
-extern const u32 s5_sky_tiles[1728]; /* 54 16x16 tiles, 4 cells each */
-#define S5_SKY_TILES_TILES 216
+extern const u32 s5_sky_tiles[1176]; /* 54 16x16 tiles as 147 unique cells */
+#define S5_SKY_TILES_TILES 147
+extern const u16 s5_sky_cells[216]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s5_sky_map[3504]; /* 12 x 292 tile ids, top row first */
+extern const wave_t s5_waves[22];
+extern const ground_t s5_ground[33];
+extern const u8 s5_enemy_sets[22]; /* indices in enemy_art */
+extern const u16 s5_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
+extern const u32 spr_b5_boss_reactor[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B5_BOSS_REACTOR_TILES 32
+#define B5_BOSS_REACTOR_FRAMES 2
+#define B5_BOSS_REACTOR_FT 16 /* tiles a frame */
+#define B5_BOSS_REACTOR_W 32
+#define B5_BOSS_REACTOR_H 32
+extern const sheet_t sh_b5_boss_reactor;
+
+#define B5_BOSS_REACTOR 0 /* index in boss_art */
+extern const u32 spr_b5_boss_reactor_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B5_BOSS_REACTOR_WRECK_TILES 16
+#define B5_BOSS_REACTOR_WRECK_FRAMES 1
+#define B5_BOSS_REACTOR_WRECK_FT 16 /* tiles a frame */
+#define B5_BOSS_REACTOR_WRECK_W 32
+#define B5_BOSS_REACTOR_WRECK_H 32
+extern const sheet_t sh_b5_boss_reactor_wreck;
+
+#define B5_BOSS_REACTOR_WRECK 1
+extern const u32 spr_b5_boss_drill[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B5_BOSS_DRILL_TILES 32
+#define B5_BOSS_DRILL_FRAMES 2
+#define B5_BOSS_DRILL_FT 16 /* tiles a frame */
+#define B5_BOSS_DRILL_W 32
+#define B5_BOSS_DRILL_H 32
+extern const sheet_t sh_b5_boss_drill;
+
+#define B5_BOSS_DRILL 2 /* index in boss_art */
+extern const u32 spr_b5_boss_drill_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B5_BOSS_DRILL_WRECK_TILES 16
+#define B5_BOSS_DRILL_WRECK_FRAMES 1
+#define B5_BOSS_DRILL_WRECK_FT 16 /* tiles a frame */
+#define B5_BOSS_DRILL_WRECK_W 32
+#define B5_BOSS_DRILL_WRECK_H 32
+extern const sheet_t sh_b5_boss_drill_wreck;
+
+#define B5_BOSS_DRILL_WRECK 3
+extern const u32 spr_b5_boss_gun[1024]; /* 8 frames 32x32, PAL3 */
+#define SPR_B5_BOSS_GUN_TILES 128
+#define B5_BOSS_GUN_FRAMES 8
+#define B5_BOSS_GUN_FT 16 /* tiles a frame */
+#define B5_BOSS_GUN_W 32
+#define B5_BOSS_GUN_H 32
+extern const sheet_t sh_b5_boss_gun;
+
+#define B5_BOSS_GUN 4 /* index in boss_art */
+extern const u32 spr_b5_boss_gun_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B5_BOSS_GUN_WRECK_TILES 16
+#define B5_BOSS_GUN_WRECK_FRAMES 1
+#define B5_BOSS_GUN_WRECK_FT 16 /* tiles a frame */
+#define B5_BOSS_GUN_WRECK_W 32
+#define B5_BOSS_GUN_WRECK_H 32
+extern const sheet_t sh_b5_boss_gun_wreck;
+
+#define B5_BOSS_GUN_WRECK 5
+extern const u32 spr_b5_boss_turret[256]; /* 8 frames 16x16, PAL3 */
+#define SPR_B5_BOSS_TURRET_TILES 32
+#define B5_BOSS_TURRET_FRAMES 8
+#define B5_BOSS_TURRET_FT 4 /* tiles a frame */
+#define B5_BOSS_TURRET_W 16
+#define B5_BOSS_TURRET_H 16
+extern const sheet_t sh_b5_boss_turret;
+
+#define B5_BOSS_TURRET 6 /* index in boss_art */
+extern const sheet_t *const s5_boss_art[7];
+extern const u32 spr_b5_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
+#define SPR_B5_PORTRAIT_TILES 4
+#define B5_PORTRAIT_FRAMES 1
+#define B5_PORTRAIT_FT 4 /* tiles a frame */
+#define B5_PORTRAIT_W 16
+#define B5_PORTRAIT_H 16
+extern const sheet_t sh_b5_portrait;
+
 
 #endif

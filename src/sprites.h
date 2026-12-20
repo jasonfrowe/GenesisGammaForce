@@ -1,26 +1,35 @@
 #ifndef SPRITES_H
 #define SPRITES_H
 #include <genesis.h>
+#include "art.h"
 
 /*
- * The sprite list, built afresh each frame. The VDP shows 80 sprites, and
- * on any one line 20 (or 320 pixels of them); past that it drops whatever
- * comes later in the list. So sprites are added in groups, and the list is
- * put together in group order, most important first; within a group the
- * starting point turns every frame, so when there are too many, a
- * different few go missing each frame (flicker) instead of the same ones.
+ * The sprite list, built afresh each frame. MGF kept sprites in fixed slots
+ * of three lists and edited them in place; here each module adds what it
+ * shows this frame, in groups, and spr_end() puts the list together.
  *
- * spr_add() is inline and only stores the entry in the VDP's own format:
- * callers leave out what is off the screen.
+ * The VDP shows 80 sprites, and on any one line 20 (or 320 pixels of
+ * them); past that it drops whatever comes later in the list. The list is
+ * in depth order, front first: the first entry is drawn on top. When there
+ * are more than 80, groups give way in spr_drop order (effects first, the
+ * player and text last), and within a group the starting point turns every
+ * frame, so a different few go missing each frame (flicker) instead of the
+ * same ones.
+ *
+ * spr_add() stores one hardware sprite (at most 32x32). spr_put() adds a
+ * frame of art in its pieces, mirrored if asked, leaving out pieces off the
+ * screen.
  */
 enum
 {
-    SG_PLAYER, /* the ship, its flames, the sword */
-    SG_BOSS,
-    SG_ENEMY,
-    SG_BULLET,
+    SG_TEXT,   /* playfield text, banners */
+    SG_BULLET, /* enemy bullets: MGF drew them over everything else */
+    SG_FX,     /* explosions, sparks */
+    SG_PLAYER, /* lock-on, beam, sword, the ship and its flames */
     SG_SHOT,
-    SG_FX,
+    SG_ENEMY,  /* airborne */
+    SG_BOSS,
+    SG_GROUND, /* ground units, under everything that flies */
     SG_COUNT,
 };
 
@@ -29,12 +38,13 @@ enum
 extern VDPSprite spr_stage[];
 extern u8 spr_n[SG_COUNT];
 extern const u8 spr_cap[SG_COUNT];
-extern const u8 spr_base[SG_COUNT];
+extern const u16 spr_base[SG_COUNT];
 extern volatile u16 spr_dropped; /* sprites that found no room: total since power on */
 
 void spr_begin(void);
 
-/* x, y: the top left on screen, in pixels. size: SPRITE_SIZE(w, h) in cells. */
+/* x, y: the top left on screen, in pixels. size: SPRITE_SIZE(w, h) in cells.
+ * Keep x above -128: a sprite at the VDP's x 0 masks the line. */
 static inline void spr_add(u8 group, s16 x, s16 y, u8 size, u16 attr)
 {
     u8 i = spr_n[group];
@@ -49,6 +59,28 @@ static inline void spr_add(u8 group, s16 x, s16 y, u8 size, u16 attr)
     e->x = (s16)(x + 128);
     spr_n[group] = (u8)(i + 1);
 }
+
+/* For a loop that adds many sprites to a group (bullets, shots): where
+ * the next goes, where the group's room ends, and the count to keep once
+ * done. Cheaper than spr_add() each, which the 68000 feels at 64 bullets. */
+static inline VDPSprite *spr_open(u8 group)
+{
+    return &spr_stage[spr_base[group] + spr_n[group]];
+}
+
+static inline VDPSprite *spr_room_end(u8 group)
+{
+    return &spr_stage[spr_base[group] + spr_cap[group]];
+}
+
+static inline void spr_close(u8 group, VDPSprite *e)
+{
+    spr_n[group] = (u8)(e - &spr_stage[spr_base[group]]);
+}
+
+/* A frame laid out as lay, its first tile in attr; x, y its top left.
+ * hflip mirrors it (the pieces trade places too). */
+void spr_put(u8 group, s16 x, s16 y, const layout_t *lay, u16 attr, bool hflip);
 
 /* Build the VDP's list and queue it for the vblank. */
 void spr_end(void);

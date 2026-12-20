@@ -1,0 +1,30 @@
+# Milestone 2: all of stage 1, vulcan held, invulnerable: the waves, the
+# warning, the Gamma Core and the results. Reports lag frames (lag_at: the
+# frame_count of the last 8), the CPU peak, the latest line a frame ended on
+# (frame_end_max, counted from the vblank: 262 a frame), sprites dropped
+# from the list (flicker), text rows with no slot, and enemies with no art.
+# stage_phase 4 and game_state 2 at the end: the results.
+# tools/play.sh tests/soak.txt
+100 poke {test_god} 01
+120 tap P1 Start
+260 press P1 A
+1500 snap waves
+3000 snap waves2
+5100 snap warning
+5700 snap boss
+6300 snap boss2
+8000 snap results
+8000 peek {stage_phase} 1
+8000 peek {game_state} 1
+8000 peek {lag_frames} 2
+8000 peek {lag_at} 16
+8000 peek {cpu_peak} 2
+8000 peek {frame_end_max} 2
+8000 peek {spr_dropped} 2
+8000 peek {pft_missing} 1
+8000 peek {enemy_no_art} 1
+8000 release P1 A
+8100 tap P1 Start
+8200 snap stage2
+8200 peek {stage_num} 1
+8201 exit

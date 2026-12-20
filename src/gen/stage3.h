@@ -2,14 +2,94 @@
 #ifndef GEN_STAGE3_H
 #define GEN_STAGE3_H
 #include <genesis.h>
+#include "../art.h"
+#include "gfx.h"
 
 extern const u16 s3_pal_ground[16]; /* PAL2; entry 0 is the backdrop */
-extern const u32 s3_ground_tiles[800]; /* 25 16x16 tiles, 4 cells each */
-#define S3_GROUND_TILES_TILES 100
+extern const u32 s3_ground_tiles[768]; /* 25 16x16 tiles as 96 unique cells */
+#define S3_GROUND_TILES_TILES 96
+extern const u16 s3_ground_cells[100]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s3_ground_map[2496]; /* 12 x 208 tile ids, top row first */
 extern const u16 s3_pal_sky[16]; /* PAL3; entry 0 is transparent */
-extern const u32 s3_sky_tiles[544]; /* 17 16x16 tiles, 4 cells each */
-#define S3_SKY_TILES_TILES 68
+extern const u32 s3_sky_tiles[376]; /* 17 16x16 tiles as 47 unique cells */
+#define S3_SKY_TILES_TILES 47
+extern const u16 s3_sky_cells[68]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s3_sky_map[3504]; /* 12 x 292 tile ids, top row first */
+extern const wave_t s3_waves[31];
+extern const ground_t s3_ground[16];
+extern const u8 s3_enemy_sets[17]; /* indices in enemy_art */
+extern const u16 s3_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
+extern const u32 spr_b3_boss_bridge[512]; /* 1 frames 64x64, PAL3 */
+#define SPR_B3_BOSS_BRIDGE_TILES 64
+#define B3_BOSS_BRIDGE_FRAMES 1
+#define B3_BOSS_BRIDGE_FT 64 /* tiles a frame */
+#define B3_BOSS_BRIDGE_W 64
+#define B3_BOSS_BRIDGE_H 64
+extern const sheet_t sh_b3_boss_bridge;
+
+#define B3_BOSS_BRIDGE 0 /* index in boss_art */
+extern const u32 spr_b3_boss_bridge_wreck[512]; /* 1 frames 64x64, PAL1, wrecked */
+#define SPR_B3_BOSS_BRIDGE_WRECK_TILES 64
+#define B3_BOSS_BRIDGE_WRECK_FRAMES 1
+#define B3_BOSS_BRIDGE_WRECK_FT 64 /* tiles a frame */
+#define B3_BOSS_BRIDGE_WRECK_W 64
+#define B3_BOSS_BRIDGE_WRECK_H 64
+extern const sheet_t sh_b3_boss_bridge_wreck;
+
+#define B3_BOSS_BRIDGE_WRECK 1
+extern const u32 spr_b3_boss_reactor[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B3_BOSS_REACTOR_TILES 32
+#define B3_BOSS_REACTOR_FRAMES 2
+#define B3_BOSS_REACTOR_FT 16 /* tiles a frame */
+#define B3_BOSS_REACTOR_W 32
+#define B3_BOSS_REACTOR_H 32
+extern const sheet_t sh_b3_boss_reactor;
+
+#define B3_BOSS_REACTOR 2 /* index in boss_art */
+extern const u32 spr_b3_boss_reactor_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B3_BOSS_REACTOR_WRECK_TILES 16
+#define B3_BOSS_REACTOR_WRECK_FRAMES 1
+#define B3_BOSS_REACTOR_WRECK_FT 16 /* tiles a frame */
+#define B3_BOSS_REACTOR_WRECK_W 32
+#define B3_BOSS_REACTOR_WRECK_H 32
+extern const sheet_t sh_b3_boss_reactor_wreck;
+
+#define B3_BOSS_REACTOR_WRECK 3
+extern const u32 spr_b3_boss_gun[1024]; /* 8 frames 32x32, PAL3 */
+#define SPR_B3_BOSS_GUN_TILES 128
+#define B3_BOSS_GUN_FRAMES 8
+#define B3_BOSS_GUN_FT 16 /* tiles a frame */
+#define B3_BOSS_GUN_W 32
+#define B3_BOSS_GUN_H 32
+extern const sheet_t sh_b3_boss_gun;
+
+#define B3_BOSS_GUN 4 /* index in boss_art */
+extern const u32 spr_b3_boss_gun_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B3_BOSS_GUN_WRECK_TILES 16
+#define B3_BOSS_GUN_WRECK_FRAMES 1
+#define B3_BOSS_GUN_WRECK_FT 16 /* tiles a frame */
+#define B3_BOSS_GUN_WRECK_W 32
+#define B3_BOSS_GUN_WRECK_H 32
+extern const sheet_t sh_b3_boss_gun_wreck;
+
+#define B3_BOSS_GUN_WRECK 5
+extern const u32 spr_b3_boss_turret[256]; /* 8 frames 16x16, PAL3 */
+#define SPR_B3_BOSS_TURRET_TILES 32
+#define B3_BOSS_TURRET_FRAMES 8
+#define B3_BOSS_TURRET_FT 4 /* tiles a frame */
+#define B3_BOSS_TURRET_W 16
+#define B3_BOSS_TURRET_H 16
+extern const sheet_t sh_b3_boss_turret;
+
+#define B3_BOSS_TURRET 6 /* index in boss_art */
+extern const sheet_t *const s3_boss_art[7];
+extern const u32 spr_b3_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
+#define SPR_B3_PORTRAIT_TILES 4
+#define B3_PORTRAIT_FRAMES 1
+#define B3_PORTRAIT_FT 4 /* tiles a frame */
+#define B3_PORTRAIT_W 16
+#define B3_PORTRAIT_H 16
+extern const sheet_t sh_b3_portrait;
+
 
 #endif

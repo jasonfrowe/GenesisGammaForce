@@ -2,10 +2,89 @@
 #ifndef GEN_STAGE7_H
 #define GEN_STAGE7_H
 #include <genesis.h>
+#include "../art.h"
+#include "gfx.h"
 
 extern const u16 s7_pal_ground[16]; /* PAL2; entry 0 is the backdrop */
-extern const u32 s7_ground_tiles[1760]; /* 55 16x16 tiles, 4 cells each */
-#define S7_GROUND_TILES_TILES 220
+extern const u32 s7_ground_tiles[1688]; /* 55 16x16 tiles as 211 unique cells */
+#define S7_GROUND_TILES_TILES 211
+extern const u16 s7_ground_cells[220]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s7_ground_map[2496]; /* 12 x 208 tile ids, top row first */
+extern const wave_t s7_waves[27];
+extern const ground_t s7_ground[19];
+extern const u8 s7_enemy_sets[19]; /* indices in enemy_art */
+extern const u16 s7_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
+extern const u32 spr_b7_boss_breech[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B7_BOSS_BREECH_TILES 32
+#define B7_BOSS_BREECH_FRAMES 2
+#define B7_BOSS_BREECH_FT 16 /* tiles a frame */
+#define B7_BOSS_BREECH_W 32
+#define B7_BOSS_BREECH_H 32
+extern const sheet_t sh_b7_boss_breech;
+
+#define B7_BOSS_BREECH 0 /* index in boss_art */
+extern const u32 spr_b7_boss_breech_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B7_BOSS_BREECH_WRECK_TILES 16
+#define B7_BOSS_BREECH_WRECK_FRAMES 1
+#define B7_BOSS_BREECH_WRECK_FT 16 /* tiles a frame */
+#define B7_BOSS_BREECH_WRECK_W 32
+#define B7_BOSS_BREECH_WRECK_H 32
+extern const sheet_t sh_b7_boss_breech_wreck;
+
+#define B7_BOSS_BREECH_WRECK 1
+extern const u32 spr_b7_boss_cap[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B7_BOSS_CAP_TILES 32
+#define B7_BOSS_CAP_FRAMES 2
+#define B7_BOSS_CAP_FT 16 /* tiles a frame */
+#define B7_BOSS_CAP_W 32
+#define B7_BOSS_CAP_H 32
+extern const sheet_t sh_b7_boss_cap;
+
+#define B7_BOSS_CAP 2 /* index in boss_art */
+extern const u32 spr_b7_boss_cap_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B7_BOSS_CAP_WRECK_TILES 16
+#define B7_BOSS_CAP_WRECK_FRAMES 1
+#define B7_BOSS_CAP_WRECK_FT 16 /* tiles a frame */
+#define B7_BOSS_CAP_WRECK_W 32
+#define B7_BOSS_CAP_WRECK_H 32
+extern const sheet_t sh_b7_boss_cap_wreck;
+
+#define B7_BOSS_CAP_WRECK 3
+extern const u32 spr_b7_boss_muzzle[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B7_BOSS_MUZZLE_TILES 32
+#define B7_BOSS_MUZZLE_FRAMES 2
+#define B7_BOSS_MUZZLE_FT 16 /* tiles a frame */
+#define B7_BOSS_MUZZLE_W 32
+#define B7_BOSS_MUZZLE_H 32
+extern const sheet_t sh_b7_boss_muzzle;
+
+#define B7_BOSS_MUZZLE 4 /* index in boss_art */
+extern const u32 spr_b7_boss_muzzle_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B7_BOSS_MUZZLE_WRECK_TILES 16
+#define B7_BOSS_MUZZLE_WRECK_FRAMES 1
+#define B7_BOSS_MUZZLE_WRECK_FT 16 /* tiles a frame */
+#define B7_BOSS_MUZZLE_WRECK_W 32
+#define B7_BOSS_MUZZLE_WRECK_H 32
+extern const sheet_t sh_b7_boss_muzzle_wreck;
+
+#define B7_BOSS_MUZZLE_WRECK 5
+extern const u32 spr_b7_boss_turret[256]; /* 8 frames 16x16, PAL3 */
+#define SPR_B7_BOSS_TURRET_TILES 32
+#define B7_BOSS_TURRET_FRAMES 8
+#define B7_BOSS_TURRET_FT 4 /* tiles a frame */
+#define B7_BOSS_TURRET_W 16
+#define B7_BOSS_TURRET_H 16
+extern const sheet_t sh_b7_boss_turret;
+
+#define B7_BOSS_TURRET 6 /* index in boss_art */
+extern const sheet_t *const s7_boss_art[7];
+extern const u32 spr_b7_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
+#define SPR_B7_PORTRAIT_TILES 4
+#define B7_PORTRAIT_FRAMES 1
+#define B7_PORTRAIT_FT 4 /* tiles a frame */
+#define B7_PORTRAIT_W 16
+#define B7_PORTRAIT_H 16
+extern const sheet_t sh_b7_portrait;
+
 
 #endif

@@ -1,6 +1,7 @@
 #ifndef BG_H
 #define BG_H
 #include <genesis.h>
+#include "art.h"
 
 /*
  * The scrolling layers. MegaGammaForce's whole ground map sat in XRAM and
@@ -9,12 +10,17 @@
  * view. The planes scroll per 16-pixel column (VSCROLL_COLUMN): the
  * playfield's twelve columns move, the HUD's four either side stay put.
  * Plane A holds the sky layer (clouds, towers) the same way.
+ *
+ * A stage's art, as gtools/import_mgf.py writes it (src/gen/stage<N>.c).
+ * Its tiles are stored as unique 8x8 cells; *_cells gives each 16x16 tile's
+ * four (TL, BL, TR, BR).
  */
 typedef struct
 {
     const u16 *pal_ground;
     const u32 *ground_tiles;
     u16 ground_tiles_n; /* cells */
+    const u16 *ground_cells;
     const u8 *ground_map; /* 12 tile ids a row, top row first */
     u16 map_rows;
     u16 loop_rows; /* the map's top 2 x loop_rows rows are two copies */
@@ -23,23 +29,58 @@ typedef struct
     const u16 *pal_sky;
     const u32 *sky_tiles;
     u16 sky_tiles_n;
+    const u16 *sky_cells;
     const u8 *sky_map;
     u16 sky_rows;
     u8 sky_speed;
+    /* The script (stage.c). */
+    const wave_t *waves;
+    u8 waves_n;
+    const ground_t *ground;
+    u8 ground_n;
+    /* The enemy art it loads (indices in enemy_art). */
+    const u8 *enemy_sets;
+    u8 enemy_sets_n;
+    /* The boss: PAL3 while it fights, its sprites (and wrecked copies), its
+     * HUD portrait; and the title's logo (stage 1). */
+    const u16 *pal_boss;
+    const sheet_t *const *boss_art;
+    u8 boss_art_n;
+    const sheet_t *portrait;
+    const sheet_t *logo;
 } stage_gfx_t;
 
 #include "gen/stages.h" /* STAGE_COUNT */
 extern const stage_gfx_t stage_gfx[STAGE_COUNT];
 
 void bg_init(void);
-/* Load a stage's ground and sky and start at the bottom of their maps. */
-void bg_load(const stage_gfx_t *g);
+/* Load a stage's ground and sky into VRAM and start at the bottom of their
+ * maps. The ground goes at VT_STAGE, then gap tiles are left (for the
+ * enemies' art), then the sky. Returns the gap's first tile. */
+u16 bg_load(const stage_gfx_t *g, u16 gap);
 void bg_reset(void);
 /* Advance the scroll; returns pixels scrolled this frame (0-3). */
 u8 bg_update(void);
-/* Queue this frame's map rows and scroll values for the vblank. */
+/* Queue this frame's map rows, scroll values and palettes for the vblank. */
 void bg_commit(void);
 void bg_set_speed(u8 speed_q8); /* pixels per frame in 1/256 */
+/* Jump to the end of the stage: the ground in its loop, the sky at its
+ * empty top. For the boss rush. */
+void bg_skip_to_end(void);
+/* The first tile of the sky: a boss's art loads from there over it, since
+ * the sky has scrolled away by then (and nothing comes after it). */
+extern u16 bg_sky_vt;
+
+/*
+ * Towers (milestone 3: stages with solid sky). On a stage whose sky has
+ * solid tiles (bg_hazard), the ship crashes into them, most shots and
+ * every enemy bullet stop at them, and flying enemies steer around them.
+ */
+extern bool bg_hazard;
+bool bg_sky_hit_fine(s16 gx, s16 gy);
+bool bg_sky_hit_bs(u8 bx, u8 by);
+u16 bg_sky_clear(s16 gy);
+bool bg_flare_hit(s16 gx, s16 gy);
 
 /* Pixels scrolled since the stage began. Drives the stage script. */
 extern u16 bg_distance;

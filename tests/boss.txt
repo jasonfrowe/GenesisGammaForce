@@ -1,0 +1,26 @@
+# Milestone 2: the boss rush from the title (first_stage 9) goes straight to
+# the Gamma Core. Vulcan held, invulnerable. Bosses 2-9 aren't ported, so
+# after it the results come up for stage 1. Reports as soak.txt.
+# tools/play.sh tests/boss.txt
+100 poke {test_god} 01
+100 poke {first_stage} 09
+110 tap P1 Left
+112 tap P1 Right
+120 snap title_rush
+130 tap P1 Start
+200 press P1 A
+300 snap warning
+500 snap enter
+900 snap fight
+1300 snap fight2
+1700 snap fight3
+2400 snap late
+2400 peek {stage_phase} 1
+2400 peek {game_state} 1
+2400 peek {boss_destruction} 1
+2400 peek {lag_frames} 2
+2400 peek {lag_at} 16
+2400 peek {cpu_peak} 2
+2400 peek {frame_end_max} 2
+2400 peek {spr_dropped} 2
+2401 exit

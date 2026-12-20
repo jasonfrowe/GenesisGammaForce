@@ -2,10 +2,97 @@
 #ifndef GEN_STAGE1_H
 #define GEN_STAGE1_H
 #include <genesis.h>
+#include "../art.h"
+#include "gfx.h"
 
 extern const u16 s1_pal_ground[16]; /* PAL2; entry 0 is the backdrop */
-extern const u32 s1_ground_tiles[960]; /* 30 16x16 tiles, 4 cells each */
-#define S1_GROUND_TILES_TILES 120
+extern const u32 s1_ground_tiles[896]; /* 30 16x16 tiles as 112 unique cells */
+#define S1_GROUND_TILES_TILES 112
+extern const u16 s1_ground_cells[120]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s1_ground_map[2496]; /* 12 x 208 tile ids, top row first */
+extern const wave_t s1_waves[32];
+extern const ground_t s1_ground[15];
+extern const u8 s1_enemy_sets[13]; /* indices in enemy_art */
+extern const u16 s1_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
+extern const u32 spr_b1_boss_core[512]; /* 1 frames 64x64, PAL3 */
+#define SPR_B1_BOSS_CORE_TILES 64
+#define B1_BOSS_CORE_FRAMES 1
+#define B1_BOSS_CORE_FT 64 /* tiles a frame */
+#define B1_BOSS_CORE_W 64
+#define B1_BOSS_CORE_H 64
+extern const sheet_t sh_b1_boss_core;
+
+#define B1_BOSS_CORE 0 /* index in boss_art */
+extern const u32 spr_b1_boss_core_wreck[512]; /* 1 frames 64x64, PAL1, wrecked */
+#define SPR_B1_BOSS_CORE_WRECK_TILES 64
+#define B1_BOSS_CORE_WRECK_FRAMES 1
+#define B1_BOSS_CORE_WRECK_FT 64 /* tiles a frame */
+#define B1_BOSS_CORE_WRECK_W 64
+#define B1_BOSS_CORE_WRECK_H 64
+extern const sheet_t sh_b1_boss_core_wreck;
+
+#define B1_BOSS_CORE_WRECK 1
+extern const u32 spr_b1_boss_wing[256]; /* 1 frames 32x64, PAL3 */
+#define SPR_B1_BOSS_WING_TILES 32
+#define B1_BOSS_WING_FRAMES 1
+#define B1_BOSS_WING_FT 32 /* tiles a frame */
+#define B1_BOSS_WING_W 32
+#define B1_BOSS_WING_H 64
+extern const sheet_t sh_b1_boss_wing;
+
+#define B1_BOSS_WING 2 /* index in boss_art */
+extern const u32 spr_b1_boss_wing_wreck[256]; /* 1 frames 32x64, PAL1, wrecked */
+#define SPR_B1_BOSS_WING_WRECK_TILES 32
+#define B1_BOSS_WING_WRECK_FRAMES 1
+#define B1_BOSS_WING_WRECK_FT 32 /* tiles a frame */
+#define B1_BOSS_WING_WRECK_W 32
+#define B1_BOSS_WING_WRECK_H 64
+extern const sheet_t sh_b1_boss_wing_wreck;
+
+#define B1_BOSS_WING_WRECK 3
+extern const u32 spr_b1_boss_cannon[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B1_BOSS_CANNON_TILES 32
+#define B1_BOSS_CANNON_FRAMES 2
+#define B1_BOSS_CANNON_FT 16 /* tiles a frame */
+#define B1_BOSS_CANNON_W 32
+#define B1_BOSS_CANNON_H 32
+extern const sheet_t sh_b1_boss_cannon;
+
+#define B1_BOSS_CANNON 4 /* index in boss_art */
+extern const u32 spr_b1_boss_cannon_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B1_BOSS_CANNON_WRECK_TILES 16
+#define B1_BOSS_CANNON_WRECK_FRAMES 1
+#define B1_BOSS_CANNON_WRECK_FT 16 /* tiles a frame */
+#define B1_BOSS_CANNON_WRECK_W 32
+#define B1_BOSS_CANNON_WRECK_H 32
+extern const sheet_t sh_b1_boss_cannon_wreck;
+
+#define B1_BOSS_CANNON_WRECK 5
+extern const u32 spr_b1_boss_turret[256]; /* 8 frames 16x16, PAL3 */
+#define SPR_B1_BOSS_TURRET_TILES 32
+#define B1_BOSS_TURRET_FRAMES 8
+#define B1_BOSS_TURRET_FT 4 /* tiles a frame */
+#define B1_BOSS_TURRET_W 16
+#define B1_BOSS_TURRET_H 16
+extern const sheet_t sh_b1_boss_turret;
+
+#define B1_BOSS_TURRET 6 /* index in boss_art */
+extern const sheet_t *const s1_boss_art[7];
+extern const u32 spr_b1_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
+#define SPR_B1_PORTRAIT_TILES 4
+#define B1_PORTRAIT_FRAMES 1
+#define B1_PORTRAIT_FT 4 /* tiles a frame */
+#define B1_PORTRAIT_W 16
+#define B1_PORTRAIT_H 16
+extern const sheet_t sh_b1_portrait;
+
+extern const u32 spr_s1_logo[1536]; /* 3 frames 64x64, PAL3, the title */
+#define SPR_S1_LOGO_TILES 192
+#define S1_LOGO_FRAMES 3
+#define S1_LOGO_FT 64 /* tiles a frame */
+#define S1_LOGO_W 64
+#define S1_LOGO_H 64
+extern const sheet_t sh_s1_logo;
+
 
 #endif

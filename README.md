@@ -7,13 +7,14 @@ weapons that combine into seven attacks on the 6-button pad, the Radiant Sword, 
 nine stages with bosses. It carries the story of
 [Atari Gamma Force](https://github.com/jasonfrowe/AtariGammaForce) (Atari 7800).
 
-**Status:** the engine runs: all nine stages' ground and sky scroll between the HUD panels and the ship flies over them. Not yet a game.
+**Status:** stage 1 plays from the title to the GAMMA CORE and the results, with music. Stages
+2-9 fly, but their bosses aren't ported yet; no sound effects yet.
 
 ## Building
 
 macOS: `tools/setup_macos.sh` once (Homebrew; installs SGDK v2.11, builds m68k-elf-gcc 13.2.0,
 MAME), then `tools/build.sh` → `out/rom.bin`. Run it in any Genesis emulator, or headless with
-`tools/play.sh tests/scroll.txt` (screenshots and counters; see `tests/`).
+`tools/play.sh tests/soak.txt` (screenshots and counters; see `tests/`).
 
 The art comes from [MegaGammaForce](https://github.com/jasonfrowe/MegaGammaForce)'s own generators:
 `.venv/bin/python gtools/import_mgf.py` (see `gtools/README.md`) writes `src/gen/`.

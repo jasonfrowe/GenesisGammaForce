@@ -2,14 +2,76 @@
 #ifndef GEN_STAGE6_H
 #define GEN_STAGE6_H
 #include <genesis.h>
+#include "../art.h"
+#include "gfx.h"
 
 extern const u16 s6_pal_ground[16]; /* PAL2; entry 0 is the backdrop */
-extern const u32 s6_ground_tiles[1760]; /* 55 16x16 tiles, 4 cells each */
-#define S6_GROUND_TILES_TILES 220
+extern const u32 s6_ground_tiles[1312]; /* 55 16x16 tiles as 164 unique cells */
+#define S6_GROUND_TILES_TILES 164
+extern const u16 s6_ground_cells[220]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s6_ground_map[2496]; /* 12 x 208 tile ids, top row first */
 extern const u16 s6_pal_sky[16]; /* PAL3; entry 0 is transparent */
-extern const u32 s6_sky_tiles[544]; /* 17 16x16 tiles, 4 cells each */
-#define S6_SKY_TILES_TILES 68
+extern const u32 s6_sky_tiles[408]; /* 17 16x16 tiles as 51 unique cells */
+#define S6_SKY_TILES_TILES 51
+extern const u16 s6_sky_cells[68]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s6_sky_map[3504]; /* 12 x 292 tile ids, top row first */
+extern const wave_t s6_waves[29];
+extern const ground_t s6_ground[1];
+extern const u8 s6_enemy_sets[13]; /* indices in enemy_art */
+extern const u16 s6_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
+extern const u32 spr_b6_boss_core[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B6_BOSS_CORE_TILES 32
+#define B6_BOSS_CORE_FRAMES 2
+#define B6_BOSS_CORE_FT 16 /* tiles a frame */
+#define B6_BOSS_CORE_W 32
+#define B6_BOSS_CORE_H 32
+extern const sheet_t sh_b6_boss_core;
+
+#define B6_BOSS_CORE 0 /* index in boss_art */
+extern const u32 spr_b6_boss_core_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B6_BOSS_CORE_WRECK_TILES 16
+#define B6_BOSS_CORE_WRECK_FRAMES 1
+#define B6_BOSS_CORE_WRECK_FT 16 /* tiles a frame */
+#define B6_BOSS_CORE_WRECK_W 32
+#define B6_BOSS_CORE_WRECK_H 32
+extern const sheet_t sh_b6_boss_core_wreck;
+
+#define B6_BOSS_CORE_WRECK 1
+extern const u32 spr_b6_boss_sat[256]; /* 2 frames 32x32, PAL3 */
+#define SPR_B6_BOSS_SAT_TILES 32
+#define B6_BOSS_SAT_FRAMES 2
+#define B6_BOSS_SAT_FT 16 /* tiles a frame */
+#define B6_BOSS_SAT_W 32
+#define B6_BOSS_SAT_H 32
+extern const sheet_t sh_b6_boss_sat;
+
+#define B6_BOSS_SAT 2 /* index in boss_art */
+extern const u32 spr_b6_boss_sat_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+#define SPR_B6_BOSS_SAT_WRECK_TILES 16
+#define B6_BOSS_SAT_WRECK_FRAMES 1
+#define B6_BOSS_SAT_WRECK_FT 16 /* tiles a frame */
+#define B6_BOSS_SAT_WRECK_W 32
+#define B6_BOSS_SAT_WRECK_H 32
+extern const sheet_t sh_b6_boss_sat_wreck;
+
+#define B6_BOSS_SAT_WRECK 3
+extern const u32 spr_b6_boss_turret[256]; /* 8 frames 16x16, PAL3 */
+#define SPR_B6_BOSS_TURRET_TILES 32
+#define B6_BOSS_TURRET_FRAMES 8
+#define B6_BOSS_TURRET_FT 4 /* tiles a frame */
+#define B6_BOSS_TURRET_W 16
+#define B6_BOSS_TURRET_H 16
+extern const sheet_t sh_b6_boss_turret;
+
+#define B6_BOSS_TURRET 4 /* index in boss_art */
+extern const sheet_t *const s6_boss_art[5];
+extern const u32 spr_b6_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
+#define SPR_B6_PORTRAIT_TILES 4
+#define B6_PORTRAIT_FRAMES 1
+#define B6_PORTRAIT_FT 4 /* tiles a frame */
+#define B6_PORTRAIT_W 16
+#define B6_PORTRAIT_H 16
+extern const sheet_t sh_b6_portrait;
+
 
 #endif

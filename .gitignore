@@ -13,3 +13,5 @@ music/scratch/
 /cfg/
 /nvram/
 /snap/
+# rescomp output (regenerated each build)
+res/resources.h
