@@ -11,8 +11,8 @@
  * The VDP shows 80 sprites, and on any one line 20 (or 320 pixels of
  * them); past that it drops whatever comes later in the list. The list is
  * in depth order, front first: the first entry is drawn on top. When there
- * are more than 80, groups give way in spr_drop order (effects first, the
- * player and text last), and within a group the starting point turns every
+ * are more than 80, groups give way in spr_drop order (snow and
+ * effects first, the player and text last), and within a group the starting point turns every
  * frame, so a different few go missing each frame (flicker) instead of the
  * same ones.
  *
@@ -36,6 +36,7 @@ enum
     SG_TEXT,   /* playfield text, banners */
     SG_BULLET, /* enemy bullets: MGF drew them over everything else */
     SG_FX,     /* explosions, sparks */
+    SG_SNOW,   /* the weather: the first to give way */
     SG_PLAYER, /* lock-on, beam, sword, the ship and its flames */
     SG_SHOT,
     SG_ENEMY,  /* airborne */

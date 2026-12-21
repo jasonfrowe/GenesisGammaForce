@@ -483,6 +483,15 @@ const u32 spr_gem[32] = {
 
 const sheet_t sh_gem = {spr_gem, &lay_8x8, 4};
 
+const u32 spr_snow[32] = {
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000088, 0x00008800, 0x00880000, 0x88000000,
+    0x00000055, 0x00005500, 0x00850000, 0x88000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000055, 0x00000500, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00440000, 0x54000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000
+};
+
+const sheet_t sh_snow = {spr_snow, &lay_16x8, 2};
+
 const u32 spr_hyper[3072] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
@@ -2434,7 +2443,7 @@ const u8 hud_color[16] = {
     0, 1, 2, 8, 4, 7, 12, 13, 6, 14, 11, 10, 2, 1, 4, 1
 };
 
-const resident_t resident[17] = {
+const resident_t resident[18] = {
     {&sh_sword, VT_SWORD},
     {&sh_expl32, VT_EXPL32},
     {&sh_icons, VT_ICONS},
@@ -2452,6 +2461,7 @@ const resident_t resident[17] = {
     {&sh_bullet8_pink, VT_BULLET8_PINK},
     {&sh_bullet8_blue, VT_BULLET8_BLUE},
     {&sh_gem, VT_GEM},
+    {&sh_snow, VT_SNOW},
 };
 
 static const piece_t lay_8x8_p[1] = {{0, 0, SPRITE_SIZE(1, 1), 0}};
@@ -2459,6 +2469,9 @@ const layout_t lay_8x8 = {8, 8, 1, 1, lay_8x8_p};
 
 static const piece_t lay_8x16_p[1] = {{0, 0, SPRITE_SIZE(1, 2), 0}};
 const layout_t lay_8x16 = {8, 16, 1, 2, lay_8x16_p};
+
+static const piece_t lay_16x8_p[1] = {{0, 0, SPRITE_SIZE(2, 1), 0}};
+const layout_t lay_16x8 = {16, 8, 1, 2, lay_16x8_p};
 
 static const piece_t lay_16x16_p[1] = {{0, 0, SPRITE_SIZE(2, 2), 0}};
 const layout_t lay_16x16 = {16, 16, 1, 4, lay_16x16_p};

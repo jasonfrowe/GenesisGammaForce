@@ -83,6 +83,10 @@ u8 bg_update(void);
 /* Queue this frame's map rows, scroll values and palettes for the vblank. */
 void bg_commit(void);
 void bg_set_speed(u8 speed_q8); /* pixels per frame in 1/256 */
+/* The ground's colours this far toward white, 0 (as they are) to BG_PALE: a
+ * blizzard's gusts (weather.c). */
+#define BG_PALE 3
+void bg_pale(u8 level);
 /* Jump to the end of the stage: the ground in its loop, the sky at its
  * empty top. For the boss rush. */
 void bg_skip_to_end(void);
@@ -103,8 +107,18 @@ extern bool bg_hazard;
  * ship crashes on, tested at its middle, so it can graze one as it can a
  * bullet. */
 bool bg_sky_hit_fine(s16 gx, s16 gy);
-/* Is there a solid sky tile at this bullet-space pixel? */
-bool bg_sky_hit_bs(u8 bx, u8 by);
+/* Is there a solid sky tile at this bullet-space pixel? Every shot asks each
+ * frame and every bullet every other, so it is worked out here, in line. */
+extern const u16 *bg_clear_rows; /* the sky row at bg_sky_top */
+extern u8 bg_sky_fine;           /* bg_sky_top's pixels into it */
+extern const u16 bg_col_bit[16]; /* 1 << column: the 68000 shifts a bit at a time */
+static inline bool bg_sky_hit_bs(u8 bx, u8 by)
+{
+    u8 gx = (u8)(bx - 32), gy = (u8)(by - 8); /* BS_X, BS_Y */
+    if (!bg_hazard || gx >= 192 || gy >= 224) /* PF_W, PF_H */
+        return FALSE;
+    return !(bg_clear_rows[(u16)(bg_sky_fine + gy) >> 4] & bg_col_bit[gx >> 4]);
+}
 /* The sky row at this game pixel row: bit c set where column c (16 pixels
  * wide) is clear of towers. All clear off the screen or with none. */
 u16 bg_sky_clear(s16 gy);
@@ -124,6 +138,8 @@ void bg_layer_show(void);
 void bg_layer_move(s16 gx, s16 gy);
 /* Change a tile of the map: a crater, a hatch. */
 void bg_layer_tile(u8 col, u8 row, u8 t);
+/* The tile there now: 0 where the hull has a hole. */
+u8 bg_layer_at(u8 col, u8 row);
 void bg_layer_hide(void);
 
 /* Pixels scrolled since the stage began. Drives the stage script. */

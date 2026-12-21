@@ -30,6 +30,7 @@ typedef struct
      * (milestone 3). */
     u8 fade_first, fade_n;
     u16 fade_from, fade_to;
+    bool blizzard; /* weather.c */
     const boss_def_t *boss; /* NULL: not ported yet, the stage just ends */
     /* A boss rush before the stage's own boss: these stages' bosses
      * (0-based), one after another; then final_warning and the boss. */

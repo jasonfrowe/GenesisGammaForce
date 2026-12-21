@@ -28,6 +28,9 @@ enum
 
 /* part_t.opt: MGF's MODE5_HFLIP. */
 #define PART_HFLIP 1
+/* An animated PK_SPRITE with a sheet to itself that keeps only the frame it
+ * shows in VRAM, as the big guns do: for a boss that won't fit otherwise. */
+#define PART_STREAM 2
 
 typedef struct
 {
@@ -40,7 +43,7 @@ typedef struct
      * MGF's was an XRAM address. A PK_SPRITE's wrecked copy, in PAL1, is
      * the sheet after it (import_mgf.py writes them so). */
     u8 img;
-    u8 opt;      /* PART_HFLIP */
+    u8 opt;      /* PART_ */
     u8 kind;
     u8 parent;   /* destroyed along with this part, or NO_PARENT */
     u16 score;
@@ -98,9 +101,19 @@ typedef struct
     u8 chain_first, chain_n, chain_gap;
 } motion_t;
 
-/* MGF's description of a tile boss's body, for the bosses run from tables
- * (stages 5-9): still to come. Stage 3 draws its hull from its hooks. */
-typedef struct hull hull_t;
+/*
+ * A scripted boss drawn in plane A's tile layer (bg.h), centered on the boss
+ * and moving with it. Destroyed parts leave craters in it. Its map, tiles
+ * and size are in the stage's art. (Stage 3 draws its hull from its hooks.)
+ */
+typedef struct
+{
+    u8 w, h;               /* in tiles, as the art's */
+    const u8 (*socket)[2]; /* each part's top left tile: column, row,
+                            * or NO_SOCKET for one not on the hull */
+    u8 crater;             /* tile written over a one-tile part */
+    u8 crater_big;         /* the first of four, over a larger part */
+} hull_t;
 
 struct boss_def
 {
@@ -135,7 +148,7 @@ struct boss_def
     /* Flying into a part still standing destroys the ship, as on the Atari
      * 7800. (MGF's bosses, and the others here, can be flown over.) */
     bool solid;
-    /* Optional: the boss's body is a tile map (stages 5-9, still to come). */
+    /* Optional: the boss's body is a tile map (stages 5-9). */
     const hull_t *hull;
 };
 

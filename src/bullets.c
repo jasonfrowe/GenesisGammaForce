@@ -118,12 +118,12 @@ void bullets_update(void)
     VDPSprite *e = spr_open(SG_BULLET), *end = spr_room_end(SG_BULLET);
 
     bool hazard = bg_hazard, sword = sword_active, hyper = hyper_timer != 0;
-    bool half = frame_count & 1;
+    u8 turn = (u8)frame_count;
 
     /* Until every live bullet has been seen. */
     u8 left = bullet_count;
     for (bullet_t *b = bl; left; b++) {
-        half = !half;
+        turn++;
         u8 k = b->kind;
         if (k == BK_NONE)
             continue;
@@ -136,8 +136,9 @@ void bullets_update(void)
             kill(b);
             continue;
         }
-        /* A tower stops a bullet; half of them are checked each frame. */
-        if (hazard && half && bg_sky_hit_bs(x, y)) {
+        /* A tower stops a bullet; a quarter of them are checked each frame (MGF:
+         * half). The fastest moves 10 pixels in four, and a tower's tile is 16. */
+        if (hazard && !(turn & 3) && bg_sky_hit_bs(x, y)) {
             kill(b);
             continue;
         }

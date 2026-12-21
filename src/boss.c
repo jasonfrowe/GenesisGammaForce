@@ -166,6 +166,8 @@ static u8 shown_pct = 0xFF, shown_hp = 0xFF;
 
 static void finish(void)
 {
+    if (def && def->hull)
+        bg_layer_hide();
     if (def && def->finish)
         def->finish();
 }
@@ -195,6 +197,10 @@ void boss_start(const boss_def_t *d)
         part_dead[i] = FALSE;
         part_aim[i] = 0;
         (void)p;
+    }
+    if (def->hull) {
+        bg_layer_show(); /* its map came fresh with the boss's art */
+        boss_y = Q4(-(def->hull->h * 8) - 8);
     }
     orbit = 0;
     for (u8 k = 0; k < 16; k++)
@@ -247,7 +253,21 @@ static void destroy_part(u8 i, bool scored)
         score_add(p->score);
         weapon_xp((u8)(2 + (p->weight >> 1)));
     }
-    /* MGF cratered the hull of a boss with a hull_t here (stages 5-9). */
+    const hull_t *h = def->hull;
+    if (h && h->socket[i][0] != NO_SOCKET) {
+        /* A crater in the hull where it stood. */
+        u8 c = h->socket[i][0], r = h->socket[i][1];
+        if (p->w >= 32) {
+            bg_layer_tile(c, r, h->crater_big);
+            bg_layer_tile((u8)(c + 1), r, (u8)(h->crater_big + 1));
+            bg_layer_tile(c, (u8)(r + 1), (u8)(h->crater_big + 2));
+            bg_layer_tile((u8)(c + 1), (u8)(r + 1), (u8)(h->crater_big + 3));
+        } else {
+            bg_layer_tile(c, r, h->crater);
+            if (p->h >= 32)
+                bg_layer_tile(c, (u8)(r + 1), h->crater);
+        }
+    }
     if (def->destroyed)
         def->destroyed(i);
     /* Parts mounted on this one go with it. */
@@ -285,6 +305,8 @@ static void place(void)
     }
     if (def->motion)
         script_place();
+    if (def->hull)
+        bg_layer_move(x - def->hull->w * 8, y - def->hull->h * 8);
     if (def->place)
         def->place();
 }
@@ -418,7 +440,17 @@ void boss_update(void)
                 sfx_enemy(SFX_BIG_EXPLODE, SFX_PRI_TOP);
         }
         boss_y += 4;
-        /* MGF left a hull_t boss's hull behind here, cratering it (stages 5-9). */
+        if (def->hull) {
+            /* Left behind as it burns, cratering from end to end. */
+            const hull_t *h = def->hull;
+            boss_y += 20;
+            if ((state_t & 7) == 0) {
+                u8 c = (u8)(1 + rng8() % (h->w - 2)), r = (u8)(rng8() % h->h);
+                if (bg_layer_at(c, r)) /* not where the hull has a hole */
+                    bg_layer_tile(c, r, h->crater);
+                fx_explode((boss_x >> 4) - h->w * 8 + c * 16 + 8, (boss_y >> 4) - h->h * 8 + r * 16 + 8, 1);
+            }
+        }
         if (def->dying)
             def->dying();
         if (state_t > 150) {

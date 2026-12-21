@@ -11,13 +11,14 @@
 #include "sfx.h"
 #include "sprites.h"
 #include "vram.h"
+#include "weather.h"
 
 #define N(a) ((u8)(sizeof(a) / sizeof((a)[0])))
 
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 5-9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Bosses 6-9 are milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -67,11 +68,13 @@ static const stage_def_t stage_defs[] = {
         .gfx = &stage_gfx[4],
         .name = "STAGE 5",
         .title = "FROZEN STRAIT",
-        .warning = "GLACIER CRAWLER ADVANCING",
+        .warning = "GLACIER CRAWLER ADVANCES", /* MGF: ADVANCING, one letter too many for 24 cells */
         .music = music_stage5,
         .boss_music = music_boss5,
         .speed = 160,
         .gspr_n = 16,
+        .blizzard = TRUE,
+        .boss = &boss5,
     },
     {
         .gfx = &stage_gfx[5],
@@ -154,7 +157,7 @@ static u8 n_waves, n_ground;
  * its wrecked copy (the sheet after it) in ROM: the live art is no use once
  * that part is gone, so the wreck replaces it then (boss_wreck_load). With
  * both in VRAM, stages 2 and 5 wouldn't fit. Big guns load the frame they
- * show (boss_frame_load), and a tile boss's hull goes first.
+ * show (boss_frame_load), as PART_STREAM parts do, and a tile boss's hull goes first.
  */
 void boss_art_load(u8 n)
 {
@@ -172,11 +175,12 @@ void boss_art_load(u8 n)
     for (u8 i = 0; i < BOSS_PARTS_MAX; i++) {
         boss_part_vt[i] = 0;
         part_frame[i] = 0xFF;
-        if (i >= b->n || b->parts[i].kind != PK_TURRET)
+        if (i >= b->n || (b->parts[i].kind != PK_TURRET && !(b->parts[i].opt & PART_STREAM)))
             continue;
         u8 t = g->boss_art[b->parts[i].img]->lay->tiles;
         if (t > 4) {
             streamed |= 1UL << b->parts[i].img;
+            boss_vt[b->parts[i].img] = vt; /* where a PART_STREAM's wreck goes */
             boss_part_vt[i] = vt;
             vt += t;
         }
@@ -315,6 +319,7 @@ void stage_reset(void)
     rush_i = 0;
     phase_timer = 0;
     popup_timer = 0;
+    weather_reset();
     for (u8 i = 0; i < GROUPS; i++)
         g_left[i] = 0;
     stage_message(0, stage->title, 150);

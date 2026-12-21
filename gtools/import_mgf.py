@@ -348,6 +348,17 @@ def enemy_combos():
     return sorted(used, key=lambda tc: (ENEMY_TYPES.index(tc[0]), COLORS.index(tc[1])))
 
 
+def snow_frames():
+    """Stage 5's blizzard, AtariGammaForce's idea (MGF has no weather): streaks driving down and to the
+    left, 16x8, a long white one and a short dimmer one, in FIRE's indices."""
+    long, short = np.zeros((8, 16), np.uint8), np.zeros((8, 16), np.uint8)
+    for k in range(16):
+        long[k // 2, 15 - k] = 8 if k > 4 else 5  # the tail fades
+    for k in range(7):
+        short[2 + k // 2, 11 - k] = 5 if k > 2 else 4
+    return [long, short]
+
+
 def shared(preview):
     f = CFile("gfx", ["../art.h"])
     maps = genpal.resident_maps()
@@ -386,6 +397,7 @@ def shared(preview):
         ("expl16", fire(fx.explosion_frames(16, 3), "EXPLOSION"), "PAL0", True),
         ("expl32", fire(fx.explosion_frames(32, 5), "EXPLOSION"), "PAL0", True),
         ("gem", panel(gems), "PAL1, HUD tiles: unlit, red, blue, yellow", True),
+        ("snow", snow_frames(), "PAL0", True),
         # Drawn doubled in MGF, so doubled here, and copied into the overlay when shown.
         ("hyper", [double(fr) for fr in fire(fx.sword_frames(), "SHOTS")], "PAL0, overlay", False),
         ("beam", [np.repeat(fr, 2, axis=0) for fr in fire(fx.beam_frames(), "SHOTS")], "PAL0, overlay (MGF: VDOUBLE)",

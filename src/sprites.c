@@ -7,15 +7,15 @@
  * sprites here, MGF's 4 doubled ones). */
 const u8 spr_cap[SG_COUNT] = {
     [SG_TEXT] = 56, [SG_BULLET] = 64, [SG_FX] = 16, [SG_PLAYER] = 40,
-    [SG_SHOT] = 32, [SG_ENEMY] = 24, [SG_BOSS] = 24, [SG_GROUND] = 16,
+    [SG_SHOT] = 32, [SG_ENEMY] = 24, [SG_BOSS] = 24, [SG_GROUND] = 16, [SG_SNOW] = 12,
 };
-#define STAGE_N (56 + 64 + 16 + 40 + 32 + 24 + 24 + 16)
+#define STAGE_N (56 + 64 + 16 + 40 + 32 + 24 + 24 + 16 + 12)
 const u16 spr_base[SG_COUNT] = {
     [SG_TEXT] = 0, [SG_BULLET] = 56, [SG_FX] = 120, [SG_PLAYER] = 136,
-    [SG_SHOT] = 176, [SG_ENEMY] = 208, [SG_BOSS] = 232, [SG_GROUND] = 256,
+    [SG_SHOT] = 176, [SG_ENEMY] = 208, [SG_BOSS] = 232, [SG_GROUND] = 256, [SG_SNOW] = 272,
 };
 /* Who keeps their sprites when there are too many: first to last. */
-static const u8 spr_keep[SG_COUNT] = {SG_TEXT, SG_PLAYER, SG_BOSS, SG_BULLET, SG_ENEMY, SG_GROUND, SG_SHOT, SG_FX};
+static const u8 spr_keep[SG_COUNT] = {SG_TEXT, SG_PLAYER, SG_BOSS, SG_BULLET, SG_ENEMY, SG_GROUND, SG_SHOT, SG_FX, SG_SNOW};
 VDPSprite spr_stage[STAGE_N];
 u8 spr_n[SG_COUNT];
 static u8 rot[SG_COUNT]; /* where each group started last frame */

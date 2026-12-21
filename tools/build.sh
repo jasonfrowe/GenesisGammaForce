@@ -8,8 +8,9 @@ ENV=${SGDK_ENV:-$ROOT/../sgdk-env.sh}
 [ -z "$GDK" ] && [ -f "$ENV" ] && . "$ENV"
 [ -n "$GDK" ] || { echo "GDK not set: source sgdk-env.sh (see tools/setup_macos.sh)"; exit 1; }
 cd "$ROOT" && mkdir -p out
-FLAGS=""
-[ "${PROFILE:-0}" = 1 ] && FLAGS="-DPROFILE"
+# No vectorizing: GCC packs byte stores into longs, whose shifts cost the 68000 more than the stores.
+FLAGS="-fno-tree-vectorize -fno-tree-slp-vectorize"
+[ "${PROFILE:-0}" = 1 ] && FLAGS="$FLAGS -DPROFILE"
 # make does not see flags change: rebuild the objects when they do.
 if [ "$(cat out/.flags 2>/dev/null)" != "$FLAGS" ]; then rm -rf out/src out/rom.out; echo "$FLAGS" > out/.flags; fi
 # Serial on purpose: with -j, sources can compile before rescomp writes res/resources.h.

@@ -1,55 +1,61 @@
-# Handoff — 2026-12-20 (milestone 3: stages 2 to 4 done)
+# Handoff — 2026-12-20 (milestone 3: stages 2 to 5 done)
 
 ## State
-- Stages 1 to 4 play: title (stage select, boss rush), waves and ground units, the warning, the boss
-  (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM), results, the next stage, game over. The user has played
-  stages 1 and 2 by hand. Stages 3 and 4 have only been played by scripts.
+- Stages 1 to 5 play: title (stage select, boss rush), waves and ground units, the warning, the boss
+  (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER), results, the next stage, game over. The user
+  has played 1 to 4 by hand (4 before its chase was added); stage 5 has only been played by scripts.
 - Music by XGM2 (`res/resources.res`, 20 tracks); the user is mastering it. Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
-- Bosses 5-9 are NULL in `stage_defs`: those stages end after the warning.
+- Bosses 6-9 are NULL in `stage_defs`: those stages end after the warning.
 - Shared by the stages to come:
   - Towers (`bg_hazard`, `sky_clear`/`sky_fine` masks from `import_mgf.py`): on for stages 2, 5, 6 and 8.
   - Depth with a sky (`spr_over_sky`, sprites.h): ground units under it, the rest over it, and 14
     masking sprites that clip the high ones at the panels. A sprite that starts more than 31 pixels
     out from the playfield must not be added.
   - Hulls: `bg_layer_load/show/move/tile/hide` (bg.h). `import_mgf.py` writes the hulls of stages 3
-    and 5-9 and merges their palettes; only stage 3's colours have been touched up (`BOSS_FIX`).
+    and 5-9 and merges their palettes; only stage 3's colours have been touched up (`BOSS_FIX`). A boss run
+    from tables names its craters and sockets in a `hull_t`; boss.c does the rest (stage 5's is the first).
   - `boss_wreck_load()`: a boss sheet only one part uses gets its wreck loaded over it when the part
     dies. `boss_frame_load()`: a 32x32 gun loads the frame it shows. Stage 2's boss art ends at tile
-    1463 of 1536, stage 3's at 1468.
+    1463 of 1536, stage 3's at 1468, stage 5's at 1527: its drill and reactor load the frame they
+    show too (`PART_STREAM`).
   - Bosses run from tables (`motion_t`, `pattern_t`): stage 4's is the first. `draw_link()` leaves out
     the hidden columns of a chain's links, or the wyrm loses its tail to the 320 pixels a line.
   - Boss code was 40% of the wyrm's frame: patterns count down (no divides) and fire one volley a frame,
     `bullet_cap` limits the air, targets are one array of structs with a box around them all.
     Holding the vulcan still shows no lag where a moving spread shot does: test with `boss4_spread`.
+  - Weather (weather.c, `stage_def_t.blizzard`): snow in its own sprite group, the first to give way;
+    the wind, which player.c adds to the ship; `bg_pale()` whitens the ground in the gusts.
   - `bullet_volley()` for rings and fans. Use it, not a loop of `bullet_fire()`.
-  - Bullets and shots are arrays of structs. Playfield text and map rows wait when a frame's logic ends
+  - Bullets, shots, targets and enemies are arrays of structs. Playfield text and map rows wait when a frame's logic ends
     late, and at most one map row is written a frame.
 - Tests (`tests/`), all with 0 lag frames; they are independent, so run them at once, each with its own
   out dir: `scroll`, `soak` (stage 1), `boss` (GAMMA CORE), `gameover`, `stage2` (to the boss), `boss2`
   (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship),
-  `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the heaviest load).
+  `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
+  heaviest load), `stage5`, `boss5` (GLACIER CRAWLER). `stage5_spread` still shows 3.
   - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. Play-test stages 3 and 4 by hand: the gunboats under the clouds, LEVIATHAN's difficulty and length;
-   the trains, the DUNE WYRM's difficulty (it now sweeps the bottom, chases, and is deadly to touch).
-2. Stage 5: `hull_t` in boss.c (the hull and craters of a boss run from tables), `BOSS_FIX` colours, and
-   the lag in its waves. Its VRAM is the tightest: 922 tiles at the boss before wrecks and guns load in place.
-3. Then 6 (palette fade), 7, 8, 9 (flares, rush, GAMMA PRIME).
+1. Play-test stages 3 to 5 by hand: LEVIATHAN's difficulty and length; the DUNE WYRM's (it sweeps the
+   bottom, chases, and is deadly to touch); how hard the blizzards push (`WIND`, `WIND_GUST` in weather.c).
+2. Stage 6: the palette fade, HALO STATION (`orbit_*` in `motion_t`, still untested), its hull.
+3. Then 7, 8, 9 (flares, rush, GAMMA PRIME).
 
 ## Backlog
-- Lag still in stage 5's waves (6 frames) and stage 6's (2), seen with the vulcan held. Look at it with
-  those stages.
+- Stage 5's last blizzard loses 3 frames with the spread shot on the move. Stage 6's waves lost 2 with
+  the vulcan before enemies.c was sped up: look again with that stage.
+- AtariGammaForce's stage 5 also drops slabs of ice from the shelves, and its GLACIER CRAWLER is longer,
+  with a bridge and a drive to the reactor sled. Not done here: the boss is MegaGammaForce's.
 - The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp. Stage 4's are drawn in
   the boss's own palette instead (`WRECK_OWN` in genpal.py); others could be.
 - The Gamma Core fills the 80 sprites: shots and explosions flicker in the thick of it.
 - The DUNE WYRM moves as AtariGammaForce's (path to the bottom, a chase per 3 parts down) and, as there,
   kills on contact (`solid`); the other bosses can still be flown over. The 7800's head can't be hurt
   until the rest is down: not done here.
-- LEVIATHAN loses about 4 frames in a minute with the spread shot (its turrets and darts together).
+- LEVIATHAN loses about 1 frame in a minute with the spread shot (its turrets and darts together).
 - Stage 3's waves drop sprites for a few moments (149 sprite-frames, vulcan held): the masks leave 66.
 - High scores aren't saved: SRAM is milestone 5.
 

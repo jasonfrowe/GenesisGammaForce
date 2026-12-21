@@ -63,8 +63,44 @@ static bool pal_dirty;
 #define LAMP_RED_DIM RGB3_3_3_TO_VDPCOLOR(2, 0, 1)
 #define LAMP_GREEN_DIM RGB3_3_3_TO_VDPCOLOR(1, 2, 2)
 
+/* The ground's palette whitened, by steps up to halfway:
+ * worked out as the stage loads. */
+static u16 pale_pal[BG_PALE][16];
+static u8 pale;
+
+static void make_pale(void)
+{
+    const u16 *pal = gfx->pal_ground;
+    for (u8 k = 0; k < BG_PALE; k++) {
+        for (u8 i = 0; i < 16; i++) {
+            u16 out = 0;
+            for (u8 sh = 1; sh < 12; sh += 4) { /* red, green, blue: 3 bits each */
+                u8 v = (u8)((pal[i] >> sh) & 7);
+                out |= (u16)((v + ((7 - v) * (k + 1) + 3) / 6) << sh);
+            }
+            pale_pal[k][i] = i ? out : pal[0];
+        }
+    }
+    pale = 0;
+}
+
+void bg_pale(u8 level)
+{
+    if (level == pale)
+        return;
+    pale = level;
+    const u16 *pal = level ? pale_pal[level - 1] : gfx->pal_ground;
+    PAL_setPalette(PAL_GROUND, pal, DMA_QUEUE);
+    /* The colours that move go on from here. */
+    memcpy(shade[0], pal + 2, sizeof(shade[0]));
+    lamp[0][0] = pal[13];
+    lamp[0][1] = pal[14];
+    pal_dirty = TRUE;
+}
+
 static void capture(void)
 {
+    make_pale();
     for (u8 p = 0; p < CYCLED; p++) {
         const u16 *pal = p ? gfx->pal_sky : gfx->pal_ground;
         if (!pal) {
@@ -227,6 +263,11 @@ void bg_layer_tile(u8 col, u8 row, u8 t)
         layer_dirty |= (u16)(1 << (row & (RING_ROWS - 1)));
 }
 
+u8 bg_layer_at(u8 col, u8 row)
+{
+    return layer_map[row * layer->hull_w + col];
+}
+
 void bg_layer_hide(void)
 {
     if (!layer_on)
@@ -284,12 +325,18 @@ u16 bg_sky_clear(s16 gy)
     return clear_row((u8)gy);
 }
 
-bool bg_sky_hit_bs(u8 bx, u8 by)
+const u16 *bg_clear_rows;
+u8 bg_sky_fine;
+const u16 bg_col_bit[16] = {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768};
+_Static_assert(BS_X == 32 && BS_Y == 8 && PF_W == 192 && PF_H == 224, "bg_sky_hit_bs() has them as numbers");
+
+/* Call when bg_sky_top has moved. */
+static void find_clear_rows(void)
 {
-    u8 gx = (u8)(bx - BS_X), gy = (u8)(by - BS_Y);
-    if (!bg_hazard || gx >= PF_W || gy >= PF_H)
-        return FALSE;
-    return !((clear_row(gy) >> (gx >> 4)) & 1);
+    if (bg_hazard) {
+        bg_clear_rows = &gfx->sky_clear[(u16)bg_sky_top >> 4];
+        bg_sky_fine = (u8)(bg_sky_top & 15);
+    }
 }
 
 /* Flares: stage 9's, still to come. */
@@ -334,6 +381,7 @@ void bg_reset(void)
     } else {
         bg_sky_top = 0;
     }
+    find_clear_rows();
     bg_commit();
 }
 
@@ -367,6 +415,7 @@ u8 bg_update(void)
     }
     if (bg_sky_top <= 0)
         bg_hazard = FALSE; /* the sky's last screen is empty */
+    find_clear_rows();
 
     /* Palette cycling: water shimmers, lights run, lamps blink. */
     if (++cycle_timer >= 16) {

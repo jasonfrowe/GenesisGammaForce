@@ -13,6 +13,7 @@
 #include "util.h"
 #include "overlay.h"
 #include "vram.h"
+#include "weather.h"
 
 s16 pl_x, pl_y;
 u8 pl_bx, pl_by;
@@ -486,6 +487,8 @@ void player_update(bool controls)
         dy = (s16)((dy * 3) >> 2);
     }
     pl_x += dx;
+    if (controls)
+        pl_x -= weather_wind; /* a blizzard's; the ship does not bank for it */
     pl_y += dy;
     if (pl_x < X_MIN)
         pl_x = X_MIN;

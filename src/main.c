@@ -20,6 +20,7 @@
 #include "targets.h"
 #include "util.h"
 #include "vram.h"
+#include "weather.h"
 
 u16 frame_count;
 bool frame_loaded;
@@ -266,6 +267,7 @@ static void play_frame(void)
     stage_update(scroll);
     enemies_update(scroll);
     boss_update();
+    weather_update();
     player_update(stage_phase != SP_CLEAR);
     shots_update();
     bullets_update();
@@ -305,6 +307,7 @@ static void game_frame(void)
         break;
     case GS_RESULTS:
         bg_update();
+        weather_update();
         enemies_draw();
         player_update(FALSE);
         fx_update(0);
@@ -343,6 +346,7 @@ static void game_frame(void)
         tgt_clear();
         enemies_update(scroll);
         boss_update();
+        weather_update();
         shots_update();
         bullets_update();
         fx_update(0);

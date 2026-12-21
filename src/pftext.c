@@ -15,7 +15,7 @@
 /* When the game's logic ends below this line of the screen, there is no time
  * left to draw text: it waits, at most LATE_MAX frames. A kill that completes
  * a chain is the case that matters, a busy frame and its popup at once. */
-#define LATE_LINE 140
+#define LATE_LINE 125
 #define LATE_MAX 6
 
 static u8 glyph[ROWS][COLS]; /* font_bits glyph, 0 a space */

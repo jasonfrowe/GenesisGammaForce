@@ -143,6 +143,14 @@ extern const u32 spr_gem[32]; /* 4 frames 8x8, PAL1, HUD tiles: unlit, red, blue
 #define GEM_H 8
 extern const sheet_t sh_gem;
 
+extern const u32 spr_snow[32]; /* 2 frames 16x8, PAL0 */
+#define SPR_SNOW_TILES 4
+#define SNOW_FRAMES 2
+#define SNOW_FT 2 /* tiles a frame */
+#define SNOW_W 16
+#define SNOW_H 8
+extern const sheet_t sh_snow;
+
 extern const u32 spr_hyper[3072]; /* 4 frames 96x64, PAL0, overlay */
 #define SPR_HYPER_TILES 384
 #define HYPER_FRAMES 4
@@ -424,17 +432,19 @@ extern const u8 hud_color[16]; /* HC_ colour -> PAL0 entry */
 #define VT_BULLET8_PINK 445 /* 4 tiles */
 #define VT_BULLET8_BLUE 449 /* 4 tiles */
 #define VT_GEM 453 /* 4 tiles */
-#define VT_OVERLAY 457 /* 160 tiles: hyper sword and beam, banners, or more text */
+#define VT_SNOW 457 /* 4 tiles */
+#define VT_OVERLAY 461 /* 160 tiles: hyper sword and beam, banners, or more text */
 #define VT_OVERLAY_N 160
-#define VT_TEXT 617 /* 6 rows of 24 cells */
+#define VT_TEXT 621 /* 6 rows of 24 cells */
 #define VT_TEXT_ROWS 6
-#define VT_STAGE 761 /* ground, sky, enemies, boss: loaded with the stage */
+#define VT_STAGE 765 /* ground, sky, enemies, boss: loaded with the stage */
 #define VT_STAGE_END 1536
 /* Left in the holes: 1 at 1791, 0 at 2048 */
-extern const resident_t resident[17]; /* loaded at power on */
+extern const resident_t resident[18]; /* loaded at power on */
 
 extern const layout_t lay_8x8;
 extern const layout_t lay_8x16;
+extern const layout_t lay_16x8;
 extern const layout_t lay_16x16;
 extern const layout_t lay_24x24;
 extern const layout_t lay_32x32;

@@ -1,0 +1,84 @@
+# Milestone 3: all of stage 5 from the stage select, vulcan held,
+# invulnerable: the icebergs, tanks and gunboats, up to
+# the boss (stage_phase 3). Reports as soak.txt.
+# The ship leans into the wind of the two blizzards.
+# tools/play.sh tests/stage5.txt
+100 poke {test_god} 01
+100 poke {first_stage} 04
+120 tap P1 Start
+260 press P1 A
+500 snap start
+1000 snap ice1
+1700 snap ice2
+2350 press P1 Right
+2370 release P1 Right
+2410 press P1 Right
+2430 release P1 Right
+2470 press P1 Right
+2490 release P1 Right
+2530 press P1 Right
+2550 release P1 Right
+2590 press P1 Right
+2600 snap ice3
+2610 release P1 Right
+2650 press P1 Right
+2670 release P1 Right
+2700 snap storm1
+2710 press P1 Right
+2730 release P1 Right
+2770 press P1 Right
+2780 snap storm2
+2790 release P1 Right
+2830 press P1 Right
+2850 release P1 Right
+2890 press P1 Right
+2910 release P1 Right
+2950 press P1 Right
+2970 release P1 Right
+3010 press P1 Right
+3030 release P1 Right
+3070 press P1 Right
+3090 release P1 Right
+3600 snap ice4
+3950 press P1 Right
+3970 release P1 Right
+4010 press P1 Right
+4030 release P1 Right
+4070 press P1 Right
+4090 release P1 Right
+4130 press P1 Right
+4150 release P1 Right
+4190 press P1 Right
+4210 release P1 Right
+4250 press P1 Right
+4270 release P1 Right
+4300 snap storm3
+4310 press P1 Right
+4330 release P1 Right
+4370 press P1 Right
+4390 release P1 Right
+4400 snap storm4
+4430 press P1 Right
+4450 release P1 Right
+4490 press P1 Right
+4510 release P1 Right
+4550 press P1 Right
+4570 release P1 Right
+4600 snap ice5
+4610 press P1 Right
+4630 release P1 Right
+4670 press P1 Right
+4690 release P1 Right
+4730 press P1 Right
+4750 release P1 Right
+5250 snap warning
+5400 peek {stage_phase} 1
+5400 peek {game_state} 1
+5400 peek {lag_frames} 2
+5400 peek {lag_at} 16
+5400 peek {cpu_peak} 2
+5400 peek {frame_end_max} 2
+5400 peek {spr_dropped} 2
+5400 peek {pft_missing} 1
+5400 peek {enemy_no_art} 1
+5401 exit
