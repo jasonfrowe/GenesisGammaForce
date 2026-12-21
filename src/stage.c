@@ -16,8 +16,6 @@
 
 #define N(a) ((u8)(sizeof(a) / sizeof((a)[0])))
 
-/* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
-static const u8 rush9[] = {1, 3, 5};
 
 /* MGF's stage_defs. */
 static const stage_def_t stage_defs[] = {
@@ -117,14 +115,12 @@ static const stage_def_t stage_defs[] = {
         .gfx = &stage_gfx[8],
         .name = "STAGE 9",
         .title = "CORONA",
-        .warning = "THE GUARDIANS RETURN",
-        .final_warning = "GAMMA PRIME IGNITES",
+        /* MGF brings back three guardians first; not here, as on the 7800. */
+        .warning = "GAMMA PRIME IGNITES",
         .music = music_stage9,
         .boss_music = music_final,
         .speed = 160,
         .gspr_n = 8,
-        .rush = rush9,
-        .rush_n = N(rush9),
         .boss = &boss9,
     },
 };
@@ -140,7 +136,6 @@ volatile u8 first_stage; /* poked by test scripts */
 bool stage_boss_rush;
 volatile u8 test_boss;
 static u8 next_wave, next_ground;
-static u8 rush_i; /* bosses of the rush begun */
 static u16 phase_timer;
 static u8 msg_timer, popup_timer;
 u16 boss_vt[24];
@@ -271,12 +266,6 @@ const char *stage_title(u8 n)
     return n < STAGE_COUNT ? stage_defs[n].title : "ALL NINE BOSSES";
 }
 
-/* The bosses of this stage's own rush: none in the boss rush mode. */
-static u8 rush_n(void)
-{
-    return stage_boss_rush || test_boss == 2 ? 0 : stage->rush_n;
-}
-
 bool stage_is_last(void)
 {
     return stage_num + 1 >= STAGE_COUNT;
@@ -322,7 +311,6 @@ void stage_reset(void)
     stage_phase = SP_INTRO;
     next_wave = 0;
     next_ground = 0;
-    rush_i = 0;
     phase_timer = 0;
     popup_timer = 0;
     weather_reset();
@@ -383,34 +371,13 @@ static void warn(const char *text)
     sfx_enemy(SFX_WARNING, SFX_PRI_TOP);
 }
 
-/* The next boss: in a rush, the next of the rush (its art loaded over the
- * last one's), then the stage's own. */
 static void begin_boss(void)
 {
-    u8 n = rush_i < rush_n() ? stage->rush[rush_i] : stage_num;
     stage_phase = SP_BOSS;
     phase_timer = 0;
-    boss_art_load(n);
-    boss_start(stage_defs[n].boss);
-    music_play(stage_defs[n].boss_music);
-    if (n != stage_num)
-        stage_message(0, stage_defs[n].warning, 120);
-}
-
-/* A boss of the rush is done: its bonus now, as the results would. */
-static void rush_done(void)
-{
-    static char line[] = "DESTROYED 000%";
-    u8 d = boss_destruction;
-    line[10] = (char)('0' + d / 100);
-    line[11] = (char)('0' + d / 10 % 10);
-    line[12] = (char)('0' + d % 10);
-    score_add((u16)d * 100 + (d >= 100 ? 10000 : 0));
-    stage_message(boss_escaped ? "BOSS ESCAPED" : "BOSS DOWN", line, 150);
-    music_stop();
-    rush_i++;
-    stage_phase = SP_RUSH;
-    phase_timer = 0;
+    boss_art_load(stage_num);
+    boss_start(stage->boss);
+    music_play(stage->boss_music);
 }
 
 void stage_update(u8 scroll)
@@ -465,20 +432,8 @@ void stage_update(u8 scroll)
         break;
     case SP_BOSS:
         if (boss_done()) {
-            if (rush_i < rush_n()) {
-                rush_done();
-            } else {
-                stage_phase = SP_CLEAR;
-                phase_timer = 0;
-            }
-        }
-        break;
-    case SP_RUSH:
-        if (phase_timer > 180) {
-            if (rush_i < rush_n())
-                begin_boss();
-            else
-                warn(stage->final_warning);
+            stage_phase = SP_CLEAR;
+            phase_timer = 0;
         }
         break;
     case SP_CLEAR:

@@ -8,9 +8,9 @@
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
-- Stage 9: the flares (bg.c, at AtariGammaForce's pace), the rush (SPIRE WARDEN, DUNE WYRM, HALO STATION:
-  `rush9` in stage.c), then GAMMA PRIME: MegaGammaForce's hull, AtariGammaForce's fight (boss9.c's top
-  comment has its phases). `part_shut` seals any part, `PART_HYPER` ones yield only to the Hyper Sword,
+- Stage 9: the flares (bg.c, at AtariGammaForce's pace), then GAMMA PRIME: MegaGammaForce's hull,
+  AtariGammaForce's fight. No rush of guardians before it (the user's choice), and if it escapes the
+  stage is played again (boss9.c's top comment has its phases). `part_shut` seals any part, `PART_HYPER` ones yield only to the Hyper Sword,
   `boss_regrow()` brings a part back. The flares are on plane A, so they stop when a boss comes (the
   7800's go on through the last fight).
 - Shared by the stages to come:
@@ -47,10 +47,10 @@
   `boss6_shut` (its core can't be hurt before the satellites are gone),
   `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still),
   `stage8`, `boss8` (HIVE MOTHERSHIP), `boss8_shut` (its eye),
-  `stage9`, `flare` (kills only as it erupts), `boss9` (GAMMA PRIME), `boss9_nodes` (its phases), `rush`
-  (stage 9's, to ALL CLEAR and the title), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
+  `stage9`, `flare` (kills only as it erupts), `boss9` (GAMMA PRIME; it escapes and the stage
+  begins again), `boss9_nodes` (its phases, ALL CLEAR and the title), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
   - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
-    stage to its boss; 2: past stage 9's rush too), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
+    stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next

@@ -11,7 +11,6 @@ enum
     SP_WARNING,
     SP_BOSS,
     SP_CLEAR,
-    SP_RUSH, /* between the bosses of a boss rush */
 };
 
 typedef struct boss_def boss_def_t;
@@ -32,11 +31,6 @@ typedef struct
     u16 fade_from, fade_to;
     bool blizzard; /* weather.c */
     const boss_def_t *boss; /* NULL: not ported yet, the stage just ends */
-    /* A boss rush before the stage's own boss: these stages' bosses
-     * (0-based), one after another; then final_warning and the boss. */
-    const u8 *rush;
-    u8 rush_n;
-    const char *final_warning;
 } stage_def_t;
 
 extern u8 stage_phase;
@@ -45,9 +39,9 @@ extern const stage_def_t *stage;    /* stage_defs[stage_num] */
 extern volatile u8 first_stage;     /* where a new game starts, for testing;
                                      * STAGE_COUNT for the boss rush */
 /* The boss rush, chosen on the title screen: every stage, but straight
- * to its boss, and stage 9 without its own rush. */
+ * to its boss. */
 extern bool stage_boss_rush;
-extern volatile u8 test_boss; /* poked by test scripts: skip each stage to its boss (2: past stage 9's rush too) */
+extern volatile u8 test_boss; /* poked by test scripts: skip each stage to its boss */
 
 /* Make stage n current and load its art, the display off meanwhile. */
 void stage_load(u8 n);

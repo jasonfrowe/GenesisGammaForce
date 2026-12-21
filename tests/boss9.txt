@@ -1,10 +1,11 @@
 # Milestone 3: straight to GAMMA PRIME (test_boss), vulcan held,
 # invulnerable and sweeping from side to side, to the results. Reports as
 # soak.txt, and boss_vt_end (0600 at most: the boss's art fits its VRAM).
+# It escapes, so stage 9 begins again (stage_num 8, game_state 1 at 7800).
 # tools/play.sh tests/boss9.txt
 # (boss_limit: the bosses stay 4 minutes, too long for a test.)
 100 poke {test_god} 01
-100 poke {test_boss} 02
+100 poke {test_boss} 01
 100 poke {first_stage} 08
 120 tap P1 Start
 900 poke {boss_limit} 17 70
@@ -152,4 +153,8 @@
 7100 peek {lag_at} 16
 7100 peek {frame_end_max} 2
 7100 peek {spr_dropped} 2
-7101 exit
+7500 tap P1 A
+7800 snap again
+7800 peek {stage_num} 1
+7800 peek {game_state} 1
+7801 exit

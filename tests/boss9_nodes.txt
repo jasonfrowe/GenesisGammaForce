@@ -5,10 +5,11 @@
 # set to under half its hit points, it seals again and the prisms are back:
 # phase 2 at 1700 (part_dead).
 # The right node at 1860: phase 3. The core, at 1 hit point, dies (part_dead
-# all 1 at 2700, boss_escaped 0).
+# all 1 at 2700, boss_escaped 0). Then ALL CLEAR and the title (game_state 2
+# at 3420, 0 at 4000).
 # tools/play.sh tests/boss9_nodes.txt
 100 poke {test_god} 01
-100 poke {test_boss} 02
+100 poke {test_boss} 01
 100 poke {first_stage} 08
 120 tap P1 Start
 260 press P1 B
@@ -50,4 +51,9 @@
 2700 peek {boss_destruction} 1
 2700 peek {lag_frames} 2
 3300 snap clear
-3301 exit
+3350 tap P1 A
+3420 snap allclear
+3420 peek {game_state} 1
+3900 tap P1 A
+4000 peek {game_state} 1
+4001 exit
