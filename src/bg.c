@@ -7,6 +7,7 @@
 #define PF_COL (PF_X / 8)     /* first plane cell column of the playfield */
 #define PF_COL16 (PF_X / 16)  /* first 16-pixel scroll column of the playfield */
 #define SCROLL_COLS (SCREEN_W / 16)
+#define MGF_PF_H 240          /* the playfield's height in MGF */
 #define RING_ROWS 16          /* map rows plane B holds (32 cells) */
 
 u16 bg_distance;
@@ -104,8 +105,7 @@ u16 bg_load(const stage_gfx_t *g, u16 gap)
     ground_vt = VT_STAGE;
     VDP_loadTileData(g->ground_tiles, ground_vt, g->ground_tiles_n, DMA);
     bg_sky_vt = (u16)(ground_vt + g->ground_tiles_n + gap);
-    sky_on = g->sky_rows != 0;
-    if (sky_on) {
+    if (g->sky_rows) {
         PAL_setPalette(PAL_SKY, g->pal_sky, CPU);
         VDP_loadTileData(g->sky_tiles, bg_sky_vt, g->sky_tiles_n, DMA);
     }
@@ -118,6 +118,7 @@ u16 bg_load(const stage_gfx_t *g, u16 gap)
 
 void bg_skip_to_end(void)
 {
+    bg_distance = (u16)(map_h_px - PF_H - loop_h_px);
     /* One copy of the loop from the map's top: the ring holds the same rows. */
     view_top = (s16)loop_h_px;
     top_row = (s16)(view_top / TILE);
@@ -126,34 +127,51 @@ void bg_skip_to_end(void)
     if (top_row > 0)
         put_row(--top_row, CPU);
     bg_looping = TRUE;
-    if (sky_on) {
-        bg_sky_top = 0;
-        VDP_clearTileMapRect(BG_A, PF_COL, 0, MAP_COLS * 2, RING_ROWS * 2);
-    }
+    bg_sky_end();
     bg_commit();
 }
 
-/* Towers: milestone 3. No stage has them yet. */
-bool bg_sky_hit_fine(s16 gx, s16 gy)
+void bg_sky_end(void)
 {
-    (void)gx;
-    (void)gy;
-    return FALSE;
+    bg_hazard = FALSE;
+    bg_sky_top = 0;
+    if (!sky_on)
+        return;
+    sky_on = FALSE;
+    VDP_clearTileMapRect(BG_A, PF_COL, 0, MAP_COLS * 2, RING_ROWS * 2);
 }
 
-bool bg_sky_hit_bs(u8 bx, u8 by)
+/* The clear mask of the sky row at game pixel row gy, which is on screen. */
+static u16 clear_row(u8 gy)
 {
-    (void)bx;
-    (void)by;
-    return FALSE;
+    return gfx->sky_clear[(u16)(bg_sky_top + gy) >> 4];
+}
+
+bool bg_sky_hit_fine(s16 gx, s16 gy)
+{
+    if (!bg_hazard || gx < 0 || gx >= PF_W || gy < 0 || gy >= PF_H)
+        return FALSE;
+    u16 y = (u16)(bg_sky_top + gy);
+    u8 tile = gfx->sky_map[(y >> 4) * MAP_COLS + ((u16)gx >> 4)];
+    return (gfx->sky_fine[tile] >> (((y >> 2) & 3) * 4 + (((u16)gx >> 2) & 3))) & 1;
 }
 
 u16 bg_sky_clear(s16 gy)
 {
-    (void)gy;
-    return 0xFFFF;
+    if (!bg_hazard || gy < 0 || gy >= PF_H)
+        return 0xFFFF;
+    return clear_row((u8)gy);
 }
 
+bool bg_sky_hit_bs(u8 bx, u8 by)
+{
+    u8 gx = (u8)(bx - BS_X), gy = (u8)(by - BS_Y);
+    if (!bg_hazard || gx >= PF_W || gy >= PF_H)
+        return FALSE;
+    return !((clear_row(gy) >> (gx >> 4)) & 1);
+}
+
+/* Flares: stage 9's, still to come. */
 bool bg_flare_hit(s16 gx, s16 gy)
 {
     (void)gx;
@@ -175,10 +193,15 @@ void bg_reset(void)
     if (top_row > 0)
         put_row(--top_row, CPU);
 
-    /* The sky starts at the bottom of its map, or plane A is empty. */
+    /* The sky starts at the bottom of its map, or plane A is empty. It
+     * starts where MGF's 240 lines had it at the top of the screen, not the
+     * bottom: the waves were planned to fly clear of its towers from there
+     * (MGF's airpath.py). */
+    sky_on = gfx->sky_rows != 0;
+    bg_hazard = sky_on && gfx->sky_clear;
     VDP_clearTileMapRect(BG_A, PF_COL, 0, MAP_COLS * 2, RING_ROWS * 2);
     if (sky_on) {
-        bg_sky_top = (s16)(gfx->sky_rows * TILE - PF_H);
+        bg_sky_top = (s16)(gfx->sky_rows * TILE - MGF_PF_H);
         sky_frac = 0;
         sky_row = (s16)(bg_sky_top / TILE);
         for (s16 r = sky_row; r <= sky_row + (PF_H + TILE - 1) / TILE && r < (s16)gfx->sky_rows; r++)
@@ -219,6 +242,8 @@ u8 bg_update(void)
         if (bg_sky_top < 0)
             bg_sky_top = 0;
     }
+    if (bg_sky_top <= 0)
+        bg_hazard = FALSE; /* the sky's last screen is empty */
 
     /* Palette cycling: water shimmers, lights run, lamps blink. */
     if (++cycle_timer >= 16) {

@@ -529,6 +529,14 @@ def stage(st, preview, enemy_tiles, combo_index):
         init += [f".pal_sky = s{n}_pal_sky", f".sky_tiles = s{n}_sky_tiles", f".sky_tiles_n = S{n}_SKY_TILES_TILES",
                  f".sky_cells = s{n}_sky_cells", f".sky_map = s{n}_sky_map", f".sky_rows = {sky_rows}",
                  f".sky_speed = {d['SKY_SPEED']}"]
+        # Solid towers: MGF's masks, little-endian 16-bit words in its bank.
+        if "sky_clear" in items:
+            clear = np.frombuffer(items["sky_clear"]["data"], "<u2").tolist()
+            fine = np.frombuffer(items["sky_fine"]["data"], "<u2").tolist()
+            assert len(clear) == sky_rows and len(fine) == len(stiles), (n, len(clear), len(fine))
+            f.words(f"s{n}_sky_clear", clear, "a sky row's columns, bit c set where c is clear")
+            f.words(f"s{n}_sky_fine", fine, "a sky tile's 4 x 4 grid of 4-pixel cells, set where solid")
+            init += [f".sky_clear = s{n}_sky_clear", f".sky_fine = s{n}_sky_fine"]
         lost += genpal.report(f"S{n} SKY", sky, spal, ident)
 
     # The script: waves of enemies by scroll distance, and ground units by map row.
@@ -583,7 +591,7 @@ def stage(st, preview, enemy_tiles, combo_index):
         f.c += [f"const sheet_t *const s{n}_boss_art[{len(art)}] = {{" + ", ".join(f"&sh_{a}" for a in art) + "};", ""]
         init += [f".boss_art = s{n}_boss_art", f".boss_art_n = {len(art)}"]
     if "portrait" in items and items["portrait"].get("pal", bpal_src) is bpal_src:
-        sheet(f, f"b{n}_portrait", [np.asarray(items["portrait"]["frames"][0])], "PAL3, HUD tiles")
+        boss_n += sheet(f, f"b{n}_portrait", [np.asarray(items["portrait"]["frames"][0])], "PAL3, HUD tiles")
         init.append(f".portrait = &sh_b{n}_portrait")
     need["boss"] = boss_n
     if "logo" in items:
@@ -664,7 +672,8 @@ def main():
         over |= bad
         print(f"  stage {st['n']}: ground {need['ground']} sky {need['sky']} enemies {need['enemies']} "
               f"boss {need['boss']}{' logo ' + str(need['logo']) if 'logo' in need else ''}: "
-              f"play {play}{'  OVER' if bad else ''}, boss {boss}{'  OVER (milestone 3)' if boss > region else ''}")
+              f"play {play}{'  OVER' if bad else ''}, boss {boss}"
+              f"{f'  (over by {boss - region}, unless wrecks load in place: stage.c)' if boss > region else ''}")
     emit_layouts(f)  # after the stages, whose sheets add sizes
     f.write()
     stage_table(inits)

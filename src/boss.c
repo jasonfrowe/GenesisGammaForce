@@ -81,8 +81,7 @@ static void script_attack(void)
         case PT_SPIRAL: {
             u8 s = spin[k & 15];
             u8 gap = (u8)(256 / p->count);
-            for (u8 n = 0; n < p->count; n++)
-                bullet_fire(x, y, (u8)(s + n * gap), p->speed, p->bullet);
+            bullet_volley(x, y, s, p->speed, p->bullet, p->bullet, p->count, gap);
             spin[k & 15] = (u8)(s + p->step);
             break;
         }
@@ -277,8 +276,9 @@ static void draw(void)
             continue;
         s16 x = PF_X + part_px[i] - (p->w >> 1), y = part_py[i] - (p->h >> 1);
         u8 img = p->img, f = 0, pal = PAL_BOSS;
-        if (part_dead[i]) {
-            /* MGF's BOSS_WRECK palette: a wrecked copy of the art in PAL1. */
+        if (part_dead[i] && boss_wreck_load(img)) {
+            /* MGF's BOSS_WRECK palette: a wrecked copy of the art in PAL1.
+             * (Until it is loaded, a frame or so, the part looks whole.) */
             img++;
             pal = PAL_ENEMY;
         } else {

@@ -20,6 +20,10 @@ extern u8 bullet_count;
 void bullets_reset(void);
 /* Fire from game pixel (gx, gy) at angle with speed in 1/16 px per frame. */
 void bullet_fire(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind);
+/* n bullets from one place, the first at angle and each step further round,
+ * the kinds taking turns. For rings and fans: launching them together is
+ * much cheaper than a bullet_fire() each (MGF looped over that). */
+void bullet_volley(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 kind2, u8 n, u8 step);
 /* n bullets centred on angle, step apart. */
 void bullet_fan(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 n, u8 step);
 void bullets_update(void);

@@ -17,7 +17,7 @@
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 2-9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Bosses 3-9 are milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -39,6 +39,7 @@ static const stage_def_t stage_defs[] = {
         .boss_music = music_boss,
         .speed = 160,
         .gspr_n = 12,
+        .boss = &boss2,
     },
     {
         .gfx = &stage_gfx[2],
@@ -126,11 +127,14 @@ u8 stage_num;
 const stage_def_t *stage = &stage_defs[0];
 volatile u8 first_stage; /* poked by test scripts */
 bool stage_boss_rush;
+volatile u8 test_boss;
 static u8 next_wave, next_ground;
 static u8 rush_i; /* bosses of the rush begun */
 static u16 phase_timer;
 static u8 msg_timer, popup_timer;
 u16 boss_vt[24];
+volatile u16 boss_vt_end;
+static bool boss_wreck_late[24]; /* this sheet's wreck isn't in VRAM yet */
 const sheet_t *const *boss_sheets;
 u16 boss_portrait_vt;
 u16 logo_vt;
@@ -140,12 +144,29 @@ static const wave_t *waves;
 static const ground_t *ground;
 static u8 n_waves, n_ground;
 
+/*
+ * The boss's sheets go over the sky. A sheet that only one part uses leaves
+ * its wrecked copy (the sheet after it) in ROM: the live art is no use once
+ * that part is gone, so the wreck replaces it then (boss_wreck_load). With
+ * both in VRAM, stages 2 and 5 wouldn't fit.
+ */
 void boss_art_load(u8 n)
 {
     const stage_gfx_t *g = stage_defs[n].gfx;
+    const boss_def_t *b = stage_defs[n].boss;
+    bg_sky_end();
+    u8 uses[N(boss_vt)] = {0};
+    for (u8 i = 0; i < b->n; i++)
+        if (b->parts[i].kind == PK_SPRITE)
+            uses[b->parts[i].img]++;
     u16 vt = bg_sky_vt;
     for (u8 k = 0; k < g->boss_art_n && k < N(boss_vt); k++) {
         const sheet_t *sh = g->boss_art[k];
+        boss_wreck_late[k] = uses[k] == 1;
+        if (k && uses[k - 1] == 1) {
+            boss_vt[k] = boss_vt[k - 1];
+            continue;
+        }
         u16 t = (u16)(sh->frames * sh->lay->tiles);
         VDP_loadTileData(sh->tiles, vt, t, DMA_QUEUE);
         boss_vt[k] = vt;
@@ -155,8 +176,22 @@ void boss_art_load(u8 n)
     if (g->portrait) {
         VDP_loadTileData(g->portrait->tiles, vt, g->portrait->lay->tiles, DMA_QUEUE);
         boss_portrait_vt = vt;
+        vt += g->portrait->lay->tiles;
     }
+    boss_vt_end = vt;
     PAL_setPalette(PAL_BOSS, g->pal_boss, DMA_QUEUE);
+}
+
+bool boss_wreck_load(u8 img)
+{
+    if (!boss_wreck_late[img])
+        return TRUE;
+    if (!ov_quiet())
+        return FALSE;
+    const sheet_t *sh = boss_sheets[img + 1];
+    VDP_loadTileData(sh->tiles, boss_vt[img], sh->lay->tiles, DMA_QUEUE);
+    boss_wreck_late[img] = FALSE;
+    return TRUE;
 }
 
 void stage_logo_load(void)
@@ -250,7 +285,7 @@ void stage_reset(void)
         g_left[i] = 0;
     stage_message(0, stage->title, 150);
     banner(TRUE);
-    if (stage_boss_rush) {
+    if (stage_boss_rush || test_boss) {
         /* Straight to the end of the stage, quiet, and the warning. */
         bg_skip_to_end();
         next_wave = n_waves;

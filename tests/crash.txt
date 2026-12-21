@@ -1,0 +1,12 @@
+# Milestone 3: stage 2 without test_god, sitting still: the first tower down
+# the middle destroys the ship around frame 405, with no enemy or bullet near
+# it. pl_lives 3, then 2. Then the rest go, to enemies.
+# tools/play.sh tests/crash.txt
+100 poke {first_stage} 01
+120 tap P1 Start
+396 peek {pl_lives} 1
+396 snap before
+410 peek {pl_lives} 1
+410 snap crash
+1000 peek {pl_lives} 1
+1001 exit

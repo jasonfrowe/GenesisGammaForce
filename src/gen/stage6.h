@@ -15,6 +15,8 @@ extern const u32 s6_sky_tiles[408]; /* 17 16x16 tiles as 51 unique cells */
 #define S6_SKY_TILES_TILES 51
 extern const u16 s6_sky_cells[68]; /* each tile's cells: TL, BL, TR, BR */
 extern const u8 s6_sky_map[3504]; /* 12 x 292 tile ids, top row first */
+extern const u16 s6_sky_clear[292]; /* a sky row's columns, bit c set where c is clear */
+extern const u16 s6_sky_fine[17]; /* a sky tile's 4 x 4 grid of 4-pixel cells, set where solid */
 extern const wave_t s6_waves[29];
 extern const ground_t s6_ground[1];
 extern const u8 s6_enemy_sets[13]; /* indices in enemy_art */

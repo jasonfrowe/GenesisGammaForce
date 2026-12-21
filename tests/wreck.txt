@@ -1,0 +1,65 @@
+# Milestone 3: the Spire Warden's core destroyed by the hyper sword, whose
+# art takes most of the vblank as the core's wreck loads (ov_quiet): no lag.
+# The gauge is kept full. tools/play.sh tests/wreck.txt
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 01
+120 tap P1 Start
+700 poke {sword_gauge} ff
+700 tap P1 Y
+760 snap hyper1
+900 poke {sword_gauge} ff
+900 tap P1 Y
+960 snap hyper2
+1080 poke {sword_gauge} ff
+1080 tap P1 Y
+1100 snap hyper3
+1140 snap hyper4
+1180 snap hyper5
+1240 poke {sword_gauge} ff
+1240 tap P1 Y
+1300 snap hyper6
+1360 snap hyper7
+1400 poke {sword_gauge} ff
+1400 tap P1 Y
+1560 poke {sword_gauge} ff
+1560 tap P1 Y
+1720 poke {sword_gauge} ff
+1720 tap P1 Y
+1880 poke {sword_gauge} ff
+1880 tap P1 Y
+2040 poke {sword_gauge} ff
+2040 tap P1 Y
+2200 poke {sword_gauge} ff
+2200 tap P1 Y
+1420 snap late1420
+1460 snap late1460
+1500 snap late1500
+1540 snap late1540
+1580 snap late1580
+1620 snap late1620
+1660 snap late1660
+1700 snap late1700
+1740 snap late1740
+1780 snap late1780
+1820 snap late1820
+1860 snap late1860
+1900 snap late1900
+1940 snap late1940
+1980 snap late1980
+2020 snap late2020
+2060 snap late2060
+2100 snap late2100
+2140 snap late2140
+2180 snap late2180
+2220 snap late2220
+2260 snap late2260
+2300 snap late2300
+2340 snap late2340
+2380 snap late2380
+2400 peek {boss_destruction} 1
+2400 peek {stage_phase} 1
+2400 peek {lag_frames} 2
+2400 peek {lag_at} 16
+2400 peek {frame_end_max} 2
+2401 exit

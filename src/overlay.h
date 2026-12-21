@@ -31,6 +31,9 @@ void ov_banner_warning(bool red);
 void ov_banner_hide(void);
 void ov_banner_draw(void);
 
+/* TRUE if the hyper sword loads nothing this frame (it loads up to 5 KB, most
+ * of a vblank, every fourth frame): room for someone else's art. */
+bool ov_quiet(void);
 /* The hyper sword's frame (0-3) and its beam's (0-1), loaded if they changed.
  * Returns the first tile of each in *sword and *beam. */
 bool ov_hyper(u8 sword_frame, u8 beam_frame, u16 *sword, u16 *beam);

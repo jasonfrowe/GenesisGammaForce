@@ -181,15 +181,27 @@ static u8 weave_px(u8 i)
     return e_amp[i] == 16 ? full : (u8)((full * e_amp[i]) >> 4);
 }
 
-/* Columns (16 pixels each) that x - hw .. x + hw covers. */
-static u16 columns(s16 x, u8 hw)
+/* Columns (16 pixels each) that x - hw .. x + hw covers. The masks from a
+ * column up, and up to one, come from tables: plan_steer() can ask 46 times
+ * for one enemy, and the 68000 takes 2 cycles a bit to shift. */
+static const u16 col_from[12] = {0xFFFF, 0xFFFE, 0xFFFC, 0xFFF8, 0xFFF0, 0xFFE0,
+                                 0xFFC0, 0xFF80, 0xFF00, 0xFE00, 0xFC00, 0xF800};
+static const u16 col_to[12] = {0x001, 0x003, 0x007, 0x00F, 0x01F, 0x03F, 0x07F, 0x0FF, 0x1FF, 0x3FF, 0x7FF, 0xFFF};
+static inline u16 columns(s16 x, u8 hw)
 {
     s16 a = x - hw, b = x + hw;
     if (a < 0)
         a = 0;
     if (b > PF_W - 1)
         b = PF_W - 1;
-    return (u16)((2u << (b >> 4)) - (1u << (a >> 4)));
+    /* Wholly off one side: the column at that edge. */
+    if (a > b) {
+        if (b < 0)
+            b = 0;
+        else
+            a = b;
+    }
+    return col_from[a >> 4] & col_to[b >> 4];
 }
 
 static void plan_steer(u8 i, s8 sky_vy)
@@ -334,8 +346,7 @@ static void think(u8 i)
             e_vy[i] = 0;
             if (t == 20 || t == 70) {
                 u8 base = (u8)(t == 20 ? 0 : 16);
-                for (u8 k = 0; k < 8; k++)
-                    bullet_fire(gx, gy, (u8)(base + k * 32), 26, (t == 20) ? BK_BLUE : BK_PINK);
+                bullet_volley(gx, gy, base, 26, (t == 20) ? BK_BLUE : BK_PINK, (t == 20) ? BK_BLUE : BK_PINK, 8, 32);
                 sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
             }
             if (t > 120) {
@@ -417,8 +428,7 @@ static void think(u8 i)
             if (c == 0)
                 bullet_fan(gx, gy - 8, aim_at_player(i), 26, BK_BLUE, 3, 14);
             else if (c == 60) {
-                for (u8 k = 0; k < 8; k++)
-                    bullet_fire(gx, gy, (u8)(k * 32 + (t & 31)), 22, BK_PINK);
+                bullet_volley(gx, gy, (u8)(t & 31), 22, BK_PINK, BK_PINK, 8, 32);
                 sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
             }
         }

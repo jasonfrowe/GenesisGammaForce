@@ -1,40 +1,37 @@
-# Handoff — 2026-12-20 (end of session: milestone 2 done, stage 1 playable with music and sound)
+# Handoff — 2026-12-20 (milestone 3 begun: stage 2 done)
 
 ## State
-- Stage 1 plays: title (stage select, boss rush), the stage's waves and ground units, the warning,
-  GAMMA CORE, results (Victory, or the jingle if the boss escaped), the next stage, game over.
-  Music by XGM2 (`res/resources.res`, 20 tracks). Sound effects: MGF's 18, rendered from its OPL2
-  streams to PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
-- Ported from MGF, keeping its names: player, shots, bullets, enemies, stage, targets, fx, score,
-  boss, boss1, util, main's states. Bosses 2-9 are NULL in `stage_defs`: those stages end after the
-  warning.
-- New for the Genesis: `pftext.c` (sprite text), `overlay.c` (the shared 160 tiles), `hud_gfx`
-  (panel tiles for digits, icons, gems, portrait), `music.c`, `sfx.c`. The VRAM plan
-  and the decisions are in docs/PLAN.md.
-- `gtools/import_mgf.py` also writes the sprite sheets and layouts, enemy art per stage, waves and
-  ground units, boss art and wreck copies, portraits, the logo, `gen/tables.c`, and the `resident`
-  table.
-- Tests (`tests/`): `scroll` (lag 0), `soak` (all of stage 1 to the results: 3 lag frames, the latest
-  frame ends on line 260 of 262, CPU peak 86%), `boss` (boss rush to GAMMA CORE: 2 lag frames),
-  `gameover`.
-  - Test hooks: `test_god` (poke 1), `first_stage` (9 = boss rush), `lag_at[8]`, `frame_end_max`,
-    `prof_line[4]`, `spr_dropped`, `pft_missing`, `enemy_no_art`.
+- Stages 1 and 2 play: title (stage select, boss rush), waves and ground units, the warning, the boss
+  (GAMMA CORE, SPIRE WARDEN), results, the next stage, game over. The user has played stage 1 through
+  by hand a few times: it's good. Stage 2 has only been played by scripts.
+- Music by XGM2 (`res/resources.res`, 20 tracks); the user is mastering it. Sound effects: MGF's 18 as
+  PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
+- Bosses 3-9 are NULL in `stage_defs`: those stages end after the warning.
+- New with stage 2, and shared by the stages to come:
+  - Towers (`bg_hazard`, `sky_clear`/`sky_fine` masks from `import_mgf.py`): on for stages 2, 5, 6 and 8.
+  - `boss_wreck_load()`: a boss sheet only one part uses gets its wreck loaded over it when the part dies.
+    Stage 2's boss art ends at tile 1463 of 1536.
+  - `bullet_volley()` for rings and fans. Use it, not a loop of `bullet_fire()`.
+  - Bullets and shots are arrays of structs; playfield text waits when a frame's logic ends late.
+- Tests (`tests/`), all with 0 lag frames; they are independent, so run them at once, each with its own
+  out dir: `scroll`, `soak` (stage 1), `boss` (GAMMA CORE), `gameover`, `stage2` (to the boss), `boss2`
+  (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship).
+  - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
+    stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
+    `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. Play-test stage 1 by hand (`mame genesis -ctrl1 md6button -cart out/rom.bin -window`). The sword,
-   hyper sword, homing and combos haven't had eyes on them. Check the effects' level against the music:
-   with the vulcan held they come out about 3-4 times the music's loudness (`GAIN` in generate_sfx.py).
-   Master Victory in Furnace if wanted (`music/fur/Victory.fur`).
-2. Milestone 3: stages 2-9 (docs/PLAN.md), starting with the boss VRAM overruns on stages 2 and 5.
+1. Play-test stage 2 by hand: the towers, the enemies steering round them, the Warden's difficulty.
+2. Stage 3, the battleship: the first tile boss. It needs `hull_t`, `bg_layer_show/move/hide` on plane A,
+   craters, the hull's tiles in PAL3 with the boss's sprites, and the art `import_mgf.py` skips now
+   (hull tiles and map, items with a palette of their own). Stages 5-9 use the same.
+3. Then 4 (the train, a boss from tables), 5, 6 (palette fade), 7, 8, 9 (flares, rush, GAMMA PRIME).
 
 ## Backlog
-- Speed: the boss fight is at the edge of the frame. Bullets are the most costly (34 lines a frame on average,
-  73 at worst); then shots (18), the vblank's DMA, and `bg_commit` when a map row comes in. Ideas: an
-  active-bullet list, and keeping fewer bullets on NORMAL.
-- The wreck copies are navy, where MGF's were brown: PAL1 has no brown ramp.
+- Lag still in stage 5's waves (9 frames) and stage 6's (3), seen with the vulcan held. Look at it with
+  those stages.
+- The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp.
 - High scores aren't saved: SRAM is milestone 5.
-- At boss time the VRAM of stages 2 and 5 is over (milestone 3). Their boss layer and boss sprites
-  must share PAL3.
 
 ## Notes
 - Pokes in play scripts are hex. `{symbol}` works for globals the linker keeps: LTO drops ones nothing
@@ -42,8 +39,11 @@
 - `SYS_getCPULoad()` (`cpu_load`/`cpu_peak`) is the scanline the frame's logic ended on. `frame_end_max`
   counts lines from the vblank, so past 224 shows. `prof_line`: [3] the frame's start, [0] after the
   logic, [1] after the text, [2] after the sprite list.
-- SGDK's DMA queue drops what goes past 7200 bytes in a frame. The warning banner (3 KB) and the
-  hyper sword (5 KB) are the big ones.
+- SGDK's DMA queue has no limit set and drops nothing: past about 7200 bytes a frame it runs on into the
+  display and can cost a lag frame. The warning banner (3 KB) and the hyper sword (5 KB, every fourth
+  frame; `ov_quiet()` says when it loads nothing) are the big ones.
+- `lag_at` holds `frame_count`, which is about 44 behind the play script's frame. A lag frame's
+  `frame_end_max` wraps, so it reads small: look at `prof_line` around it instead.
 - `VDP_setTileMapDataRow()` costs about 1500 cycles a call; hud.c writes the data port itself.
 - First `tools/build.sh` must be serial (it is): with `make -j`, C files can compile before `res/resources.h` exists.
 - Audio check without listening: `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy mame genesis -cart out/rom.bin

@@ -91,8 +91,7 @@ static void attack(void)
             spin += 11;
         }
         if (angry && t % 90 == 45) {
-            for (u8 k = 0; k < 12; k++)
-                bullet_fire(x, y, (u8)(k * 21 + (t & 15)), 20, BK_BLUE);
+            bullet_volley(x, y, (u8)(t & 15), 20, BK_BLUE, BK_BLUE, 12, 21);
         }
     }
 }

@@ -42,7 +42,9 @@ story and the things around the game.
   - The stage region holds the ground, then the stage's enemy art, then the sky. Each stage loads
     only the (type, colour) art its script uses.
   - The boss's art loads over the sky, which has scrolled away by then; the title logo goes there too.
-  - Every play phase fits. At boss time stages 2 (778) and 5 (813) are over: milestone 3.
+  - Every play phase fits. At boss time stages 2 (782) and 5 (817) would be over, so a boss sheet
+    that only one part uses leaves its wreck in ROM until that part dies, then loads it over the
+    live art. Stage 2 then needs 702.
 - **Sprites:** groups in depth order (text, bullets, fx, player, shots, enemies, boss, ground). Past
   80, they are kept in priority order text, player, boss, bullets, enemies, ground, shots, fx, and
   each group rotates its start every frame.
@@ -135,7 +137,7 @@ the new parts, and HANDOFF.md updated.
    Plus music and sfx, title and game over.
    - Tests: `soak` and `boss` scripts (MGF's `playtest.py` as Lua play
      scripts) report lag frames and sprite overflow.
-3. **Stages 2-9:** obstacles and masks, the data boss engine and hulls
+3. **Stages 2-9** (stage 2 done): obstacles and masks, the data boss engine and hulls
    on plane A, trains, flares, palette fades, all bosses, boss rush.
    About one stage per session.
 4. **Story:** cutscene engine (teletype text, pictures, portraits),

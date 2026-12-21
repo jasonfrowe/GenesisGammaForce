@@ -12,6 +12,11 @@
 /* Rows drawn into tiles a frame: a full row of text costs the 68000 some
  * 20 lines of the screen's time. */
 #define RENDER_MAX 2
+/* When the game's logic ends below this line of the screen, there is no time
+ * left to draw text: it waits, at most LATE_MAX frames. A kill that completes
+ * a chain is the case that matters, a busy frame and its popup at once. */
+#define LATE_LINE 150
+#define LATE_MAX 6
 
 static u8 glyph[ROWS][COLS]; /* font_bits glyph, 0 a space */
 static u8 color[ROWS][COLS];
@@ -159,7 +164,11 @@ static void render(u8 row, u32 *out)
 
 void pft_draw(void)
 {
+    static u8 waited;
     u8 rendered = 0, missing = 0;
+    u8 line = (u8)GET_VCOUNTER; /* 224 up: still in the vblank the frame began in */
+    bool late = line >= LATE_LINE && line < SCREEN_H && waited < LATE_MAX;
+    bool put_off = FALSE;
     for (u8 r = 0; r < ROWS; r++) {
         if (!groups[r])
             continue;
@@ -176,7 +185,9 @@ void pft_draw(void)
                 continue;
             }
         }
-        if (dirty[r] && rendered < RENDER_MAX) {
+        if (dirty[r] && late)
+            put_off = TRUE;
+        else if (dirty[r] && rendered < RENDER_MAX) {
             render(r, buf[rendered++]);
             dirty[r] = FALSE;
             ready[r] = TRUE;
@@ -188,5 +199,6 @@ void pft_draw(void)
             if (groups[r] & (1 << g))
                 spr_add(SG_TEXT, (s16)(PF_X + g * 32), (s16)(r * 8), SPRITE_SIZE(4, 1), (u16)(attr + g * 4));
     }
+    waited = put_off ? (u8)(waited + 1) : 0;
     pft_missing = missing;
 }

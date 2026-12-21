@@ -33,6 +33,11 @@ typedef struct
     const u8 *sky_map;
     u16 sky_rows;
     u8 sky_speed;
+    /* Solid towers, or NULL for nothing solid: a mask per sky row, bit c set
+     * where column c (16 pixels) is clear; and finer, for the ship, 16 bits
+     * per sky tile, a 4 x 4 grid of 4-pixel cells set where it is filled in. */
+    const u16 *sky_clear;
+    const u16 *sky_fine;
     /* The script (stage.c). */
     const wave_t *waves;
     u8 waves_n;
@@ -70,16 +75,26 @@ void bg_skip_to_end(void);
 /* The first tile of the sky: a boss's art loads from there over it, since
  * the sky has scrolled away by then (and nothing comes after it). */
 extern u16 bg_sky_vt;
+/* Empty plane A and stop the sky, before other art replaces its tiles. */
+void bg_sky_end(void);
 
 /*
- * Towers (milestone 3: stages with solid sky). On a stage whose sky has
- * solid tiles (bg_hazard), the ship crashes into them, most shots and
- * every enemy bullet stop at them, and flying enemies steer around them.
+ * Towers. On a stage whose sky has solid tiles (bg_hazard), the ship
+ * crashes into them, most shots and every enemy bullet stop at them, and
+ * flying enemies steer around them. Missiles, plasma, the swords and the
+ * hyper beam pass through.
  */
 extern bool bg_hazard;
+/* Is this game pixel inside a tower's art, not just its tile? What the
+ * ship crashes on, tested at its middle, so it can graze one as it can a
+ * bullet. */
 bool bg_sky_hit_fine(s16 gx, s16 gy);
+/* Is there a solid sky tile at this bullet-space pixel? */
 bool bg_sky_hit_bs(u8 bx, u8 by);
+/* The sky row at this game pixel row: bit c set where column c (16 pixels
+ * wide) is clear of towers. All clear off the screen or with none. */
 u16 bg_sky_clear(s16 gy);
+/* Is a flare erupting at this game pixel? (stage 9: not ported yet) */
 bool bg_flare_hit(s16 gx, s16 gy);
 
 /* Pixels scrolled since the stage began. Drives the stage script. */

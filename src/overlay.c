@@ -6,6 +6,7 @@
 u8 ov_owner;
 static u8 banner_kind; /* 0 none, 1 stage, 2 warning in gold, 3 in red */
 static u8 loaded_a = 0xFF, loaded_b = 0xFF;
+static u16 loaded_at; /* the frame the hyper sword last loaded art */
 
 bool ov_claim(u8 who)
 {
@@ -67,6 +68,11 @@ void ov_banner_draw(void)
     }
 }
 
+bool ov_quiet(void)
+{
+    return ov_owner != OV_HYPER || (u16)(frame_count - loaded_at) == 1;
+}
+
 bool ov_hyper(u8 sword_frame, u8 beam_frame, u16 *sword, u16 *beam)
 {
     if (!ov_claim(OV_HYPER))
@@ -75,6 +81,7 @@ bool ov_hyper(u8 sword_frame, u8 beam_frame, u16 *sword, u16 *beam)
     *beam = VT_OVERLAY + HYPER_FT;
     if (sword_frame != loaded_a) {
         loaded_a = sword_frame;
+        loaded_at = frame_count;
         VDP_loadTileData(spr_hyper + sword_frame * HYPER_FT * 8, VT_OVERLAY, HYPER_FT, DMA_QUEUE);
     }
     if (beam_frame != loaded_b) {

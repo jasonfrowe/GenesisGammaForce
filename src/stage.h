@@ -46,11 +46,15 @@ extern volatile u8 first_stage;     /* where a new game starts, for testing;
 /* The boss rush, chosen on the title screen: every stage, but straight
  * to its boss, and stage 9 without its own rush. */
 extern bool stage_boss_rush;
+extern volatile u8 test_boss; /* poked by test scripts: skip each stage to its boss */
 
 /* Make stage n current and load its art, the display off meanwhile. */
 void stage_load(u8 n);
 /* Load stage n's boss art over the sky, and its palette into PAL3. */
 void boss_art_load(u8 n);
+/* Load boss sheet img's wreck over it, if it wasn't loaded with the rest
+ * (boss_wreck_late). FALSE if this frame's vblank is too full: try again. */
+bool boss_wreck_load(u8 img);
 /* The title's logo (stage 1's), over the enemies' art. */
 void stage_logo_load(void);
 bool stage_is_last(void);
@@ -64,6 +68,7 @@ void stage_message(const char *line1, const char *line2, u8 frames);
 
 /* Where boss_art_load() put each of the boss's sheets (boss_def parts' img). */
 extern u16 boss_vt[24];
+extern volatile u16 boss_vt_end; /* the first tile after them, for play scripts: VT_STAGE_END at most */
 extern const sheet_t *const *boss_sheets; /* and the sheets themselves */
 extern u16 boss_portrait_vt;
 extern u16 logo_vt;
