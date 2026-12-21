@@ -148,6 +148,10 @@ struct boss_def
     /* Flying into a part still standing destroys the ship, as on the Atari
      * 7800. (MGF's bosses, and the others here, can be flown over.) */
     bool solid;
+    /* The core is shut (it stops shots and takes no harm) while any of the
+     * parts guard_first to guard_first + guard_n - 1 stands, as on the
+     * Atari 7800. guard_n 0 for a core that is always open. */
+    u8 guard_first, guard_n;
     /* Optional: the boss's body is a tile map (stages 5-9). */
     const hull_t *hull;
 };
@@ -163,6 +167,7 @@ extern bool part_dead[BOSS_PARTS_MAX];
 extern u8 part_aim[BOSS_PARTS_MAX]; /* turret frame, 0 = down, clockwise */
 extern u8 boss_destruction;         /* percent of the boss destroyed */
 extern bool boss_escaped;
+extern bool boss_core_shut;         /* its guards still stand (guard_n) */
 
 void boss_reset(void);
 void boss_start(const boss_def_t *def);

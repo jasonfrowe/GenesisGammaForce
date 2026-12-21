@@ -29,6 +29,7 @@ s16 boss_x, boss_y;
 s16 part_px[BOSS_PARTS_MAX], part_py[BOSS_PARTS_MAX];
 u16 part_hp[BOSS_PARTS_MAX];
 bool part_dead[BOSS_PARTS_MAX];
+bool boss_core_shut;
 u8 part_aim[BOSS_PARTS_MAX];
 u8 boss_destruction;
 bool boss_escaped;
@@ -47,6 +48,15 @@ static u16 due;
 #define TRAIL 128
 static s16 trail_x[TRAIL], trail_y[TRAIL];
 static u8 trail_i;
+
+/* Is the core shut: does a part that guards it still stand? */
+static void check_guards(void)
+{
+    boss_core_shut = FALSE;
+    for (u8 k = 0; k < def->guard_n; k++)
+        if (!part_dead[def->guard_first + k])
+            boss_core_shut = TRUE;
+}
 
 static bool core_angry(void)
 {
@@ -202,6 +212,7 @@ void boss_start(const boss_def_t *d)
         bg_layer_show(); /* its map came fresh with the boss's art */
         boss_y = Q4(-(def->hull->h * 8) - 8);
     }
+    check_guards();
     orbit = 0;
     for (u8 k = 0; k < 16; k++)
         spin[k] = 0;
@@ -241,6 +252,7 @@ static void destroy_part(u8 i, bool scored)
     const part_t *p = &def->parts[i];
     part_dead[i] = TRUE;
     part_hp[i] = 0;
+    check_guards();
     s16 x = part_px[i], y = part_py[i];
     fx_explode(x, y, p->w >= 32);
     if (p->h >= 64) {
@@ -279,6 +291,8 @@ static void destroy_part(u8 i, bool scored)
 void boss_damage(u8 i, u8 dmg)
 {
     if (state != BS_FIGHT || i >= def->n || part_dead[i])
+        return;
+    if (i == def->core && boss_core_shut)
         return;
     flash[i] = 3;
     if ((boss_t & 7) == 0)
@@ -475,8 +489,12 @@ void boss_update(void)
     if (state == BS_FIGHT) {
         const part_t *p = def->parts;
         for (u8 i = 0, n = def->n; i < n; i++, p++) {
-            if (!part_dead[i])
+            if (!part_dead[i]) {
+                u8 t = tgt_n;
                 tgt_add(part_px[i], part_py[i], p->hw, p->hh, (u8)(TGT_BOSS + i));
+                if (boss_core_shut && i == def->core && tgt_n != t)
+                    tgt[t].shut = TRUE;
+            }
         }
         if (def->solid && pl_state == PL_ALIVE)
             crash();
@@ -491,11 +509,16 @@ void boss_hud(bool force)
     }
     /* Right panel, below the lives: the boss's portrait and name, how much
      * of it is destroyed, and its core's health. */
+    static bool shown_shut;
+    if (boss_core_shut != shown_shut) {
+        shown_shut = boss_core_shut; /* opened: its label and bar light up */
+        force = TRUE;
+    }
     if (force || shown_pct == 0xFF) {
         hud_gfx(33, 14, boss_portrait_vt, 2, 2, PAL_BOSS);
         hud_text(36, 14, "BOSS", HC_RED, HC_PANEL);
         hud_text(33, 16, "DESTROY", HC_GRAY, HC_PANEL);
-        hud_text(33, 19, def->core_label, HC_GRAY, HC_PANEL);
+        hud_text(33, 19, boss_core_shut ? "SHUT" : def->core_label, HC_GRAY, HC_PANEL);
     }
     if (boss_destruction != shown_pct || force) {
         shown_pct = boss_destruction;
@@ -512,6 +535,6 @@ void boss_hud(bool force)
     u8 h = (u8)(((u32)part_hp[c] * 14) / def->parts[c].hp);
     if (h != shown_hp || force) {
         shown_hp = h;
-        hud_bar(33, 20, 7, h, HC_RED);
+        hud_bar(33, 20, 7, h, boss_core_shut ? HC_GRAY : HC_RED);
     }
 }

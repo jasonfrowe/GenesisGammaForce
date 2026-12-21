@@ -43,6 +43,7 @@ void tgt_add(s16 gx, s16 gy, u8 hw, u8 hh, u8 ref)
     b->mx = (u8)((u16)(x0 + x1) >> 1);
     b->my = (u8)((u16)(y0 + y1) >> 1);
     b->ref = ref;
+    b->shut = FALSE;
     if ((u8)x0 < all_x0)
         all_x0 = (u8)x0;
     if ((u8)x1 > all_x1)
@@ -81,6 +82,8 @@ s8 tgt_nearest(u8 bx, u8 by)
     u16 best_d = 0xFFFF;
     const tgt_t *b = tgt, *end = tgt + tgt_n;
     for (; b < end; b++) {
+        if (b->shut)
+            continue;
         u16 d = (u16)absdiff8(b->mx, bx) + absdiff8(b->my, by);
         if (d < best_d) {
             best_d = d;

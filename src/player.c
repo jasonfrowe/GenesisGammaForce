@@ -134,7 +134,7 @@ static void missiles(void)
         u8 cy = tgt[i].my;
         u8 ax = absdiff8(cx, pl_bx), ay = absdiff8(cy, pl_by);
         u16 d = ax > ay ? (u16)ax + (ay >> 1) : (u16)ay + (ax >> 1);
-        if (d <= ring_r && !locked(tgt[i].ref)) {
+        if (d <= ring_r && !tgt[i].shut && !locked(tgt[i].ref)) {
             lock_ref[lock_n] = tgt[i].ref;
             lock_timer[lock_n] = (u8)(LOCK_DELAY - 2 * wp_level[WP_MISSILE]);
             lock_n++;

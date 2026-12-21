@@ -8,7 +8,7 @@
  * Stage 6: HALO STATION. An orbital ring station, its hull plane A's tile
  * layer, running lights chasing round the ring. Six turrets on the ring,
  * four gun satellites orbiting outside it, faster as they fall, and the
- * core in the hub. Scripted: motion, orbit and patterns.
+ * core in the hub, shut until all four are down. Scripted: motion, orbit and patterns.
  */
 
 enum
@@ -90,7 +90,7 @@ static u8 frame(u8 i)
     if (i >= BP_SAT0 && i <= BP_SAT3)
         return ((boss_t >> 3) + i) & 1;
     if (i == BP_CORE)
-        return (boss_t >> 3) & 1;
+        return boss_core_shut ? 0 : (boss_t >> 3) & 1; /* it pulses once open */
     return part_aim[i];
 }
 
@@ -102,6 +102,8 @@ const boss_def_t boss6 = {
     .time_limit = 6000,
     .frame = frame,
     .bullet_cap = 36,
+    .guard_first = BP_SAT0, /* not in MGF: the 7800's, and Dr. Thorne says so */
+    .guard_n = 4,
     .motion = &motion,
     .patterns = patterns,
     .n_patterns = sizeof(patterns) / sizeof(patterns[0]),

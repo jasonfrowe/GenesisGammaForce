@@ -17,7 +17,8 @@ typedef struct
 {
     u8 x0, x1, y0, y1;
     u8 mx, my; /* the middle */
-    u8 ref, pad;
+    u8 ref;
+    u8 shut; /* stops shots, but nothing homes on it or locks on */
 } tgt_t;
 extern tgt_t tgt[TGT_N];
 

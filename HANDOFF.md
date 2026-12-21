@@ -35,7 +35,8 @@
   out dir: `scroll`, `soak` (stage 1), `boss` (GAMMA CORE), `gameover`, `stage2` (to the boss), `boss2`
   (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship),
   `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
-  heaviest load), `stage5`, `boss5` (GLACIER CRAWLER), `stage6`, `boss6` (HALO STATION). `stage5_spread` still shows 3.
+  heaviest load), `stage5`, `boss5` (GLACIER CRAWLER), `stage6`, `boss6` (HALO STATION),
+  `boss6_shut` (its core can't be hurt before the satellites are gone). `stage5_spread` still shows 3.
   - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
@@ -48,9 +49,9 @@
 ## Backlog
 - Stage 5's last blizzard loses 3 frames with the spread shot on the move. HALO STATION
   loses 1 with it in the first 90 seconds.
-- AtariGammaForce's HALO STATION keeps its core shut while a satellite orbits (Dr. Thorne's briefing says
-  to break them first), drops dead satellites as debris that shoves the ship, and calls gunships. Not done
-  here: the boss is MegaGammaForce's. If it stays so, the briefing's line must change (milestone 4).
+- HALO STATION's core is shut while a satellite orbits, as AtariGammaForce's (`guard_first`, `guard_n` in
+  boss_def_t; the HUD says SHUT, the bar is gray and the core doesn't pulse). Its falling debris and
+  gunships are not done.
 - AtariGammaForce's stage 5 also drops slabs of ice from the shelves, and its GLACIER CRAWLER is longer,
   with a bridge and a drive to the reactor sled. Not done here: the boss is MegaGammaForce's.
 - The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp. Stages 4 and 6 draw them in
