@@ -441,7 +441,7 @@ static void draw(u8 i)
     u8 type = e_type[i];
     const etype_t *t = &etypes[type];
     s16 x = (s16)(PF_X + (e_x[i] >> 4) - (t->w >> 1)), y = (s16)((e_y[i] >> 4) - (t->h >> 1));
-    if (x <= -32 || x >= SCREEN_W || y <= -32 || y >= SCREEN_H)
+    if (x <= PF_X - 32 || x >= PF_X + PF_W || y <= -32 || y >= SCREEN_H)
         return;
     /* A hit flashes: MGF's all-white FLASH palette; PAL0's colours here. */
     u8 pal = e_flash[i] ? PAL_FIRE : PAL_ENEMY;

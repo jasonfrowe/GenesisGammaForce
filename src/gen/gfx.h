@@ -23,7 +23,7 @@ extern const u32 spr_flame[32]; /* 4 frames 8x8, PAL0 */
 #define FLAME_H 8
 extern const sheet_t sh_flame;
 
-extern const u32 spr_miniship[32]; /* 1 frames 16x16, PAL0 */
+extern const u32 spr_miniship[32]; /* 1 frames 16x16, PAL0, HUD tiles */
 #define SPR_MINISHIP_TILES 4
 #define MINISHIP_FRAMES 1
 #define MINISHIP_FT 4 /* tiles a frame */

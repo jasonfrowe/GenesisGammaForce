@@ -13,6 +13,54 @@ extern const u8 s7_ground_map[2496]; /* 12 x 208 tile ids, top row first */
 extern const wave_t s7_waves[27];
 extern const ground_t s7_ground[19];
 extern const u8 s7_enemy_sets[19]; /* indices in enemy_art */
+extern const u32 s7_hull_tiles[808]; /* 27 16x16 tiles as 101 unique cells */
+#define S7_HULL_TILES_TILES 101
+extern const u16 s7_hull_cells[108]; /* each tile's cells: TL, BL, TR, BR */
+extern const u8 s7_hull_map[90]; /* 10 x 9 tile ids */
+#define S7_HULL_W 10
+#define S7_HULL_H 9
+#define S7_BREECH_COL 4
+#define S7_BREECH_ROW 0
+#define S7_BREECH_OX 0
+#define S7_BREECH_OY -56
+#define S7_CAP_L_COL 1
+#define S7_CAP_L_ROW 2
+#define S7_CAP_L_OX -48
+#define S7_CAP_L_OY -24
+#define S7_CAP_R_COL 7
+#define S7_CAP_R_ROW 2
+#define S7_CAP_R_OX 48
+#define S7_CAP_R_OY -24
+#define S7_HATCH_L_COL 3
+#define S7_HATCH_L_ROW 4
+#define S7_HATCH_L_OX -24
+#define S7_HATCH_L_OY 8
+#define S7_HATCH_R_COL 6
+#define S7_HATCH_R_ROW 4
+#define S7_HATCH_R_OX 24
+#define S7_HATCH_R_OY 8
+#define S7_TUR0_COL 1
+#define S7_TUR0_ROW 0
+#define S7_TUR0_OX -56
+#define S7_TUR0_OY -64
+#define S7_TUR1_COL 8
+#define S7_TUR1_ROW 0
+#define S7_TUR1_OX 56
+#define S7_TUR1_OY -64
+#define S7_TUR2_COL 1
+#define S7_TUR2_ROW 6
+#define S7_TUR2_OX -56
+#define S7_TUR2_OY 32
+#define S7_TUR3_COL 8
+#define S7_TUR3_ROW 6
+#define S7_TUR3_OX 56
+#define S7_TUR3_OY 32
+#define S7_MUZZLE_COL 4
+#define S7_MUZZLE_ROW 7
+#define S7_MUZZLE_OX 0
+#define S7_MUZZLE_OY 56
+#define S7_T_CRATER 26
+#define S7_T_CRATER_BIG0 22
 extern const u16 s7_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
 extern const u32 spr_b7_boss_breech[256]; /* 2 frames 32x32, PAL3 */
 #define SPR_B7_BOSS_BREECH_TILES 32

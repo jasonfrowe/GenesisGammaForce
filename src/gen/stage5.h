@@ -20,6 +20,54 @@ extern const u16 s5_sky_fine[54]; /* a sky tile's 4 x 4 grid of 4-pixel cells, s
 extern const wave_t s5_waves[22];
 extern const ground_t s5_ground[33];
 extern const u8 s5_enemy_sets[22]; /* indices in enemy_art */
+extern const u32 s5_hull_tiles[968]; /* 36 16x16 tiles as 121 unique cells */
+#define S5_HULL_TILES_TILES 121
+extern const u16 s5_hull_cells[144]; /* each tile's cells: TL, BL, TR, BR */
+extern const u8 s5_hull_map[90]; /* 10 x 9 tile ids */
+#define S5_HULL_W 10
+#define S5_HULL_H 9
+#define S5_REACTOR_COL 4
+#define S5_REACTOR_ROW 1
+#define S5_REACTOR_OX 0
+#define S5_REACTOR_OY -40
+#define S5_GUN_L_COL 2
+#define S5_GUN_L_ROW 4
+#define S5_GUN_L_OX -32
+#define S5_GUN_L_OY 8
+#define S5_GUN_R_COL 6
+#define S5_GUN_R_ROW 4
+#define S5_GUN_R_OX 32
+#define S5_GUN_R_OY 8
+#define S5_HATCH_L_COL 4
+#define S5_HATCH_L_ROW 4
+#define S5_HATCH_L_OX -8
+#define S5_HATCH_L_OY 8
+#define S5_HATCH_R_COL 5
+#define S5_HATCH_R_ROW 4
+#define S5_HATCH_R_OX 8
+#define S5_HATCH_R_OY 8
+#define S5_TUR0_COL 2
+#define S5_TUR0_ROW 1
+#define S5_TUR0_OX -40
+#define S5_TUR0_OY -48
+#define S5_TUR1_COL 7
+#define S5_TUR1_ROW 1
+#define S5_TUR1_OX 40
+#define S5_TUR1_OY -48
+#define S5_TUR2_COL 2
+#define S5_TUR2_ROW 7
+#define S5_TUR2_OX -40
+#define S5_TUR2_OY 48
+#define S5_TUR3_COL 7
+#define S5_TUR3_ROW 7
+#define S5_TUR3_OX 40
+#define S5_TUR3_OY 48
+#define S5_DRILL_COL 4
+#define S5_DRILL_ROW 7
+#define S5_DRILL_OX 0
+#define S5_DRILL_OY 56
+#define S5_T_CRATER 35
+#define S5_T_CRATER_BIG0 31
 extern const u16 s5_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
 extern const u32 spr_b5_boss_reactor[256]; /* 2 frames 32x32, PAL3 */
 #define SPR_B5_BOSS_REACTOR_TILES 32
@@ -66,15 +114,6 @@ extern const u32 spr_b5_boss_gun[1024]; /* 8 frames 32x32, PAL3 */
 extern const sheet_t sh_b5_boss_gun;
 
 #define B5_BOSS_GUN 4 /* index in boss_art */
-extern const u32 spr_b5_boss_gun_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
-#define SPR_B5_BOSS_GUN_WRECK_TILES 16
-#define B5_BOSS_GUN_WRECK_FRAMES 1
-#define B5_BOSS_GUN_WRECK_FT 16 /* tiles a frame */
-#define B5_BOSS_GUN_WRECK_W 32
-#define B5_BOSS_GUN_WRECK_H 32
-extern const sheet_t sh_b5_boss_gun_wreck;
-
-#define B5_BOSS_GUN_WRECK 5
 extern const u32 spr_b5_boss_turret[256]; /* 8 frames 16x16, PAL3 */
 #define SPR_B5_BOSS_TURRET_TILES 32
 #define B5_BOSS_TURRET_FRAMES 8
@@ -83,8 +122,8 @@ extern const u32 spr_b5_boss_turret[256]; /* 8 frames 16x16, PAL3 */
 #define B5_BOSS_TURRET_H 16
 extern const sheet_t sh_b5_boss_turret;
 
-#define B5_BOSS_TURRET 6 /* index in boss_art */
-extern const sheet_t *const s5_boss_art[7];
+#define B5_BOSS_TURRET 5 /* index in boss_art */
+extern const sheet_t *const s5_boss_art[6];
 extern const u32 spr_b5_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
 #define SPR_B5_PORTRAIT_TILES 4
 #define B5_PORTRAIT_FRAMES 1

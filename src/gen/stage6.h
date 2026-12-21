@@ -20,6 +20,42 @@ extern const u16 s6_sky_fine[17]; /* a sky tile's 4 x 4 grid of 4-pixel cells, s
 extern const wave_t s6_waves[29];
 extern const ground_t s6_ground[1];
 extern const u8 s6_enemy_sets[13]; /* indices in enemy_art */
+extern const u32 s6_hull_tiles[1640]; /* 66 16x16 tiles as 205 unique cells */
+#define S6_HULL_TILES_TILES 205
+extern const u16 s6_hull_cells[264]; /* each tile's cells: TL, BL, TR, BR */
+extern const u8 s6_hull_map[64]; /* 8 x 8 tile ids */
+#define S6_HULL_W 8
+#define S6_HULL_H 8
+#define S6_CORE_COL 3
+#define S6_CORE_ROW 3
+#define S6_CORE_OX 0
+#define S6_CORE_OY 0
+#define S6_TUR0_COL 0
+#define S6_TUR0_ROW 3
+#define S6_TUR0_OX -56
+#define S6_TUR0_OY -8
+#define S6_TUR1_COL 7
+#define S6_TUR1_ROW 4
+#define S6_TUR1_OX 56
+#define S6_TUR1_OY 8
+#define S6_TUR2_COL 1
+#define S6_TUR2_ROW 1
+#define S6_TUR2_OX -40
+#define S6_TUR2_OY -40
+#define S6_TUR3_COL 6
+#define S6_TUR3_ROW 1
+#define S6_TUR3_OX 40
+#define S6_TUR3_OY -40
+#define S6_TUR4_COL 1
+#define S6_TUR4_ROW 6
+#define S6_TUR4_OX -40
+#define S6_TUR4_OY 40
+#define S6_TUR5_COL 6
+#define S6_TUR5_ROW 6
+#define S6_TUR5_OX 40
+#define S6_TUR5_OY 40
+#define S6_T_CRATER 65
+#define S6_T_CRATER_BIG0 61
 extern const u16 s6_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
 extern const u32 spr_b6_boss_core[256]; /* 2 frames 32x32, PAL3 */
 #define SPR_B6_BOSS_CORE_TILES 32

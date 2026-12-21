@@ -4,5 +4,6 @@
 #include <genesis.h>
 
 #define STAGE_COUNT 9
+#define HULL_MAP_MAX 260 /* tiles in the biggest hull's map */
 
 #endif

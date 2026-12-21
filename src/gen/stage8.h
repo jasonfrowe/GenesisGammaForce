@@ -20,6 +20,50 @@ extern const u16 s8_sky_fine[72]; /* a sky tile's 4 x 4 grid of 4-pixel cells, s
 extern const wave_t s8_waves[30];
 extern const ground_t s8_ground[1];
 extern const u8 s8_enemy_sets[13]; /* indices in enemy_art */
+extern const u32 s8_hull_tiles[824]; /* 30 16x16 tiles as 103 unique cells */
+#define S8_HULL_TILES_TILES 103
+extern const u16 s8_hull_cells[120]; /* each tile's cells: TL, BL, TR, BR */
+extern const u8 s8_hull_map[90]; /* 10 x 9 tile ids */
+#define S8_HULL_W 10
+#define S8_HULL_H 9
+#define S8_EYE_COL 4
+#define S8_EYE_ROW 3
+#define S8_EYE_OX 0
+#define S8_EYE_OY -8
+#define S8_POD_L_COL 1
+#define S8_POD_L_ROW 2
+#define S8_POD_L_OX -48
+#define S8_POD_L_OY -24
+#define S8_POD_R_COL 7
+#define S8_POD_R_ROW 2
+#define S8_POD_R_OX 48
+#define S8_POD_R_OY -24
+#define S8_CLAW_L_COL 2
+#define S8_CLAW_L_ROW 6
+#define S8_CLAW_L_OX -32
+#define S8_CLAW_L_OY 40
+#define S8_CLAW_R_COL 6
+#define S8_CLAW_R_ROW 6
+#define S8_CLAW_R_OX 32
+#define S8_CLAW_R_OY 40
+#define S8_TUR0_COL 3
+#define S8_TUR0_ROW 1
+#define S8_TUR0_OX -24
+#define S8_TUR0_OY -48
+#define S8_TUR1_COL 6
+#define S8_TUR1_ROW 1
+#define S8_TUR1_OX 24
+#define S8_TUR1_OY -48
+#define S8_TUR2_COL 1
+#define S8_TUR2_ROW 5
+#define S8_TUR2_OX -56
+#define S8_TUR2_OY 16
+#define S8_TUR3_COL 8
+#define S8_TUR3_ROW 5
+#define S8_TUR3_OX 56
+#define S8_TUR3_OY 16
+#define S8_T_CRATER 29
+#define S8_T_CRATER_BIG0 25
 extern const u16 s8_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
 extern const u32 spr_b8_boss_eye[256]; /* 2 frames 32x32, PAL3 */
 #define SPR_B8_BOSS_EYE_TILES 32

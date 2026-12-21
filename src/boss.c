@@ -222,7 +222,7 @@ static void destroy_part(u8 i, bool scored)
         score_add(p->score);
         weapon_xp((u8)(2 + (p->weight >> 1)));
     }
-    /* MGF cratered a tile boss's hull here (milestone 3). */
+    /* MGF cratered the hull of a boss with a hull_t here (stages 5-9). */
     if (def->destroyed)
         def->destroyed(i);
     /* Parts mounted on this one go with it. */
@@ -294,7 +294,14 @@ static void draw(void)
                 f = def->frame(i);
         }
         const layout_t *lay = boss_sheets[img]->lay;
-        spr_put(SG_BOSS, x, y, lay, TILE_ATTR_FULL(pal, FALSE, FALSE, FALSE, boss_vt[img] + f * lay->tiles),
+        if (y <= -(s16)p->h || y >= PF_H)
+            continue;
+        u16 vt = boss_part_vt[i];
+        if (vt)
+            boss_frame_load(i, img, f);
+        else
+            vt = (u16)(boss_vt[img] + f * lay->tiles);
+        spr_put(SG_BOSS, x, y, lay, TILE_ATTR_FULL(pal, FALSE, FALSE, FALSE, vt),
                 p->opt & PART_HFLIP);
     }
 }
@@ -336,7 +343,7 @@ void boss_update(void)
                 sfx_enemy(SFX_BIG_EXPLODE, SFX_PRI_TOP);
         }
         boss_y += 4;
-        /* MGF left a tile boss's hull behind here, cratering it (milestone 3). */
+        /* MGF left a hull_t boss's hull behind here, cratering it (stages 5-9). */
         if (def->dying)
             def->dying();
         if (state_t > 150) {

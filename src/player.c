@@ -93,7 +93,10 @@ static void lock_draw(void)
     u16 dot = TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, FALSE, VT_SHOT8 + 3); /* MGF's SHOT8_HOMING + 1 */
     for (u8 k = 0; k < SPR_LOCK_RING; k++) {
         u8 a = (u8)(spin + k * 32);
-        spr_add(SG_PLAYER, (s16)(sx + (((s16)COS8(a) * ring_r) >> 7) - 4), (s16)(sy + (((s16)SIN8(a) * ring_r) >> 7) - 4),
+        s16 x = (s16)(sx + (((s16)COS8(a) * ring_r) >> 7) - 4);
+        if (x <= PF_X - 8 || x >= PF_X + PF_W)
+            continue; /* behind a panel */
+        spr_add(SG_PLAYER, x, (s16)(sy + (((s16)SIN8(a) * ring_r) >> 7) - 4),
                 SPRITE_SIZE(1, 1), dot);
     }
     u16 ret = TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, FALSE, VT_LOCK + ((frame_count >> 2) & 1) * LOCK_FT);

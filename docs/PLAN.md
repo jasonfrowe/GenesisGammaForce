@@ -47,7 +47,8 @@ story and the things around the game.
     live art. Stage 2 then needs 702.
 - **Sprites:** groups in depth order (text, bullets, fx, player, shots, enemies, boss, ground). Past
   80, they are kept in priority order text, player, boss, bullets, enemies, ground, shots, fx, and
-  each group rotates its start every frame.
+  each group rotates its start every frame, except the player's and the boss's, whose sprites lie
+  over each other.
   - Frames bigger than 32x32 are pieces (`layout_t`), mirrored as one.
 - **Overlay:** 160 tiles for MGF's doubled sprites, owned by one thing at a time: the stage banner,
   the warning, the hyper sword and its beam, or the title's extra text rows.
@@ -65,6 +66,19 @@ story and the things around the game.
 - **Speed:** HUD cells are written straight to the VDP's data port. Bullets and shots write their
   sprite entries through one pointer; the target boxes are packed for hit tests. No divides in the
   frame.
+
+## Decisions (2026-12-20, stage 3)
+
+- **Depth:** ground units go under the clouds and towers, as in MGF. The sky's plane is high
+  priority while there is a sky, ground units are low, and everything that flies is high. High
+  sprites would show over the side panels, so 14 opaque masking sprites clip them at the panels'
+  edges, which leaves 66 sprites, 18 a line, in a stage with a sky.
+- **Hulls** are plane A, low priority, under the boss's sprites. Map rows are written as they come
+  into view (stage 3's hull is taller than the plane), one a frame, from a copy in RAM that takes
+  the craters. Plane A's horizontal scroll moves the hull sideways.
+- **PAL3 for a tile boss** is MGF's hull and boss palettes merged (`genpal.merge_hull`). Colours the
+  merge gets wrong, mostly blue-grays that turn teal, are set by hand in `HULL_FIX`.
+- **Big guns** (32x32, eight directions) have VRAM for one frame each, loaded as they turn.
 
 ## Hardware mapping
 
@@ -137,7 +151,7 @@ the new parts, and HANDOFF.md updated.
    Plus music and sfx, title and game over.
    - Tests: `soak` and `boss` scripts (MGF's `playtest.py` as Lua play
      scripts) report lag frames and sprite overflow.
-3. **Stages 2-9** (stage 2 done): obstacles and masks, the data boss engine and hulls
+3. **Stages 2-9** (stages 2 and 3 done): obstacles and masks, the data boss engine and hulls
    on plane A, trains, flares, palette fades, all bosses, boss rush.
    About one stage per session.
 4. **Story:** cutscene engine (teletype text, pictures, portraits),

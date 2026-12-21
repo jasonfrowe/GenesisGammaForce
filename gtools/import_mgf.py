@@ -354,6 +354,8 @@ def shared(preview):
     f.h.append("")
 
     fire = lambda frames, pal: [remap(fr, maps[pal]) for fr in frames]  # noqa: E731
+    # HUD tiles sit on the panels, whose colour is entry 1: nothing behind may show through.
+    panel = lambda frames: [np.where(np.asarray(fr) == 0, 1, fr).astype(np.uint8) for fr in frames]  # noqa: E731
     banner_word, banner_nums = hud.banner()
     warn_a, warn_b = hud.warning()
     warn = [np.concatenate([warn_a[0], warn_b[0]], axis=1)]  # 88x16: cut into pieces here instead
@@ -367,21 +369,21 @@ def shared(preview):
     sheets = [
         ("player", fire(ships.player_frames(), "PLAYER"), "PAL0", True),
         ("flame", fire(ships.flame_frames(), "PLAYER"), "PAL0", True),
-        ("miniship", fire(hud.mini_ship(), "PLAYER"), "PAL0", True),
+        ("miniship", panel(fire(hud.mini_ship(), "PLAYER")), "PAL0, HUD tiles", True),
         ("vulcan", fire(fx.vulcan_frames(), "SHOTS"), "PAL0", True),
         ("shot8", fire(fx.shot8_frames(), "SHOTS"), "PAL0", True),
         ("sword", fire(fx.sword_frames(), "SHOTS"), "PAL0", True),
         ("missile", fire(fx.missile_frames(), "SHOTS"), "PAL0", True),
         ("lock", fire(fx.lock_frames(), "SHOTS"), "PAL0", True),
-        ("icons", fire(hud.weapon_icons(), "SHOTS"), "PAL0, HUD tiles", True),
-        ("digits", fire(hud.digits(False) + hud.digits(True), "SHOTS"), "PAL0, HUD tiles", True),
+        ("icons", panel(fire(hud.weapon_icons(), "SHOTS")), "PAL0, HUD tiles", True),
+        ("digits", panel(fire(hud.digits(False) + hud.digits(True), "SHOTS")), "PAL0, HUD tiles", True),
         ("bullet8_pink", fire(fx.bullet8_frames(), "BULLET_PINK"), "PAL0", True),
         ("bullet8_blue", fire(fx.bullet8_frames(), "BULLET_BLUE"), "PAL0", True),
         ("bullet16_pink", fire(fx.bullet16_frames(), "BULLET_PINK"), "PAL0", True),
         ("bullet16_blue", fire(fx.bullet16_frames(), "BULLET_BLUE"), "PAL0", True),
         ("expl16", fire(fx.explosion_frames(16, 3), "EXPLOSION"), "PAL0", True),
         ("expl32", fire(fx.explosion_frames(32, 5), "EXPLOSION"), "PAL0", True),
-        ("gem", gems, "PAL1, HUD tiles: unlit, red, blue, yellow", True),
+        ("gem", panel(gems), "PAL1, HUD tiles: unlit, red, blue, yellow", True),
         # Drawn doubled in MGF, so doubled here, and copied into the overlay when shown.
         ("hyper", [double(fr) for fr in fire(fx.sword_frames(), "SHOTS")], "PAL0, overlay", False),
         ("beam", [np.repeat(fr, 2, axis=0) for fr in fire(fx.beam_frames(), "SHOTS")], "PAL0, overlay (MGF: VDOUBLE)",
@@ -565,6 +567,31 @@ def stage(st, preview, enemy_tiles, combo_index):
     # PAL3 has no room for a second set of colours). Turrets vanish instead.
     bpal_src = st["palettes"]["BOSS"]
     bpal = genpal.stage_palette(bpal_src)
+    bmap = ident
+    if "hull_tiles" in items:
+        # A boss drawn as a tile map on plane A: its hull shares PAL3 with its parts.
+        def use(its):
+            return sum(np.bincount(np.stack(it["frames"]).ravel(), minlength=16) / len(it["frames"]) for it in its)
+        hull = items["hull_tiles"]
+        bpal, hmap, bmap, cycle = genpal.merge_hull(
+            st["palettes"]["LAYER"], use([hull]), bpal_src,
+            use([it for it in st["items"] if it.get("boss") and it.get("pal") is bpal_src]),
+            genpal.HULL_FIX.get(n, {}))
+        lost += genpal.report(f"S{n} HULL", st["palettes"]["LAYER"], bpal, hmap)
+        lost += genpal.report(f"S{n} BOSS", bpal_src, bpal, bmap)
+        need["hull"] = ground_layer(f, f"s{n}_hull", [remap(fr, hmap) for fr in hull["frames"]])
+        f.bytes_(f"s{n}_hull_map", list(items["hull_map"]["data"]), f"{d['HULL_W']} x {d['HULL_H']} tile ids")
+        for k, v in d.items():
+            if k.startswith(("HULL_W", "HULL_H", "T_")) or k.endswith(("_COL", "_ROW", "_OX", "_OY")):
+                f.define(f"S{n}_{k}", v)
+        init += [f".hull_tiles = s{n}_hull_tiles", f".hull_tiles_n = S{n}_HULL_TILES_TILES",
+                 f".hull_cells = s{n}_hull_cells", f".hull_map = s{n}_hull_map", f".hull_w = {d['HULL_W']}",
+                 f".hull_h = {d['HULL_H']}", f".hull_cycle = {cycle}"]
+        if preview:
+            preview_pair(preview / f"stage{n}_hull.png", [stages.tilemap_image(
+                [np.asarray(t) for t in hull["frames"]],
+                np.frombuffer(items["hull_map"]["data"], np.uint8).reshape(d["HULL_H"], d["HULL_W"]))],
+                st["palettes"]["LAYER"], bpal, hmap, 2)
     wreck_src = st["palettes"].get("BOSS_WRECK")
     f.words(f"s{n}_pal_boss", palette_words(bpal), "PAL3 during the boss (and the title's logo)")
     init.append(f".pal_boss = s{n}_pal_boss")
@@ -574,16 +601,16 @@ def stage(st, preview, enemy_tiles, combo_index):
     for it in st["items"]:
         if not it.get("boss") or "frames" not in it or it["name"] in ("hull_tiles", "portrait"):
             continue
-        if it.get("pal", bpal_src) is not bpal_src:
-            continue  # a boss with palettes of its own (stages 3+): milestone 3
         nm = it["name"]
-        frames = [np.asarray(fr) for fr in it["frames"]]
+        assert it.get("pal", bpal_src) is bpal_src, (n, nm)
+        src = [np.asarray(fr) for fr in it["frames"]]
+        frames = [remap(fr, bmap) for fr in src]
         sym = f"b{n}_{nm}"
         boss_n += sheet(f, sym, frames, "PAL3")
         f.define(f"B{n}_{nm.upper()}", len(art), "index in boss_art")
         art.append(sym)
-        if wmap and "turret" not in nm:
-            boss_n += sheet(f, sym + "_wreck", [remap(frames[0], wmap)], "PAL1, wrecked")
+        if wmap and len(frames) != 8:  # 8 frames: a turret or gun that turns
+            boss_n += sheet(f, sym + "_wreck", [remap(src[0], wmap)], "PAL1, wrecked")
             f.define(f"B{n}_{nm.upper()}_WRECK", len(art))
             art.append(sym + "_wreck")
     if art:
@@ -591,7 +618,7 @@ def stage(st, preview, enemy_tiles, combo_index):
         f.c += [f"const sheet_t *const s{n}_boss_art[{len(art)}] = {{" + ", ".join(f"&sh_{a}" for a in art) + "};", ""]
         init += [f".boss_art = s{n}_boss_art", f".boss_art_n = {len(art)}"]
     if "portrait" in items and items["portrait"].get("pal", bpal_src) is bpal_src:
-        boss_n += sheet(f, f"b{n}_portrait", [np.asarray(items["portrait"]["frames"][0])], "PAL3, HUD tiles")
+        boss_n += sheet(f, f"b{n}_portrait", [remap(items["portrait"]["frames"][0], bmap)], "PAL3, HUD tiles")
         init.append(f".portrait = &sh_b{n}_portrait")
     need["boss"] = boss_n
     if "logo" in items:
@@ -614,7 +641,7 @@ def stage(st, preview, enemy_tiles, combo_index):
         for a in art:
             it = items[a.split("_", 1)[1].removesuffix("_wreck")]
             if not a.endswith("_wreck"):
-                preview_pair(preview / f"{a}.png", it["frames"], bpal_src, bpal, ident, 3)
+                preview_pair(preview / f"{a}.png", it["frames"], bpal_src, bpal, bmap, 3)
             elif wmap:
                 preview_pair(preview / f"{a}.png", it["frames"][:1], wreck_src, genpal.ENEMY, wmap, 3)
     return init, need, lost
@@ -636,7 +663,7 @@ def tables():
     f.write()
 
 
-def stage_table(inits):
+def stage_table(inits, hull_max):
     f = CFile("stages")
     f.c = [HEADER, '#include "../bg.h"', *[f'#include "stage{i + 1}.h"' for i in range(len(inits))], ""]
     f.c.append("const stage_gfx_t stage_gfx[STAGE_COUNT] = {")
@@ -646,6 +673,7 @@ def stage_table(inits):
         f.c.append("    },")
     f.c += ["};", ""]
     f.define("STAGE_COUNT", len(inits))
+    f.define("HULL_MAP_MAX", hull_max, "tiles in the biggest hull's map")
     f.write()
 
 
@@ -667,16 +695,17 @@ def main():
         lost += more
         # The boss loads over the sky, which has scrolled to its empty top by then.
         play = need["ground"] + need["sky"] + need["enemies"]
-        boss = need["ground"] + need["enemies"] + max(need["sky"], need["boss"])
+        boss = need["ground"] + need["enemies"] + max(need["sky"], need["boss"] + need.get("hull", 0))
         bad = max(play, need["ground"] + need.get("logo", 0)) > region
         over |= bad
         print(f"  stage {st['n']}: ground {need['ground']} sky {need['sky']} enemies {need['enemies']} "
-              f"boss {need['boss']}{' logo ' + str(need['logo']) if 'logo' in need else ''}: "
+              f"boss {need['boss']}{' hull ' + str(need['hull']) if 'hull' in need else ''}{' logo ' + str(need['logo']) if 'logo' in need else ''}: "
               f"play {play}{'  OVER' if bad else ''}, boss {boss}"
-              f"{f'  (over by {boss - region}, unless wrecks load in place: stage.c)' if boss > region else ''}")
+              f"{f'  (over by {boss - region}, unless wrecks and guns load in place: stage.c)' if boss > region else ''}")
     emit_layouts(f)  # after the stages, whose sheets add sizes
     f.write()
-    stage_table(inits)
+    stage_table(inits, max(st["defines"].get("HULL_W", 0) * st["defines"].get("HULL_H", 0)
+                           for st in stages.all_stages()))
     tables()
     print(f"wrote {GEN.relative_to(ROOT)}: gfx, stage1-{len(inits)}, stages, tables")
     if lost:

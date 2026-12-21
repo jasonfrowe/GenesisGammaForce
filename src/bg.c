@@ -1,5 +1,6 @@
 #include "bg.h"
 #include "game.h"
+#include "sprites.h"
 #include "vram.h"
 
 #define TILE 16
@@ -8,7 +9,12 @@
 #define PF_COL16 (PF_X / 16)  /* first 16-pixel scroll column of the playfield */
 #define SCROLL_COLS (SCREEN_W / 16)
 #define MGF_PF_H 240          /* the playfield's height in MGF */
-#define RING_ROWS 16          /* map rows plane B holds (32 cells) */
+#define RING_ROWS 16          /* map rows a plane holds (32 cells) */
+#define HULL_W_MAX 12         /* tiles across */
+/* A map row takes some ten lines of the screen's time to write. Past this
+ * line of the screen it is put off, until it is LAST_CALL pixels from view. */
+#define LATE_LINE 190
+#define LAST_CALL 4
 
 u16 bg_distance;
 bool bg_looping;
@@ -28,6 +34,18 @@ s16 bg_sky_top;        /* sky map pixel row at the top of the screen */
 static u16 sky_frac;
 static s16 sky_row;    /* the topmost sky row written into plane A's ring */
 
+/* The hull of a tile boss, on plane A: its map in RAM, since the fight
+ * changes it, and the map rows the plane's ring holds, layer_lo and the 15
+ * after it. Rows beyond the map are blank. */
+static bool layer_on;
+static const stage_gfx_t *layer;
+static u16 layer_vt;
+static u8 layer_map[HULL_MAP_MAX];
+static s16 layer_x, layer_y; /* top left, game pixels */
+static s16 layer_lo;
+static u16 layer_dirty;      /* ring rows with a changed tile */
+static s16 hscroll_a;
+
 static s16 vscroll_b[SCROLL_COLS], vscroll_a[SCROLL_COLS];
 
 /*
@@ -38,6 +56,7 @@ static s16 vscroll_b[SCROLL_COLS], vscroll_a[SCROLL_COLS];
 #define CYCLED 2 /* PAL2 ground, PAL3 sky */
 static u16 shade[CYCLED][3]; /* entries 2-4 */
 static u16 lamp[CYCLED][2];  /* entries 13-14 */
+static bool rotates[CYCLED]; /* 2-4 do */
 static u8 cycle_timer, cycle_phase;
 static bool pal_dirty;
 /* MGF's dim lamps, (80, 10, 20) and (30, 90, 70), in Genesis levels. */
@@ -51,8 +70,10 @@ static void capture(void)
         if (!pal) {
             memset(shade[p], 0, sizeof(shade[p]));
             memset(lamp[p], 0, sizeof(lamp[p]));
+            rotates[p] = FALSE;
             continue;
         }
+        rotates[p] = TRUE;
         memcpy(shade[p], pal + 2, sizeof(shade[p]));
         lamp[p][0] = pal[13];
         lamp[p][1] = pal[14];
@@ -70,11 +91,11 @@ void bg_init(void)
 
 /* Write map row r into its two cell rows of a plane's ring. */
 static void put_map_row(VDPPlane plane, const u8 *map, const u16 *cells, s16 r, u16 base, u16 pal,
-                        TransferMethod tm)
+                        bool prio, TransferMethod tm)
 {
     u16 top[MAP_COLS * 2], bot[MAP_COLS * 2];
     const u8 *ids = &map[r * MAP_COLS];
-    u16 attr = TILE_ATTR_FULL(pal, FALSE, FALSE, FALSE, base);
+    u16 attr = TILE_ATTR_FULL(pal, prio, FALSE, FALSE, base);
     for (u8 c = 0; c < MAP_COLS; c++) {
         const u16 *k = &cells[ids[c] * 4];
         top[c * 2] = attr + k[0];     /* TL */
@@ -89,12 +110,13 @@ static void put_map_row(VDPPlane plane, const u8 *map, const u16 *cells, s16 r, 
 
 static void put_row(s16 r, TransferMethod tm)
 {
-    put_map_row(BG_B, gfx->ground_map, gfx->ground_cells, r, ground_vt, PAL_GROUND, tm);
+    put_map_row(BG_B, gfx->ground_map, gfx->ground_cells, r, ground_vt, PAL_GROUND, FALSE, tm);
 }
 
 static void put_sky_row(s16 r, TransferMethod tm)
 {
-    put_map_row(BG_A, gfx->sky_map, gfx->sky_cells, r, bg_sky_vt, PAL_SKY, tm);
+    /* High priority: over the ground units, whose sprites are low (sprites.h). */
+    put_map_row(BG_A, gfx->sky_map, gfx->sky_cells, r, bg_sky_vt, PAL_SKY, TRUE, tm);
 }
 
 u16 bg_load(const stage_gfx_t *g, u16 gap)
@@ -138,7 +160,106 @@ void bg_sky_end(void)
     if (!sky_on)
         return;
     sky_on = FALSE;
+    spr_over_sky = FALSE;
     VDP_clearTileMapRect(BG_A, PF_COL, 0, MAP_COLS * 2, RING_ROWS * 2);
+}
+
+/* Write hull map row r into its two cell rows of plane A's ring. */
+static void put_layer_row(s16 r)
+{
+    u16 cells[2][HULL_W_MAX * 2];
+    u8 w = layer->hull_w;
+    if (r < 0 || r >= layer->hull_h) {
+        memset(cells, 0, sizeof(cells));
+    } else {
+        const u8 *ids = &layer_map[r * w];
+        /* Low priority: under the boss's own sprites. No ground unit is left
+         * by the time a boss comes. */
+        u16 attr = TILE_ATTR_FULL(PAL_BOSS, FALSE, FALSE, FALSE, layer_vt);
+        for (u8 c = 0; c < w; c++) {
+            const u16 *k = &layer->hull_cells[ids[c] * 4];
+            cells[0][c * 2] = attr + k[0];     /* TL */
+            cells[1][c * 2] = attr + k[1];     /* BL */
+            cells[0][c * 2 + 1] = attr + k[2]; /* TR */
+            cells[1][c * 2 + 1] = attr + k[3]; /* BR */
+        }
+    }
+    u16 row = (u16)((r & (RING_ROWS - 1)) * 2);
+    VDP_setTileMapDataRow(BG_A, cells[0], row, PF_COL, w * 2, DMA_QUEUE_COPY);
+    VDP_setTileMapDataRow(BG_A, cells[1], (u16)(row + 1), PF_COL, w * 2, DMA_QUEUE_COPY);
+}
+
+u16 bg_layer_load(const stage_gfx_t *g, u16 vt)
+{
+    layer = g;
+    layer_vt = vt;
+    VDP_loadTileData(g->hull_tiles, vt, g->hull_tiles_n, DMA_QUEUE);
+    memcpy(layer_map, g->hull_map, (u16)(g->hull_w * g->hull_h));
+    /* Its colours that move, in PAL3 from now on. */
+    memcpy(shade[1], g->pal_boss + 2, sizeof(shade[1]));
+    rotates[1] = (g->hull_cycle & HULL_ROTATE) != 0;
+    lamp[1][0] = g->hull_cycle & HULL_LAMP_R ? g->pal_boss[13] : 0;
+    lamp[1][1] = g->hull_cycle & HULL_LAMP_G ? g->pal_boss[14] : 0;
+    return (u16)(vt + g->hull_tiles_n);
+}
+
+void bg_layer_show(void)
+{
+    bg_sky_end();
+    layer_on = TRUE;
+    layer_dirty = 0;
+    layer_x = 0;
+    layer_y = (s16)(-layer->hull_h * TILE); /* just above the screen */
+    layer_lo = layer->hull_h;               /* the plane is blank, as are these rows */
+}
+
+void bg_layer_move(s16 gx, s16 gy)
+{
+    layer_x = gx;
+    layer_y = gy;
+}
+
+void bg_layer_tile(u8 col, u8 row, u8 t)
+{
+    layer_map[row * layer->hull_w + col] = t;
+    s16 k = (s16)(row - layer_lo);
+    if (k >= 0 && k < RING_ROWS)
+        layer_dirty |= (u16)(1 << (row & (RING_ROWS - 1)));
+}
+
+void bg_layer_hide(void)
+{
+    if (!layer_on)
+        return;
+    layer_on = FALSE;
+    VDP_clearTileMapRect(BG_A, PF_COL, 0, (u16)(layer->hull_w * 2), RING_ROWS * 2);
+}
+
+/* Write one map row, if any needs it: the one above the screen, written
+ * before it shows, or one with a changed tile. A row takes the 68000 some ten
+ * lines of the screen's time, so a big crater's second row waits a frame. */
+static void layer_commit(void)
+{
+    s16 want = (s16)(((-layer_y) >> 4) - 1); /* the map row above the top of the screen */
+    while (layer_lo > want) {
+        layer_lo--;
+        layer_dirty |= (u16)(1 << (layer_lo & (RING_ROWS - 1)));
+    }
+    while (layer_lo < want) {
+        layer_dirty |= (u16)(1 << (layer_lo & (RING_ROWS - 1))); /* the ring row layer_lo + 16 gets */
+        layer_lo++;
+    }
+    if (!layer_dirty)
+        return;
+    for (u8 k = 0; k < RING_ROWS; k++) {
+        s16 r = (s16)(layer_lo + k);
+        u16 bit = (u16)(1 << (r & (RING_ROWS - 1)));
+        if (layer_dirty & bit) {
+            layer_dirty &= (u16)~bit;
+            put_layer_row(r);
+            return;
+        }
+    }
 }
 
 /* The clear mask of the sky row at game pixel row gy, which is on screen. */
@@ -193,11 +314,13 @@ void bg_reset(void)
     if (top_row > 0)
         put_row(--top_row, CPU);
 
+    bg_layer_hide();
     /* The sky starts at the bottom of its map, or plane A is empty. It
      * starts where MGF's 240 lines had it at the top of the screen, not the
      * bottom: the waves were planned to fly clear of its towers from there
      * (MGF's airpath.py). */
     sky_on = gfx->sky_rows != 0;
+    spr_over_sky = sky_on;
     bg_hazard = sky_on && gfx->sky_clear;
     VDP_clearTileMapRect(BG_A, PF_COL, 0, MAP_COLS * 2, RING_ROWS * 2);
     if (sky_on) {
@@ -254,42 +377,66 @@ u8 bg_update(void)
     return px;
 }
 
+/* An even number of scroll columns, two at a time. */
+static inline void fill_columns(s16 *to, s16 v, u8 n)
+{
+    u32 two = ((u32)(u16)v << 16) | (u16)v, *p = (u32 *)to;
+    for (n >>= 1; n; n--)
+        *p++ = two;
+}
+
 void bg_commit(void)
 {
     /* Keep one row written above the top of the screen. */
     s16 want = (s16)(view_top / TILE - 1);
     if (want < 0)
         want = 0;
-    while (top_row > want)
+    /* One row a frame: when the sky needs one too it waits for the next, a
+     * whole row ahead as they both are. A frame already late (a kill that
+     * completes a chain) writes none. */
+    u8 line = (u8)GET_VCOUNTER;
+    bool late = line >= LATE_LINE && line < SCREEN_H;
+    bool wrote = top_row > want && (!late || (view_top & (TILE - 1)) < LAST_CALL);
+    if (wrote)
         put_row(--top_row, DMA_QUEUE_COPY);
 
     s16 v = (s16)(view_top & 0xFF);
-    for (u8 c = PF_COL16; c < PF_COL16 + MAP_COLS; c++)
-        vscroll_b[c] = v;
+    fill_columns(&vscroll_b[PF_COL16], v, MAP_COLS);
     VDP_setVerticalScrollTile(BG_B, 0, vscroll_b, SCROLL_COLS, DMA_QUEUE);
 
     if (sky_on) {
         s16 want_sky = (s16)(bg_sky_top / TILE - 1);
         if (want_sky < 0)
             want_sky = 0;
-        while (sky_row > want_sky)
+        if (sky_row > want_sky && !wrote && (!late || (bg_sky_top & (TILE - 1)) < LAST_CALL))
             put_sky_row(--sky_row, DMA_QUEUE_COPY);
     }
-    s16 va = (s16)(bg_sky_top & 0xFF);
-    for (u8 c = PF_COL16; c < PF_COL16 + MAP_COLS; c++)
-        vscroll_a[c] = va;
+    if (layer_on)
+        layer_commit();
+    /* The hull moves sideways too, on plane A's one horizontal scroll. Every
+     * column scrolls alike, those under the panels too: the scrolled plane's
+     * columns no longer line up with the playfield's. */
+    s16 va = (s16)((layer_on ? -layer_y : bg_sky_top) & 0xFF);
+    fill_columns(vscroll_a, va, SCROLL_COLS);
+    s16 ha = layer_on ? layer_x : 0;
+    if (ha != hscroll_a) {
+        hscroll_a = ha;
+        VDP_setHorizontalScrollTile(BG_A, 0, &hscroll_a, 1, DMA_QUEUE);
+    }
     VDP_setVerticalScrollTile(BG_A, 0, vscroll_a, SCROLL_COLS, DMA_QUEUE);
 
     if (pal_dirty) {
         pal_dirty = FALSE;
         /* Rotate shades 2-4 through each other. PAL3 is the sky's only
-         * while there is one; the boss has it otherwise. */
+         * while there is one, or a hull's; other bosses keep it still. */
         static const u8 rot[4][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1}, {1, 0, 2}};
-        for (u8 p = 0; p < (sky_on && bg_sky_top > 0 ? CYCLED : 1); p++) {
+        for (u8 p = 0; p < (layer_on || (sky_on && bg_sky_top > 0) ? CYCLED : 1); p++) {
             static u16 c[CYCLED][3];
-            for (u8 i = 0; i < 3; i++)
-                c[p][i] = shade[p][rot[cycle_phase][i]];
-            PAL_setColors((u16)((PAL_GROUND + p) * 16 + 2), c[p], 3, DMA_QUEUE);
+            if (rotates[p]) {
+                for (u8 i = 0; i < 3; i++)
+                    c[p][i] = shade[p][rot[cycle_phase][i]];
+                PAL_setColors((u16)((PAL_GROUND + p) * 16 + 2), c[p], 3, DMA_QUEUE);
+            }
             /* A palette with no lamps leaves them as they are. */
             if (lamp[p][0])
                 PAL_setColor((u16)((PAL_GROUND + p) * 16 + 13), (cycle_phase & 2) ? lamp[p][0] : LAMP_RED_DIM);

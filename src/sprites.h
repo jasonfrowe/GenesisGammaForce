@@ -16,6 +16,17 @@
  * frame, so a different few go missing each frame (flicker) instead of the
  * same ones.
  *
+ * The player's and the boss's groups keep their order instead: their
+ * sprites lie over each other.
+ *
+ * While there is a sky (spr_over_sky, set by bg.c) its plane is high
+ * priority: ground units, low, go under its clouds and towers, and spr_end()
+ * makes everything else high. The side panels are high too, but on a plane,
+ * and a high sprite shows over a high plane. So 14 masks come first in the
+ * list, low and opaque, 32 pixels wide behind each panel's inner edge: the
+ * front sprite takes the pixel, and the panel covers the mask. They leave 66
+ * sprites, 18 a line. Nothing may be drawn further out than they reach.
+ *
  * spr_add() stores one hardware sprite (at most 32x32). spr_put() adds a
  * frame of art in its pieces, mirrored if asked, leaving out pieces off the
  * screen.
@@ -81,6 +92,8 @@ static inline void spr_close(u8 group, VDPSprite *e)
 /* A frame laid out as lay, its first tile in attr; x, y its top left.
  * hflip mirrors it (the pieces trade places too). */
 void spr_put(u8 group, s16 x, s16 y, const layout_t *lay, u16 attr, bool hflip);
+
+extern bool spr_over_sky;
 
 /* Build the VDP's list and queue it for the vblank. */
 void spr_end(void);

@@ -97,7 +97,8 @@ typedef struct
     u8 chain_first, chain_n, chain_gap;
 } motion_t;
 
-/* A boss drawn in a tile layer (stages 3, 5-9): milestone 3. */
+/* MGF's description of a tile boss's body, for the bosses run from tables
+ * (stages 5-9): still to come. Stage 3 draws its hull from its hooks. */
 typedef struct hull hull_t;
 
 struct boss_def
@@ -127,7 +128,7 @@ struct boss_def
     const motion_t *motion;
     const pattern_t *patterns;
     u8 n_patterns;
-    /* Optional: the boss's body is a tile map (milestone 3). */
+    /* Optional: the boss's body is a tile map (stages 5-9, still to come). */
     const hull_t *hull;
 };
 

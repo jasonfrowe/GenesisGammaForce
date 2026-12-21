@@ -1,0 +1,35 @@
+# Milestone 3: straight to LEVIATHAN (test_boss), vulcan held, invulnerable,
+# moving across the deck; the hull streaming onto plane A, the bays, craters,
+# the guns loading their frames. Reports as boss2.txt.
+# tools/play.sh tests/boss3.txt
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 02
+120 tap P1 Start
+260 press P1 A
+520 snap enter1
+640 snap enter2
+800 snap enter3
+1000 snap fight1
+1100 press P1 Left
+1125 release P1 Left
+1500 snap fight2
+1600 press P1 Right
+1660 release P1 Right
+2000 snap fight3
+2200 press P1 Left
+2230 release P1 Left
+2600 snap fight4
+3200 snap fight5
+3800 snap fight6
+4400 snap results
+4500 peek {boss_vt_end} 2
+4500 peek {boss_destruction} 1
+4500 peek {stage_phase} 1
+4500 peek {game_state} 1
+4500 peek {lag_frames} 2
+4500 peek {lag_at} 16
+4500 peek {frame_end_max} 2
+4500 peek {spr_dropped} 2
+4500 peek {enemy_no_art} 1
+4501 exit

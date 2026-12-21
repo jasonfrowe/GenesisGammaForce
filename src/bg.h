@@ -9,7 +9,8 @@
  * each 16-pixel map row is written into it just before it scrolls into
  * view. The planes scroll per 16-pixel column (VSCROLL_COLUMN): the
  * playfield's twelve columns move, the HUD's four either side stay put.
- * Plane A holds the sky layer (clouds, towers) the same way.
+ * Plane A holds the sky layer (clouds, towers) the same way, or a tile
+ * boss's hull.
  *
  * A stage's art, as gtools/import_mgf.py writes it (src/gen/stage<N>.c).
  * Its tiles are stored as unique 8x8 cells; *_cells gives each 16x16 tile's
@@ -49,11 +50,23 @@ typedef struct
     /* The boss: PAL3 while it fights, its sprites (and wrecked copies), its
      * HUD portrait; and the title's logo (stage 1). */
     const u16 *pal_boss;
+    /* A boss drawn as a tile map on plane A (its hull), or hull_w 0. Its
+     * colours are in pal_boss; hull_cycle says which of them move. */
+    const u32 *hull_tiles;
+    u16 hull_tiles_n;
+    const u16 *hull_cells;
+    const u8 *hull_map; /* hull_w x hull_h tile ids */
+    u8 hull_w, hull_h, hull_cycle;
     const sheet_t *const *boss_art;
     u8 boss_art_n;
     const sheet_t *portrait;
     const sheet_t *logo;
 } stage_gfx_t;
+
+/* stage_gfx_t.hull_cycle, as gtools/genpal.py's merge_hull() sets it. */
+#define HULL_ROTATE 1 /* entries 2-4 rotate */
+#define HULL_LAMP_R 2 /* entry 13 blinks */
+#define HULL_LAMP_G 4 /* entry 14 */
 
 #include "gen/stages.h" /* STAGE_COUNT */
 extern const stage_gfx_t stage_gfx[STAGE_COUNT];
@@ -96,6 +109,21 @@ bool bg_sky_hit_bs(u8 bx, u8 by);
 u16 bg_sky_clear(s16 gy);
 /* Is a flare erupting at this game pixel? (stage 9: not ported yet) */
 bool bg_flare_hit(s16 gx, s16 gy);
+
+/*
+ * A boss's hull takes plane A over from the sky. A hull can be taller than
+ * the plane (stage 3's is 416 pixels, the plane 256), so its map rows are
+ * written as they come into view, from either end.
+ */
+/* Queue g's hull tiles at vt and take a fresh copy of its map, no craters
+ * yet. Returns the first tile after them. */
+u16 bg_layer_load(const stage_gfx_t *g, u16 vt);
+void bg_layer_show(void);
+/* Its top left, in game pixels. */
+void bg_layer_move(s16 gx, s16 gy);
+/* Change a tile of the map: a crater, a hatch. */
+void bg_layer_tile(u8 col, u8 row, u8 t);
+void bg_layer_hide(void);
 
 /* Pixels scrolled since the stage began. Drives the stage script. */
 extern u16 bg_distance;

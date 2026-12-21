@@ -55,6 +55,11 @@ void boss_art_load(u8 n);
 /* Load boss sheet img's wreck over it, if it wasn't loaded with the rest
  * (boss_wreck_late). FALSE if this frame's vblank is too full: try again. */
 bool boss_wreck_load(u8 img);
+/* A big gun (bigger than a 16x16 turret) has room for one frame of its
+ * own, boss_part_vt[part], not all eight: 0 for every other part. This loads
+ * its frame f if another is there; if the vblank is too full it waits. */
+void boss_frame_load(u8 part, u8 img, u8 f);
+extern u16 boss_part_vt[];
 /* The title's logo (stage 1's), over the enemies' art. */
 void stage_logo_load(void);
 bool stage_is_last(void);

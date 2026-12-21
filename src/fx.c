@@ -66,6 +66,8 @@ void fx_update(u8 scroll)
             }
         }
         fx_y[i] += scroll;
+        if (fx_x[i] <= PF_X - 32 || fx_x[i] >= PF_X + PF_W)
+            continue; /* behind a panel */
         if (k == 2)
             spr_add(SG_FX, fx_x[i], fx_y[i], SPRITE_SIZE(4, 4),
                     TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, FALSE, VT_EXPL32 + fx_frame[i] * EXPL32_FT));

@@ -1,0 +1,25 @@
+# Milestone 3: all of stage 3 from the stage select, vulcan held,
+# invulnerable: the sea, its gunboats and turrets under the clouds, the
+# waves, up to the boss (stage_phase 3). Reports as soak.txt.
+# tools/play.sh tests/stage3.txt
+100 poke {test_god} 01
+100 poke {first_stage} 02
+120 tap P1 Start
+260 press P1 A
+500 snap start
+1000 snap sea1
+1700 snap sea2
+2600 snap sea3
+3600 snap sea4
+4600 snap sea5
+5250 snap warning
+5400 peek {stage_phase} 1
+5400 peek {game_state} 1
+5400 peek {lag_frames} 2
+5400 peek {lag_at} 16
+5400 peek {cpu_peak} 2
+5400 peek {frame_end_max} 2
+5400 peek {spr_dropped} 2
+5400 peek {pft_missing} 1
+5400 peek {enemy_no_art} 1
+5401 exit

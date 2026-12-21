@@ -15,14 +15,14 @@
 /* When the game's logic ends below this line of the screen, there is no time
  * left to draw text: it waits, at most LATE_MAX frames. A kill that completes
  * a chain is the case that matters, a busy frame and its popup at once. */
-#define LATE_LINE 150
+#define LATE_LINE 140
 #define LATE_MAX 6
 
 static u8 glyph[ROWS][COLS]; /* font_bits glyph, 0 a space */
 static u8 color[ROWS][COLS];
 static s8 slot_of[ROWS];
 static bool dirty[ROWS], ready[ROWS];
-static u8 groups[ROWS]; /* bit g: cells 4g-4g+3 have text */
+static u8 groups[ROWS] __attribute__((aligned(4))); /* bit g: cells 4g-4g+3 have text */
 static s8 slot_row[SLOTS];
 static u8 slots;
 volatile u8 pft_missing;
@@ -170,8 +170,12 @@ void pft_draw(void)
     bool late = line >= LATE_LINE && line < SCREEN_H && waited < LATE_MAX;
     bool put_off = FALSE;
     for (u8 r = 0; r < ROWS; r++) {
-        if (!groups[r])
+        if (!groups[r]) {
+            /* Most rows are empty, most of the time: four at once. */
+            if (!(r & 3) && !*(const u32 *)&groups[r])
+                r += 3;
             continue;
+        }
         if (slot_of[r] < 0) {
             for (u8 s = 0; s < slots; s++)
                 if (slot_row[s] < 0) {

@@ -140,6 +140,67 @@ def stage_palette(src):
     return [shown(c) if c is not None else None for c in src]
 
 
+# Colours of a tile boss chosen by hand, by stage: the nearest Genesis colour
+# to a blue-gray is often teal, and a hull is a lot of blue-gray.
+_STEEL = [L(1, 1, 2), L(2, 2, 3), L(3, 3, 4), L(4, 4, 5), L(5, 5, 6)]
+HULL_FIX = {
+    3: {
+        # The deck's steel and the armour on it: one ramp.
+        **dict(zip([(34, 38, 48), (56, 62, 76), (86, 94, 110), (126, 134, 150), (176, 184, 198)], _STEEL)),
+        **dict(zip([(34, 40, 52), (58, 66, 82), (90, 100, 118), (134, 144, 162), (190, 198, 212)], _STEEL)),
+        (36, 40, 52): _STEEL[0],
+        (14, 16, 22): L(0, 0, 0),   # shadow, as the outline
+        (226, 176, 40): L(7, 6, 1), (255, 210, 60): L(7, 6, 1),                       # hazard stripes, lit windows
+        (150, 36, 36): L(4, 1, 1), (110, 26, 26): L(4, 1, 1), (180, 50, 40): L(4, 1, 1),  # reds
+        (200, 255, 240): L(7, 7, 7), (228, 234, 240): L(7, 7, 7), (255, 250, 220): L(7, 7, 7),
+    },
+}
+
+
+def merge_hull(hull, hull_use, boss, boss_use, fix):
+    """A tile boss's two MGF palettes as one: its hull's (LAYER) and its
+    parts' (BOSS) share PAL3. hull_use, boss_use: how much each entry is drawn.
+
+    The entries bg.c animates stay where they are, for the hull alone: 2-4
+    (they rotate) and the lamps, 13 and 14 (they blink), if the hull draws
+    with them. The other colours are merged, the pair that costs least first,
+    until they fit in what is left. Returns the palette, the hull's and the
+    boss's index maps, and the animated entries as bg.h's HULL_ bits.
+    fix: colours chosen by hand (HULL_FIX)."""
+    hull, boss = ([fix.get(c, c) for c in pal] for pal in (hull, boss))
+    fixed = {}
+    cycle = 0
+    if any(hull_use[i] for i in (2, 3, 4)):
+        fixed.update({i: shown(hull[i]) for i in (2, 3, 4)})
+        cycle |= 1
+    for i, bit in ((13, 2), (14, 4)):
+        if hull_use[i]:
+            fixed[i] = shown(hull[i])
+            cycle |= bit
+    pool = {}
+    for pal, use, keep in ((hull, hull_use, fixed), (boss, boss_use, {})):
+        total = sum(use[1:]) or 1
+        for i in range(1, 16):
+            if use[i] and i not in keep:
+                c = shown(pal[i])
+                pool[c] = pool.get(c, 0) + use[i] / total
+    slots = [i for i in range(1, 16) if i not in fixed]
+    while len(pool) > len(slots):
+        # The square root keeps small bright details (a reactor's core).
+        a, b = min(((a, b) for a in pool for b in pool if a != b and pool[a] <= pool[b]),
+                   key=lambda ab: pool[ab[0]] ** 0.5 * dist(*ab))
+        pool[b] += pool.pop(a)
+    out = [None] * 16
+    for i, c in zip(slots, sorted(pool, key=sum)):
+        out[i] = c
+    static = [i for i in slots if out[i] is not None]
+    maps = [[0 if i == 0 or not use[i] else i if i in keep else nearest(pal[i], out, static) for i in range(16)]
+            for pal, use, keep in ((hull, hull_use, fixed), (boss, boss_use, {}))]
+    for i, c in fixed.items():
+        out[i] = c
+    return out, maps[0], maps[1], cycle
+
+
 def report(name, src, pal, m):
     """Lines describing how far each used colour moved."""
     out = []

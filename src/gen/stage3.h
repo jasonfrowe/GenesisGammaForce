@@ -18,6 +18,71 @@ extern const u8 s3_sky_map[3504]; /* 12 x 292 tile ids, top row first */
 extern const wave_t s3_waves[31];
 extern const ground_t s3_ground[16];
 extern const u8 s3_enemy_sets[17]; /* indices in enemy_art */
+extern const u32 s3_hull_tiles[1016]; /* 33 16x16 tiles as 127 unique cells */
+#define S3_HULL_TILES_TILES 127
+extern const u16 s3_hull_cells[132]; /* each tile's cells: TL, BL, TR, BR */
+extern const u8 s3_hull_map[260]; /* 10 x 26 tile ids */
+#define S3_HULL_W 10
+#define S3_HULL_H 26
+#define S3_REACTOR_COL 4
+#define S3_REACTOR_ROW 3
+#define S3_REACTOR_OX 0
+#define S3_REACTOR_OY -144
+#define S3_BRIDGE_COL 3
+#define S3_BRIDGE_ROW 6
+#define S3_BRIDGE_OX 0
+#define S3_BRIDGE_OY -80
+#define S3_GUN_A_COL 4
+#define S3_GUN_A_ROW 11
+#define S3_GUN_A_OX 0
+#define S3_GUN_A_OY -16
+#define S3_GUN_B_COL 4
+#define S3_GUN_B_ROW 15
+#define S3_GUN_B_OX 0
+#define S3_GUN_B_OY 48
+#define S3_TUR0_COL 1
+#define S3_TUR0_ROW 4
+#define S3_TUR0_OX -56
+#define S3_TUR0_OY -136
+#define S3_TUR1_COL 8
+#define S3_TUR1_ROW 4
+#define S3_TUR1_OX 56
+#define S3_TUR1_OY -136
+#define S3_TUR2_COL 1
+#define S3_TUR2_ROW 10
+#define S3_TUR2_OX -56
+#define S3_TUR2_OY -40
+#define S3_TUR3_COL 8
+#define S3_TUR3_ROW 10
+#define S3_TUR3_OX 56
+#define S3_TUR3_OY -40
+#define S3_TUR4_COL 1
+#define S3_TUR4_ROW 18
+#define S3_TUR4_OX -56
+#define S3_TUR4_OY 88
+#define S3_TUR5_COL 8
+#define S3_TUR5_ROW 18
+#define S3_TUR5_OX 56
+#define S3_TUR5_OY 88
+#define S3_BAY_L_COL 2
+#define S3_BAY_L_ROW 13
+#define S3_BAY_L_OX -40
+#define S3_BAY_L_OY 16
+#define S3_BAY_R_COL 7
+#define S3_BAY_R_ROW 13
+#define S3_BAY_R_OX 40
+#define S3_BAY_R_OY 16
+#define S3_T_CRATER 30
+#define S3_T_CRATER_BIG0 26
+#define S3_T_CRATER_BIG1 27
+#define S3_T_CRATER_BIG2 28
+#define S3_T_CRATER_BIG3 29
+#define S3_T_BAY0 22
+#define S3_T_BAY1 23
+#define S3_T_BAYO0 24
+#define S3_T_BAYO1 25
+#define S3_T_CRATER_BAY0 31
+#define S3_T_CRATER_BAY1 32
 extern const u16 s3_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
 extern const u32 spr_b3_boss_bridge[512]; /* 1 frames 64x64, PAL3 */
 #define SPR_B3_BOSS_BRIDGE_TILES 64
@@ -64,15 +129,6 @@ extern const u32 spr_b3_boss_gun[1024]; /* 8 frames 32x32, PAL3 */
 extern const sheet_t sh_b3_boss_gun;
 
 #define B3_BOSS_GUN 4 /* index in boss_art */
-extern const u32 spr_b3_boss_gun_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
-#define SPR_B3_BOSS_GUN_WRECK_TILES 16
-#define B3_BOSS_GUN_WRECK_FRAMES 1
-#define B3_BOSS_GUN_WRECK_FT 16 /* tiles a frame */
-#define B3_BOSS_GUN_WRECK_W 32
-#define B3_BOSS_GUN_WRECK_H 32
-extern const sheet_t sh_b3_boss_gun_wreck;
-
-#define B3_BOSS_GUN_WRECK 5
 extern const u32 spr_b3_boss_turret[256]; /* 8 frames 16x16, PAL3 */
 #define SPR_B3_BOSS_TURRET_TILES 32
 #define B3_BOSS_TURRET_FRAMES 8
@@ -81,8 +137,8 @@ extern const u32 spr_b3_boss_turret[256]; /* 8 frames 16x16, PAL3 */
 #define B3_BOSS_TURRET_H 16
 extern const sheet_t sh_b3_boss_turret;
 
-#define B3_BOSS_TURRET 6 /* index in boss_art */
-extern const sheet_t *const s3_boss_art[7];
+#define B3_BOSS_TURRET 5 /* index in boss_art */
+extern const sheet_t *const s3_boss_art[6];
 extern const u32 spr_b3_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
 #define SPR_B3_PORTRAIT_TILES 4
 #define B3_PORTRAIT_FRAMES 1

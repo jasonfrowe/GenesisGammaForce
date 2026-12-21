@@ -17,7 +17,7 @@
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 3-9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Bosses 4-9 are milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -50,6 +50,7 @@ static const stage_def_t stage_defs[] = {
         .boss_music = music_boss3,
         .speed = 160,
         .gspr_n = 16,
+        .boss = &boss3,
     },
     {
         .gfx = &stage_gfx[3],
@@ -136,6 +137,8 @@ u16 boss_vt[24];
 volatile u16 boss_vt_end;
 static bool boss_wreck_late[24]; /* this sheet's wreck isn't in VRAM yet */
 const sheet_t *const *boss_sheets;
+u16 boss_part_vt[BOSS_PARTS_MAX];
+static u8 part_frame[BOSS_PARTS_MAX]; /* the frame loaded there */
 u16 boss_portrait_vt;
 u16 logo_vt;
 
@@ -148,7 +151,8 @@ static u8 n_waves, n_ground;
  * The boss's sheets go over the sky. A sheet that only one part uses leaves
  * its wrecked copy (the sheet after it) in ROM: the live art is no use once
  * that part is gone, so the wreck replaces it then (boss_wreck_load). With
- * both in VRAM, stages 2 and 5 wouldn't fit.
+ * both in VRAM, stages 2 and 5 wouldn't fit. Big guns load the frame they
+ * show (boss_frame_load), and a tile boss's hull goes first.
  */
 void boss_art_load(u8 n)
 {
@@ -160,6 +164,21 @@ void boss_art_load(u8 n)
         if (b->parts[i].kind == PK_SPRITE)
             uses[b->parts[i].img]++;
     u16 vt = bg_sky_vt;
+    if (g->hull_w)
+        vt = bg_layer_load(g, vt);
+    u32 streamed = 0; /* sheets whose parts load their own frames */
+    for (u8 i = 0; i < BOSS_PARTS_MAX; i++) {
+        boss_part_vt[i] = 0;
+        part_frame[i] = 0xFF;
+        if (i >= b->n || b->parts[i].kind != PK_TURRET)
+            continue;
+        u8 t = g->boss_art[b->parts[i].img]->lay->tiles;
+        if (t > 4) {
+            streamed |= 1UL << b->parts[i].img;
+            boss_part_vt[i] = vt;
+            vt += t;
+        }
+    }
     for (u8 k = 0; k < g->boss_art_n && k < N(boss_vt); k++) {
         const sheet_t *sh = g->boss_art[k];
         boss_wreck_late[k] = uses[k] == 1;
@@ -167,6 +186,8 @@ void boss_art_load(u8 n)
             boss_vt[k] = boss_vt[k - 1];
             continue;
         }
+        if (streamed & (1UL << k))
+            continue;
         u16 t = (u16)(sh->frames * sh->lay->tiles);
         VDP_loadTileData(sh->tiles, vt, t, DMA_QUEUE);
         boss_vt[k] = vt;
@@ -192,6 +213,16 @@ bool boss_wreck_load(u8 img)
     VDP_loadTileData(sh->tiles, boss_vt[img], sh->lay->tiles, DMA_QUEUE);
     boss_wreck_late[img] = FALSE;
     return TRUE;
+}
+
+void boss_frame_load(u8 part, u8 img, u8 f)
+{
+    if (part_frame[part] == f || !ov_quiet())
+        return;
+    const sheet_t *sh = boss_sheets[img];
+    u8 t = sh->lay->tiles;
+    VDP_loadTileData(sh->tiles + f * t * 8, boss_part_vt[part], t, DMA_QUEUE);
+    part_frame[part] = f;
 }
 
 void stage_logo_load(void)

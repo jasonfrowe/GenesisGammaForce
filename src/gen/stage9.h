@@ -18,6 +18,46 @@ extern const u8 s9_sky_map[3504]; /* 12 x 292 tile ids, top row first */
 extern const wave_t s9_waves[32];
 extern const ground_t s9_ground[1];
 extern const u8 s9_enemy_sets[13]; /* indices in enemy_art */
+extern const u32 s9_hull_tiles[808]; /* 29 16x16 tiles as 101 unique cells */
+#define S9_HULL_TILES_TILES 101
+extern const u16 s9_hull_cells[116]; /* each tile's cells: TL, BL, TR, BR */
+extern const u8 s9_hull_map[90]; /* 10 x 9 tile ids */
+#define S9_HULL_W 10
+#define S9_HULL_H 9
+#define S9_CORE_COL 4
+#define S9_CORE_ROW 3
+#define S9_CORE_OX 0
+#define S9_CORE_OY -8
+#define S9_CANNON_L_COL 1
+#define S9_CANNON_L_ROW 3
+#define S9_CANNON_L_OX -48
+#define S9_CANNON_L_OY -8
+#define S9_CANNON_R_COL 7
+#define S9_CANNON_R_ROW 3
+#define S9_CANNON_R_OX 48
+#define S9_CANNON_R_OY -8
+#define S9_EMITTER_COL 4
+#define S9_EMITTER_ROW 6
+#define S9_EMITTER_OX 0
+#define S9_EMITTER_OY 40
+#define S9_TUR0_COL 2
+#define S9_TUR0_ROW 1
+#define S9_TUR0_OX -40
+#define S9_TUR0_OY -48
+#define S9_TUR1_COL 7
+#define S9_TUR1_ROW 1
+#define S9_TUR1_OX 40
+#define S9_TUR1_OY -48
+#define S9_TUR2_COL 2
+#define S9_TUR2_ROW 6
+#define S9_TUR2_OX -40
+#define S9_TUR2_OY 32
+#define S9_TUR3_COL 7
+#define S9_TUR3_ROW 6
+#define S9_TUR3_OX 40
+#define S9_TUR3_OY 32
+#define S9_T_CRATER 28
+#define S9_T_CRATER_BIG0 24
 extern const u16 s9_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
 extern const u32 spr_b9_boss_core[256]; /* 2 frames 32x32, PAL3 */
 #define SPR_B9_BOSS_CORE_TILES 32
@@ -64,15 +104,6 @@ extern const u32 spr_b9_boss_cannon[1024]; /* 8 frames 32x32, PAL3 */
 extern const sheet_t sh_b9_boss_cannon;
 
 #define B9_BOSS_CANNON 4 /* index in boss_art */
-extern const u32 spr_b9_boss_cannon_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
-#define SPR_B9_BOSS_CANNON_WRECK_TILES 16
-#define B9_BOSS_CANNON_WRECK_FRAMES 1
-#define B9_BOSS_CANNON_WRECK_FT 16 /* tiles a frame */
-#define B9_BOSS_CANNON_WRECK_W 32
-#define B9_BOSS_CANNON_WRECK_H 32
-extern const sheet_t sh_b9_boss_cannon_wreck;
-
-#define B9_BOSS_CANNON_WRECK 5
 extern const u32 spr_b9_boss_emitter[256]; /* 2 frames 32x32, PAL3 */
 #define SPR_B9_BOSS_EMITTER_TILES 32
 #define B9_BOSS_EMITTER_FRAMES 2
@@ -81,7 +112,7 @@ extern const u32 spr_b9_boss_emitter[256]; /* 2 frames 32x32, PAL3 */
 #define B9_BOSS_EMITTER_H 32
 extern const sheet_t sh_b9_boss_emitter;
 
-#define B9_BOSS_EMITTER 6 /* index in boss_art */
+#define B9_BOSS_EMITTER 5 /* index in boss_art */
 extern const u32 spr_b9_boss_emitter_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
 #define SPR_B9_BOSS_EMITTER_WRECK_TILES 16
 #define B9_BOSS_EMITTER_WRECK_FRAMES 1
@@ -90,7 +121,7 @@ extern const u32 spr_b9_boss_emitter_wreck[128]; /* 1 frames 32x32, PAL1, wrecke
 #define B9_BOSS_EMITTER_WRECK_H 32
 extern const sheet_t sh_b9_boss_emitter_wreck;
 
-#define B9_BOSS_EMITTER_WRECK 7
+#define B9_BOSS_EMITTER_WRECK 6
 extern const u32 spr_b9_boss_turret[256]; /* 8 frames 16x16, PAL3 */
 #define SPR_B9_BOSS_TURRET_TILES 32
 #define B9_BOSS_TURRET_FRAMES 8
@@ -99,8 +130,8 @@ extern const u32 spr_b9_boss_turret[256]; /* 8 frames 16x16, PAL3 */
 #define B9_BOSS_TURRET_H 16
 extern const sheet_t sh_b9_boss_turret;
 
-#define B9_BOSS_TURRET 8 /* index in boss_art */
-extern const sheet_t *const s9_boss_art[9];
+#define B9_BOSS_TURRET 7 /* index in boss_art */
+extern const sheet_t *const s9_boss_art[8];
 extern const u32 spr_b9_portrait[32]; /* 1 frames 16x16, PAL3, HUD tiles */
 #define SPR_B9_PORTRAIT_TILES 4
 #define B9_PORTRAIT_FRAMES 1

@@ -1,5 +1,6 @@
 #include "sprites.h"
 #include "game.h"
+#include "vram.h"
 
 /* Room per group, and where each group's entries start in spr_stage. The
  * caps are what MGF's lists held (the hyper sword and its beam are 18
@@ -18,6 +19,11 @@ static const u8 spr_keep[SG_COUNT] = {SG_TEXT, SG_PLAYER, SG_BOSS, SG_BULLET, SG
 VDPSprite spr_stage[STAGE_N];
 u8 spr_n[SG_COUNT];
 static u8 rot[SG_COUNT]; /* where each group started last frame */
+/* Groups whose sprites lie over each other in a set order (a turret on its
+ * wing): these never turn, or the parts would swap places every frame. */
+static const bool spr_layered[SG_COUNT] = {[SG_PLAYER] = TRUE, [SG_BOSS] = TRUE};
+bool spr_over_sky;
+#define MASKS 14 /* two columns of 32x32 sprites, 224 lines of them */
 
 volatile u8 spr_count;
 volatile u16 spr_dropped;
@@ -72,16 +78,54 @@ void spr_put(u8 group, s16 x, s16 y, const layout_t *lay, u16 attr, bool hflip)
         } else {
             px = (s16)(x + p->dx);
         }
-        if (px <= -32 || px >= SCREEN_W || py <= -32 || py >= SCREEN_H)
+        if (px <= PF_X - 32 || px >= PF_X + PF_W || py <= -32 || py >= SCREEN_H)
             continue;
         spr_add(group, px, py, p->size, (u16)(attr + p->tile));
     }
 }
 
+/* The masks (sprites.h), first in the list while there is a sky. SGDK's
+ * solid tiles 1-15 and the font's space after them are 16 opaque tiles; the
+ * panel over them hides what colours they are. */
+_Static_assert(VT_FONT == 16, "the masks use tiles 1-16");
+static void put_masks(void)
+{
+    VDPSprite *e = vdpSpriteCache;
+    for (u8 k = 0; k < MASKS; k++, e++) {
+        e->y = (s16)(128 + (k >> 1) * 32);
+        e->size = SPRITE_SIZE(4, 4);
+        e->link = (u8)(k + 1);
+        e->attribut = TILE_ATTR_FULL(PAL_FIRE, FALSE, FALSE, FALSE, 1);
+        e->x = (s16)(128 + (k & 1 ? PF_X + PF_W : PF_X - 32));
+    }
+}
+
+/* n sprites into the VDP's list, high's bits set in each. The first long of
+ * a sprite is y, size and, last byte, link: each links to the next. */
+static u32 *copy(u32 *out, const u32 *e, u8 n, u8 *total, u32 high)
+{
+    u8 link = *total;
+    *total = (u8)(link + n);
+    do {
+        *out++ = *e++;
+        ((u8 *)out)[-1] = ++link;
+        *out++ = *e++ | high;
+    } while (--n);
+    return out;
+}
+
 void spr_end(void)
 {
     u8 take[SG_COUNT];
-    u8 room = SPR_MAX;
+    static bool masked; /* the masks are in the list from last frame */
+    u8 room = SPR_MAX, total = 0;
+    if (spr_over_sky) {
+        if (!masked)
+            put_masks();
+        room = SPR_MAX - MASKS;
+        total = MASKS;
+    }
+    masked = spr_over_sky;
     for (u8 k = 0; k < SG_COUNT; k++) {
         u8 g = spr_keep[k], cnt = spr_n[g];
         take[g] = cnt > room ? room : cnt;
@@ -89,8 +133,7 @@ void spr_end(void)
             spr_dropped += (u16)(cnt - room);
         room = (u8)(room - take[g]);
     }
-    u32 *out = (u32 *)vdpSpriteCache;
-    u8 total = 0;
+    u32 *out = (u32 *)&vdpSpriteCache[total];
     for (u8 g = 0; g < SG_COUNT; g++) {
         u8 cnt = spr_n[g], n = take[g];
         if (!n)
@@ -98,19 +141,18 @@ void spr_end(void)
         /* Each group starts one further on each frame (no divide: the
          * 68000's takes 140 cycles). */
         u8 idx = (u8)(rot[g] + 1);
-        if (idx >= cnt)
+        if (idx >= cnt || spr_layered[g])
             idx = 0;
         rot[g] = idx;
+        /* From idx to the group's end, then round to its first ones. */
         const u32 *src = (const u32 *)&spr_stage[spr_base[g]];
-        for (u8 k = 0; k < n; k++) {
-            const u32 *e = src + idx * 2;
-            /* The first long is y, size and link: link each to the next as
-             * it is copied. */
-            *out++ = (e[0] & 0xFFFFFF00) | ++total;
-            *out++ = e[1];
-            if (++idx == cnt)
-                idx = 0;
-        }
+        u8 head = (u8)(cnt - idx);
+        if (head > n)
+            head = n;
+        u32 high = spr_over_sky && g != SG_GROUND ? (u32)TILE_ATTR_PRIORITY_MASK << 16 : 0;
+        out = copy(out, src + idx * 2, head, &total, high);
+        if (n > head)
+            out = copy(out, src, (u8)(n - head), &total, high);
     }
     if (total == 0) {
         /* The VDP always reads the first entry: park it off the screen. */
