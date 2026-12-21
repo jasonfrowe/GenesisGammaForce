@@ -65,16 +65,16 @@ extern const u8 s8_hull_map[90]; /* 10 x 9 tile ids */
 #define S8_T_CRATER 29
 #define S8_T_CRATER_BIG0 25
 extern const u16 s8_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
-extern const u32 spr_b8_boss_eye[256]; /* 2 frames 32x32, PAL3 */
-#define SPR_B8_BOSS_EYE_TILES 32
-#define B8_BOSS_EYE_FRAMES 2
+extern const u32 spr_b8_boss_eye[384]; /* 3 frames 32x32, PAL3 */
+#define SPR_B8_BOSS_EYE_TILES 48
+#define B8_BOSS_EYE_FRAMES 3
 #define B8_BOSS_EYE_FT 16 /* tiles a frame */
 #define B8_BOSS_EYE_W 32
 #define B8_BOSS_EYE_H 32
 extern const sheet_t sh_b8_boss_eye;
 
 #define B8_BOSS_EYE 0 /* index in boss_art */
-extern const u32 spr_b8_boss_eye_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b8_boss_eye_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B8_BOSS_EYE_WRECK_TILES 16
 #define B8_BOSS_EYE_WRECK_FRAMES 1
 #define B8_BOSS_EYE_WRECK_FT 16 /* tiles a frame */
@@ -92,7 +92,7 @@ extern const u32 spr_b8_boss_pod[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b8_boss_pod;
 
 #define B8_BOSS_POD 2 /* index in boss_art */
-extern const u32 spr_b8_boss_pod_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b8_boss_pod_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B8_BOSS_POD_WRECK_TILES 16
 #define B8_BOSS_POD_WRECK_FRAMES 1
 #define B8_BOSS_POD_WRECK_FT 16 /* tiles a frame */
@@ -110,7 +110,7 @@ extern const u32 spr_b8_boss_claw[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b8_boss_claw;
 
 #define B8_BOSS_CLAW 4 /* index in boss_art */
-extern const u32 spr_b8_boss_claw_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b8_boss_claw_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B8_BOSS_CLAW_WRECK_TILES 16
 #define B8_BOSS_CLAW_WRECK_FRAMES 1
 #define B8_BOSS_CLAW_WRECK_FT 16 /* tiles a frame */

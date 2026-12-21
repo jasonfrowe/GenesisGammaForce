@@ -1,0 +1,25 @@
+# Milestone 3: all of stage 8 from the stage select, vulcan held,
+# invulnerable: the asteroids, the waves, up to the
+# boss (stage_phase 3). Reports as soak.txt.
+# tools/play.sh tests/stage8.txt
+100 poke {test_god} 01
+100 poke {first_stage} 07
+120 tap P1 Start
+260 press P1 A
+500 snap start
+1000 snap drift1
+1700 snap drift2
+2600 snap drift3
+3600 snap drift4
+4600 snap drift5
+5250 snap warning
+5400 peek {stage_phase} 1
+5400 peek {game_state} 1
+5400 peek {lag_frames} 2
+5400 peek {lag_at} 16
+5400 peek {cpu_peak} 2
+5400 peek {frame_end_max} 2
+5400 peek {spr_dropped} 2
+5400 peek {pft_missing} 1
+5400 peek {enemy_no_art} 1
+5401 exit

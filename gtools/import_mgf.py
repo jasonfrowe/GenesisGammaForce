@@ -379,6 +379,23 @@ def rocket_frames():
     return [art]
 
 
+def shut_eye(frame):
+    """HIVE MOTHERSHIP's eye with its lids closed (MGF's never shuts; AtariGammaForce's does, until a mandible
+    falls): the eyeball covered with chitin, lit from above, the lids meeting in a dark line. BOSS8's indices."""
+    out = np.array(frame)
+    ys, xs = np.nonzero(np.isin(out, (10, 11, 14, 15)))
+    top, bottom = ys.min(), ys.max()
+    mid = (top + bottom + 1) // 2
+    for y in range(top, bottom + 1):
+        row = xs[ys == y]
+        if not len(row):
+            continue
+        shade = 1 if y in (mid, mid + 1) else 5 if y < top + 3 else 4 if y < mid else 3
+        x0 = min(row.min(), out.shape[1] - 1 - row.max())  # its shaded side is chitin already
+        out[y, x0:out.shape[1] - x0] = shade
+    return out
+
+
 def shared(preview):
     f = CFile("gfx", ["../art.h"])
     maps = genpal.resident_maps()
@@ -644,6 +661,8 @@ def stage(st, preview, enemy_tiles, combo_index):
         nm = it["name"]
         assert it.get("pal", bpal_src) is bpal_src, (n, nm)
         src = [np.asarray(fr) for fr in it["frames"]]
+        if (n, nm) == (8, "boss_eye"):
+            src = it["frames"] = list(src) + [shut_eye(src[0])]
         frames = [remap(fr, bmap) for fr in src]
         sym = f"b{n}_{nm}"
         boss_n += sheet(f, sym, frames, "PAL3")

@@ -151,8 +151,9 @@ struct boss_def
     bool solid;
     /* The core is shut (it stops shots and takes no harm) while any of the
      * parts guard_first to guard_first + guard_n - 1 stands, as on the
-     * Atari 7800. guard_n 0 for a core that is always open. */
-    u8 guard_first, guard_n;
+     * Atari 7800. guard_n 0 for a core that is always open. guard_open
+     * of them down is enough, if it isn't 0. */
+    u8 guard_first, guard_n, guard_open;
     /* Optional: the boss's body is a tile map (stages 5-9). */
     const hull_t *hull;
 };

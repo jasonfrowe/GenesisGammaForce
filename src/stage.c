@@ -19,7 +19,7 @@
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 8 and 9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Boss 9 is milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -111,6 +111,7 @@ static const stage_def_t stage_defs[] = {
         .boss_music = music_boss8,
         .speed = 160,
         .gspr_n = 8,
+        .boss = &boss8,
     },
     {
         .gfx = &stage_gfx[8],

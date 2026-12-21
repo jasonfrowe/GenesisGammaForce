@@ -52,10 +52,10 @@ static u8 trail_i;
 /* Is the core shut: does a part that guards it still stand? */
 static void check_guards(void)
 {
-    boss_core_shut = FALSE;
+    u8 down = 0;
     for (u8 k = 0; k < def->guard_n; k++)
-        if (!part_dead[def->guard_first + k])
-            boss_core_shut = TRUE;
+        down += part_dead[def->guard_first + k];
+    boss_core_shut = down < (def->guard_open ? def->guard_open : def->guard_n);
 }
 
 static bool core_angry(void)
@@ -132,9 +132,9 @@ static void script_fight(void)
     u16 t = boss_fight_t;
     boss_x = Q4(PF_W / 2) + (s16)(((s16)SIN8((u8)(t >> m->rate_x)) * m->amp_x) >> 3);
     boss_y = Q4(m->y) + (s16)(((s16)SIN8((u8)(t >> m->rate_y)) * m->amp_y) >> 3);
-    /* Turrets track the player. */
+    /* Turrets track the player, each every fourth frame (MGF: every one). */
     for (u8 i = 0; i < def->n; i++)
-        if (def->parts[i].kind == PK_TURRET && !part_dead[i])
+        if (((i ^ t) & 3) == 0 && def->parts[i].kind == PK_TURRET && !part_dead[i])
             boss_aim(i);
     if (pl_state == PL_ALIVE)
         boss_script_attack();
@@ -518,6 +518,7 @@ void boss_hud(bool force)
         hud_gfx(33, 14, boss_portrait_vt, 2, 2, PAL_BOSS);
         hud_text(36, 14, "BOSS", HC_RED, HC_PANEL);
         hud_text(33, 16, "DESTROY", HC_GRAY, HC_PANEL);
+        hud_text(33, 19, "      ", HC_GRAY, HC_PANEL);
         hud_text(33, 19, boss_core_shut ? "SHUT" : def->core_label, HC_GRAY, HC_PANEL);
     }
     if (boss_destruction != shown_pct || force) {

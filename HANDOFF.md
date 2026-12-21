@@ -1,19 +1,19 @@
-# Handoff — 2026-12-20 (milestone 3: stages 2 to 7 done)
+# Handoff — 2026-12-20 (milestone 3: stages 2 to 8 done)
 
 ## State
-- Stages 1 to 7 play: title (stage select, boss rush), waves and ground units, the warning, the boss
-  (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER), results, the next stage,
-  game over. The user is happy with 1 to 5; stages 6 and 7 have only been played by scripts.
+- Stages 1 to 8 play: title (stage select, boss rush), waves and ground units, the warning, the boss
+  (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP), results, the next stage,
+  game over. The user is happy with 1 to 5; stages 6 to 8 have only been played by scripts.
 - Music by XGM2 (`res/resources.res`, 20 tracks); the user is mastering it. Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
-- Bosses 8 and 9 are NULL in `stage_defs`: those stages end after the warning.
+- Boss 9 is NULL in `stage_defs`: that stage ends after the warning.
 - Shared by the stages to come:
   - Towers (`bg_hazard`, `sky_clear`/`sky_fine` masks from `import_mgf.py`): on for stages 2, 5, 6 and 8.
   - Depth with a sky (`spr_over_sky`, sprites.h): ground units under it, the rest over it, and 14
     masking sprites that clip the high ones at the panels. A sprite that starts more than 31 pixels
     out from the playfield must not be added.
   - Hulls: `bg_layer_load/show/move/tile/hide` (bg.h). `import_mgf.py` writes the hulls of stages 3
-    and 5-9 and merges their palettes; only the colours of stages 3, 6 and 7 have been touched up (`BOSS_FIX`). A boss run
+    and 5-9 and merges their palettes; only the colours of stages 3, 6, 7 and 8 have been touched up (`BOSS_FIX`). A boss run
     from tables names its craters and sockets in a `hull_t`; boss.c does the rest (stage 5's is the first).
   - `boss_wreck_load()`: a boss sheet only one part uses gets its wreck loaded over it when the part
     dies. `boss_frame_load()`: a 32x32 gun loads the frame it shows. Stage 2's boss art ends at tile
@@ -39,27 +39,29 @@
   `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
   heaviest load), `stage5`, `boss5` (GLACIER CRAWLER), `stage6`, `boss6` (HALO STATION),
   `boss6_shut` (its core can't be hurt before the satellites are gone),
-  `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still). `stage5_spread` still shows 3.
+  `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still),
+  `stage8`, `boss8` (HIVE MOTHERSHIP), `boss8_shut` (its eye). `stage5_spread` still shows 3.
   - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. Play-test stages 6 and 7 by hand: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`,
-   `RISE` in rockets.c), MASS DRIVER's difficulty.
-2. Stage 8: MegaGammaForce's boss8.c, its hull and `BOSS_FIX` colours, and its towers.
-3. Then 9 (flares, rush, GAMMA PRIME).
+1. Play-test stages 6 to 8 by hand: HALO STATION with its core shut (4 minutes now), the rockets' pace
+   (`EVERY`, `WAIT`, `RISE` in rockets.c), MASS DRIVER, HIVE MOTHERSHIP.
+2. Stage 9: the flares, the rush of the guardians, GAMMA PRIME.
+3. Then milestone 4, the story.
 
 ## Backlog
 - Stage 5's last blizzard loses 3 frames with the spread shot on the move, and stage 7's waves 3 (with or
-  without the rockets). HALO STATION
-  loses 1 with it in the first 90 seconds.
+  without the rockets). HIVE
+  MOTHERSHIP loses 5 with it in 90 seconds, each by a few lines (its boss code, then the HUD).
 - HALO STATION's core is shut while a satellite orbits, as AtariGammaForce's (`guard_first`, `guard_n` in
   boss_def_t; the HUD says SHUT, the bar is gray and the core doesn't pulse). Its falling debris and
-  gunships are not done.
+  gunships are not done. HIVE MOTHERSHIP's eye is shut until one mandible falls (`guard_open`); its closed
+  lids are drawn by import_mgf.py (`shut_eye`).
 - AtariGammaForce's stage 5 also drops slabs of ice from the shelves, and its GLACIER CRAWLER is longer,
   with a bridge and a drive to the reactor sled. Not done here: the boss is MegaGammaForce's.
-- The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp. Stages 4, 6 and 7 draw them in
+- The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp. Stages 4, 6, 7 and 8 draw them in
   the boss's own palette instead (`WRECK_OWN` in genpal.py); others could be.
 - The Gamma Core fills the 80 sprites: shots and explosions flicker in the thick of it.
 - The DUNE WYRM moves as AtariGammaForce's (path to the bottom, a chase per 3 parts down) and, as there,

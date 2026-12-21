@@ -143,6 +143,7 @@ def stage_palette(src):
 # Boss colours chosen by hand, by stage: the nearest Genesis colour to a
 # blue-gray is often teal, and to a pale brown green.
 _STEEL = [L(1, 1, 2), L(2, 2, 3), L(3, 3, 4), L(4, 4, 5), L(5, 5, 6)]
+_CHITIN = [L(1, 0, 1), L(2, 1, 3), L(3, 2, 4), L(4, 3, 5), L(5, 4, 6)]
 BOSS_FIX = {
     3: {
         # The deck's steel and the armour on it: one ramp.
@@ -170,11 +171,20 @@ BOSS_FIX = {
         (230, 170, 30): L(7, 5, 2), (255, 200, 60): L(7, 5, 2),
         (240, 210, 255): L(7, 6, 7), (255, 250, 220): L(7, 6, 7), (130, 36, 40): L(4, 1, 1),
     },
+    8: {
+        # The hive's chitin, kept violet (the nearest colours are magenta), the hull's and the parts' alike.
+        **dict(zip([(34, 18, 42), (58, 32, 70), (90, 54, 100), (130, 86, 136), (178, 134, 172)], _CHITIN)),
+        **dict(zip([(40, 22, 50), (66, 38, 80), (100, 60, 112), (146, 96, 150), (196, 150, 190)], _CHITIN)),
+        (44, 20, 40): _CHITIN[0], (14, 6, 18): L(0, 0, 0), (14, 6, 16): L(0, 0, 0), (8, 4, 12): L(0, 0, 0),
+        (210, 140, 40): L(7, 5, 2), (255, 170, 60): L(7, 5, 2),                        # amber, iris
+        (226, 214, 190): L(6, 6, 5), (240, 236, 220): L(6, 6, 5),                      # bone, the eye's white
+        (170, 245, 130): L(5, 7, 4), (140, 255, 200): L(5, 7, 4),                      # the pods' glow
+    },
 }
 
 # Stages whose boss's wrecks are drawn in its own palette, not PAL1, which
 # has no browns.
-WRECK_OWN = {4, 6, 7}
+WRECK_OWN = {4, 6, 7, 8}
 
 
 def merge_hull(hull, hull_use, boss, boss_use, fix):
