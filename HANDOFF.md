@@ -1,9 +1,13 @@
-# Handoff — 2026-12-20 (milestone 5: difficulty, high scores, jukebox)
+# Handoff — 2026-12-20 (milestones 1 to 5 done; play-testing before milestone 6)
 
 ## State
 - All nine stages play: title (stage select, boss rush, jukebox, difficulty), waves and ground units, the warning, the boss
   (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME), results, the next stage,
-  game over. The user is happy with 1 to 5; stages 6 to 9 have only been played by scripts.
+  game over. The user is happy with 1 to 5, and is play-testing the rest by hand now.
+- Two bugs the user found that way, both fixed: cutscene tiles beside the bosses (`stage_load()` clears all of
+  plane A, as the text screens fill it), and every sprite gone after a death (a frame with nothing but the
+  sky's masks cut the sprite list short for good; `spr_end()` mends the link each frame). The tests had missed
+  both: they skip the cutscenes, and check numbers more than pictures. Look at the pictures too.
 - The story (`src/cutscene.c`; `story/` by `gtools/import_story.py`): AtariGammaForce's scene before each
   stage and the epilogue after ALL CLEAR, its pictures as they were (160x96, doubled across), its colour
   animations and four tunes (its seeds). A button finishes the page, then turns it; Start skips the scene
@@ -67,17 +71,22 @@
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
   `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
+  The whole suite takes about 4 minutes, nine at a time.
   - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story; it
     skips the high scores too), `difficulty` (0 EXPERT, which the lag tests use: it has the most bullets), `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. Play-test stages 6 to 9 by hand: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`,
-   `RISE` in rockets.c), MASS DRIVER, HIVE MOTHERSHIP, the flares, GAMMA PRIME (`NODE_HP`, the dives).
-2. The story by eye and ear: the text's pace (a letter a frame), the four new tunes.
-3. NORMAL and TEDDY BEAR by hand: they have only been measured (about half the bullets on screen).
-4. Milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
+1. The user is taking a break, then testing more: fix what they find first. Not yet confirmed by hand:
+   - the two fixes above, on every boss, and dying in stages 2, 3, 5, 6, 8 and 9;
+   - stages 6 to 9: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`, `RISE` in
+     rockets.c), MASS DRIVER, HIVE MOTHERSHIP, the flares, GAMMA PRIME (`NODE_HP`, the dives);
+   - NORMAL and TEDDY BEAR (only measured: on stage 8, NORMAL has about half EXPERT's bullets), above all
+     whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
+   - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
+2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
+3. Open question to the user: the title's logo still says MEGA GAMMA FORCE. A GENESIS GAMMA FORCE one?
 
 ## Backlog
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or
@@ -97,7 +106,6 @@
   until the rest is down: not done here.
 - LEVIATHAN loses about 1 frame in a minute with the spread shot (its turrets and darts together).
 - Stage 3's waves drop sprites for a few moments (149 sprite-frames, vulcan held): the masks leave 66.
-- High scores aren't saved: SRAM is milestone 5.
 
 ## Notes
 - Pokes in play scripts are hex. `{symbol}` works for globals the linker keeps: LTO drops ones nothing
