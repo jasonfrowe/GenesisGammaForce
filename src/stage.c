@@ -17,7 +17,7 @@
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 4-9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Bosses 5-9 are milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -61,6 +61,7 @@ static const stage_def_t stage_defs[] = {
         .boss_music = music_boss4,
         .speed = 160,
         .gspr_n = 12,
+        .boss = &boss4,
     },
     {
         .gfx = &stage_gfx[4],
@@ -140,6 +141,7 @@ const sheet_t *const *boss_sheets;
 u16 boss_part_vt[BOSS_PARTS_MAX];
 static u8 part_frame[BOSS_PARTS_MAX]; /* the frame loaded there */
 u16 boss_portrait_vt;
+u8 boss_wreck_pal;
 u16 logo_vt;
 
 /* The stage's waves and ground units (MGF read them from its bank). */
@@ -194,6 +196,7 @@ void boss_art_load(u8 n)
         vt += t;
     }
     boss_sheets = g->boss_art;
+    boss_wreck_pal = g->wreck_own ? PAL_BOSS : PAL_ENEMY;
     if (g->portrait) {
         VDP_loadTileData(g->portrait->tiles, vt, g->portrait->lay->tiles, DMA_QUEUE);
         boss_portrait_vt = vt;

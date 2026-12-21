@@ -59,6 +59,7 @@ typedef struct
     u8 hull_w, hull_h, hull_cycle;
     const sheet_t *const *boss_art;
     u8 boss_art_n;
+    bool wreck_own; /* its wrecks are in PAL3 like it, not PAL1 */
     const sheet_t *portrait;
     const sheet_t *logo;
 } stage_gfx_t;

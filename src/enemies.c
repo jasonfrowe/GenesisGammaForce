@@ -31,7 +31,6 @@ static const etype_t etypes[] = {
     [ET_TANK] = {10, 400, 7, 6, 16, 16, 1},
     [ET_WASP] = {3, 150, 6, 6, 16, 16, 2},
     [ET_GUNBOAT] = {24, 1200, 8, 14, 32, 32, 2},
-    /* Stage 4's own art (milestone 3). */
     [ET_TRAIN] = {24, 800, 7, 14, 32, 32, 1},
 };
 

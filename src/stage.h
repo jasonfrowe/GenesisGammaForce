@@ -76,6 +76,7 @@ extern u16 boss_vt[24];
 extern volatile u16 boss_vt_end; /* the first tile after them, for play scripts: VT_STAGE_END at most */
 extern const sheet_t *const *boss_sheets; /* and the sheets themselves */
 extern u16 boss_portrait_vt;
+extern u8 boss_wreck_pal; /* the palette of its wrecks */
 extern u16 logo_vt;
 
 #endif

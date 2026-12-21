@@ -140,10 +140,10 @@ def stage_palette(src):
     return [shown(c) if c is not None else None for c in src]
 
 
-# Colours of a tile boss chosen by hand, by stage: the nearest Genesis colour
-# to a blue-gray is often teal, and a hull is a lot of blue-gray.
+# Boss colours chosen by hand, by stage: the nearest Genesis colour to a
+# blue-gray is often teal, and to a pale brown green.
 _STEEL = [L(1, 1, 2), L(2, 2, 3), L(3, 3, 4), L(4, 4, 5), L(5, 5, 6)]
-HULL_FIX = {
+BOSS_FIX = {
     3: {
         # The deck's steel and the armour on it: one ramp.
         **dict(zip([(34, 38, 48), (56, 62, 76), (86, 94, 110), (126, 134, 150), (176, 184, 198)], _STEEL)),
@@ -154,7 +154,12 @@ HULL_FIX = {
         (150, 36, 36): L(4, 1, 1), (110, 26, 26): L(4, 1, 1), (180, 50, 40): L(4, 1, 1),  # reds
         (200, 255, 240): L(7, 7, 7), (228, 234, 240): L(7, 7, 7), (255, 250, 220): L(7, 7, 7),
     },
+    4: {(110, 84, 64): L(3, 2, 1), (156, 128, 98): L(5, 4, 3), (204, 180, 146): L(6, 5, 4), (240, 226, 196): L(7, 6, 5)},  # the wyrm's shell
 }
+
+# Stages whose boss's wrecks are drawn in its own palette, not PAL1, which
+# has no browns.
+WRECK_OWN = {4}
 
 
 def merge_hull(hull, hull_use, boss, boss_use, fix):
@@ -166,7 +171,7 @@ def merge_hull(hull, hull_use, boss, boss_use, fix):
     with them. The other colours are merged, the pair that costs least first,
     until they fit in what is left. Returns the palette, the hull's and the
     boss's index maps, and the animated entries as bg.h's HULL_ bits.
-    fix: colours chosen by hand (HULL_FIX)."""
+    fix: colours chosen by hand (BOSS_FIX)."""
     hull, boss = ([fix.get(c, c) for c in pal] for pal in (hull, boss))
     fixed = {}
     cycle = 0

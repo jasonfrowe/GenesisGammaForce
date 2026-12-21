@@ -145,15 +145,15 @@ void shot_missile(u8 bx, u8 by, u8 angle, u8 ref)
 static s8 find_ref(u8 ref)
 {
     for (u8 t = 0; t < tgt_n; t++)
-        if (tgt_ref[t] == ref)
+        if (tgt[t].ref == ref)
             return (s8)t;
     return -1;
 }
 
 static void steer(shot_t *s, s8 t, s8 turn)
 {
-    s16 tx = (s16)((tgt_x0[(u8)t] + tgt_x1[(u8)t]) >> 1);
-    s16 ty = (s16)((tgt_y0[(u8)t] + tgt_y1[(u8)t]) >> 1);
+    s16 tx = tgt[(u8)t].mx;
+    s16 ty = tgt[(u8)t].my;
     u8 want = angle_to(tx - (s16)(s->x >> 8), ty - (s16)(s->y >> 8));
     s8 diff = (s8)(want - s->ang);
     if (diff > turn)

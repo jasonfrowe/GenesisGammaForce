@@ -38,10 +38,14 @@ static const boss_def_t *def;
 /* ---- scripted bosses ---------------------------------------------- */
 
 static u8 orbit, spin[16];
-/* The center's path over the last TRAIL frames, for chains: x as is,
- * y + 64 so the entry from above the screen fits in a byte. */
+/* Frames to each pattern's next volley, and (a bit each) those due. MGF took
+ * boss_t % period for each, every frame: 140 cycles a divide here. */
+static u8 due_in[16];
+static u16 due;
+/* The center's path over the last TRAIL frames, for chains. (MGF kept bytes;
+ * the wyrm here goes lower than y + 64 fits in one.) */
 #define TRAIL 128
-static u8 trail_x[TRAIL], trail_y[TRAIL];
+static s16 trail_x[TRAIL], trail_y[TRAIL];
 static u8 trail_i;
 
 static bool core_angry(void)
@@ -55,20 +59,37 @@ static bool script_enter(void)
     return boss_y >= Q4(def->motion->y);
 }
 
-static void script_attack(void)
+void boss_script_attack(void)
 {
     u16 t = boss_t;
+    const pattern_t *p = def->patterns;
+    u16 bit = 1;
+    for (u8 k = 0; k < def->n_patterns; k++, p++, bit <<= 1)
+        if (--due_in[k] == 0) {
+            due_in[k] = p->period;
+            due |= bit;
+        }
+    if (!due)
+        return;
+    /* One volley a frame: aiming and launching a ring costs a tenth of it, and
+     * three on the same frame made it late. The others go on the next ones. */
     bool angry = core_angry();
-    for (u8 k = 0; k < def->n_patterns; k++) {
-        const pattern_t *p = &def->patterns[k];
+    p = def->patterns;
+    bit = 1;
+    for (u8 k = 0; k < def->n_patterns; k++, p++, bit <<= 1) {
+        if (!(due & bit))
+            continue;
+        due &= (u16)~bit;
         u8 i = p->part;
-        if (part_dead[i] || (u8)(t % p->period) != p->phase)
+        if (part_dead[i])
             continue;
         if ((p->when == WHEN_ANGRY && !angry) || (p->when == WHEN_DEAD && !part_dead[p->arg]) ||
             (p->when == WHEN_LATE && !angry && t < 3600))
             continue;
         s16 x = part_px[i], y = part_py[i];
         if (y < 0 || y >= PF_H)
+            continue;
+        if (def->bullet_cap && p->kind != PT_SPAWN && bullet_count + p->count > def->bullet_cap)
             continue;
         u8 a;
         switch (p->kind) {
@@ -91,6 +112,7 @@ static void script_attack(void)
         }
         if (p->count >= 5)
             sfx_enemy(SFX_ENEMY_FIRE, SFX_PRI_FIRE);
+        return;
     }
 }
 
@@ -105,7 +127,7 @@ static void script_fight(void)
         if (def->parts[i].kind == PK_TURRET && !part_dead[i])
             boss_aim(i);
     if (pl_state == PL_ALIVE)
-        script_attack();
+        boss_script_attack();
 }
 
 static void script_place(void)
@@ -127,13 +149,13 @@ static void script_place(void)
     if (m->chain_n) {
         /* The links nearest the center are the last parts, drawn on top. */
         trail_i = (u8)((trail_i + 1) & (TRAIL - 1));
-        trail_x[trail_i] = (u8)(boss_x >> 4);
-        trail_y[trail_i] = (u8)((boss_y >> 4) + 64);
+        trail_x[trail_i] = (s16)(boss_x >> 4);
+        trail_y[trail_i] = (s16)(boss_y >> 4);
         u8 last = (u8)(m->chain_first + m->chain_n - 1);
         for (u8 k = 0; k < m->chain_n; k++) {
             u8 j = (u8)((trail_i - (k + 1) * m->chain_gap) & (TRAIL - 1));
             part_px[last - k] = trail_x[j];
-            part_py[last - k] = (s16)trail_y[j] - 64;
+            part_py[last - k] = trail_y[j];
         }
     }
 }
@@ -177,9 +199,12 @@ void boss_start(const boss_def_t *d)
     orbit = 0;
     for (u8 k = 0; k < 16; k++)
         spin[k] = 0;
+    due = 0;
+    for (u8 k = 0; k < def->n_patterns; k++)
+        due_in[k] = (u8)(def->patterns[k].phase + 1);
     for (u8 k = 0; k < TRAIL; k++) {
-        trail_x[k] = (u8)(boss_x >> 4);
-        trail_y[k] = (u8)((boss_y >> 4) + 64);
+        trail_x[k] = (s16)(boss_x >> 4);
+        trail_y[k] = (s16)(boss_y >> 4);
     }
     if (def->start)
         def->start();
@@ -264,23 +289,51 @@ static void place(void)
         def->place();
 }
 
+/*
+ * A chain's link, 32x32. Stretched out flat the chain is more than the 320
+ * pixels of sprites the VDP draws on a line, and it would lose its tail. But
+ * each link lies mostly under the next, at most 15 pixels along: there, the
+ * columns that one covers are left out (more of them under the bigger head).
+ */
+static void draw_link(u8 i, s16 x, s16 y, u16 attr)
+{
+    s16 dx = (s16)(part_px[i + 1] - part_px[i]), dy = (s16)(part_py[i + 1] - part_py[i]);
+    u8 cols = 4;
+    if (dy >= -3 && dy <= 3) {
+        u8 far = (u8)(dx < 0 ? -dx : dx);
+        if (far >= 8 && far <= 16)
+            cols = def->parts[i + 1].w > 32 ? 2 : 3;
+    }
+    if (dx < 0) { /* the next is on the left: the right columns show */
+        x += (4 - cols) * 8;
+        attr += (4 - cols) * 4;
+    }
+    if (x > PF_X - 32 && x < PF_X + PF_W && y > -32)
+        spr_add(SG_BOSS, x, y, (u8)SPRITE_SIZE(cols, 4), attr);
+}
+
 /* The parts, the last on top as in MGF's list (which drew back to front). */
 static void draw(void)
 {
-    for (u8 j = def->n; j-- > 0;) {
-        u8 i = j;
-        const part_t *p = &def->parts[i];
+    const motion_t *m = def->motion;
+    u8 chain0 = m ? m->chain_first : 0, chain_n = m ? m->chain_n : 0;
+    u8 (*frame)(u8) = def->frame;
+    u8 i = def->n;
+    const part_t *p = def->parts + i;
+    while (i) {
+        i--;
+        p--;
         if (p->kind == PK_HIDDEN)
             continue;
         if (part_dead[i] && p->kind == PK_TURRET)
             continue;
-        s16 x = PF_X + part_px[i] - (p->w >> 1), y = part_py[i] - (p->h >> 1);
+        s16 y = (s16)(part_py[i] - (p->h >> 1));
         u8 img = p->img, f = 0, pal = PAL_BOSS;
         if (part_dead[i] && boss_wreck_load(img)) {
-            /* MGF's BOSS_WRECK palette: a wrecked copy of the art in PAL1.
+            /* MGF's BOSS_WRECK palette: a wrecked copy of the art, in PAL1 or its own.
              * (Until it is loaded, a frame or so, the part looks whole.) */
             img++;
-            pal = PAL_ENEMY;
+            pal = boss_wreck_pal;
         } else {
             if (flash[i]) {
                 /* Big parts flash on alternate frames; full white is too much.
@@ -290,19 +343,41 @@ static void draw(void)
             }
             if (p->kind == PK_TURRET)
                 f = part_aim[i];
-            if (def->frame)
-                f = def->frame(i);
+            if (frame)
+                f = frame(i);
         }
-        const layout_t *lay = boss_sheets[img]->lay;
         if (y <= -(s16)p->h || y >= PF_H)
             continue;
+        s16 x = (s16)(PF_X + part_px[i] - (p->w >> 1));
+        const layout_t *lay = boss_sheets[img]->lay;
         u16 vt = boss_part_vt[i];
-        if (vt)
+        if (vt) {
             boss_frame_load(i, img, f);
+        } else {
+            vt = boss_vt[img];
+            if (f)
+                vt += f * lay->tiles;
+        }
+        vt |= (u16)(pal << TILE_ATTR_PALETTE_SFT);
+        if ((u8)(i - chain0) < chain_n)
+            draw_link(i, x, y, vt);
         else
-            vt = (u16)(boss_vt[img] + f * lay->tiles);
-        spr_put(SG_BOSS, x, y, lay, TILE_ATTR_FULL(pal, FALSE, FALSE, FALSE, vt),
-                p->opt & PART_HFLIP);
+            spr_put(SG_BOSS, x, y, lay, vt, p->opt & PART_HFLIP);
+    }
+}
+
+/* The ship against the parts still standing: its middle inside a part's hit
+ * box (the 7800's rule). */
+static void crash(void)
+{
+    s16 x = pl_x >> 4, y = pl_y >> 4;
+    const part_t *p = def->parts;
+    for (u8 i = 0; i < def->n; i++, p++) {
+        s16 dx = (s16)(part_px[i] - x), dy = (s16)(part_py[i] - y);
+        if (!part_dead[i] && dx < p->hw && -dx < p->hw && dy < p->hh && -dy < p->hh) {
+            player_hit();
+            return;
+        }
     }
 }
 
@@ -366,10 +441,13 @@ void boss_update(void)
 
     place();
     if (state == BS_FIGHT) {
-        for (u8 i = 0; i < def->n; i++) {
+        const part_t *p = def->parts;
+        for (u8 i = 0, n = def->n; i < n; i++, p++) {
             if (!part_dead[i])
-                tgt_add(part_px[i], part_py[i], def->parts[i].hw, def->parts[i].hh, (u8)(TGT_BOSS + i));
+                tgt_add(part_px[i], part_py[i], p->hw, p->hh, (u8)(TGT_BOSS + i));
         }
+        if (def->solid && pl_state == PL_ALIVE)
+            crash();
     }
     draw();
 }

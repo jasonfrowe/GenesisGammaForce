@@ -11,8 +11,15 @@
 #define TGT_BOSS 0x40
 
 extern u8 tgt_n;
-extern u8 tgt_x0[TGT_N], tgt_x1[TGT_N], tgt_y0[TGT_N], tgt_y1[TGT_N];
-extern u8 tgt_ref[TGT_N];
+/* MGF kept an array per field; one of structs is far cheaper to walk (and
+ * to fill: a boss adds 11 or more a frame) on the 68000. */
+typedef struct
+{
+    u8 x0, x1, y0, y1;
+    u8 mx, my; /* the middle */
+    u8 ref, pad;
+} tgt_t;
+extern tgt_t tgt[TGT_N];
 
 void tgt_clear(void);
 /* Box centered at (gx, gy) game pixels with half sizes hw, hh. Skipped if off screen. */

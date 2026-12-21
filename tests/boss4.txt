@@ -1,0 +1,25 @@
+# Milestone 3: straight to the DUNE WYRM (test_boss), vulcan held,
+# invulnerable: the sweeps along the bottom, chases, its escape, the results.
+# Reports as soak.txt, and boss_vt_end (0600 at most: the boss's art fits its
+# VRAM). For another boss, change first_stage. tools/play.sh tests/boss4.txt
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 03
+120 tap P1 Start
+260 press P1 A
+700 snap boss
+1300 snap boss2
+1900 snap boss3
+2500 snap boss4
+4300 snap late
+5900 snap last
+6500 snap results
+6500 peek {boss_vt_end} 2
+6500 peek {boss_destruction} 1
+6500 peek {stage_phase} 1
+6500 peek {game_state} 1
+6500 peek {lag_frames} 2
+6500 peek {lag_at} 16
+6500 peek {frame_end_max} 2
+6500 peek {spr_dropped} 2
+6501 exit

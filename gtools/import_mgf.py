@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT / "gtools"))
 import genpal  # noqa: E402
 
 sys.path.insert(0, str(genpal.MGF / "gtools" / "art"))
+import desert  # noqa: E402
 import enemies  # noqa: E402
 import fx  # noqa: E402
 import hud  # noqa: E402
@@ -334,6 +335,7 @@ def enemy_frames():
         "ET_DART": enemies.dart(), "ET_SAUCER": enemies.saucer(), "ET_DRONE": enemies.drone(),
         "ET_TURRET": enemies.turret_frames(), "ET_TANK": enemies.tank_frames(), "ET_WASP": enemies.wasp(),
         "ET_GUNSHIP": enemies.gunship(), "ET_GUNBOAT": enemies.gunboat(),
+        "ET_TRAIN": desert.train(),  # MGF kept it with stage 4's art
     }
 
 
@@ -414,8 +416,6 @@ def shared(preview):
     combos = enemy_combos()
     arts = []
     for t, c in combos:
-        if t not in ef:
-            continue  # trains are stage 4's own art (milestone 3)
         m = maps["ENEMY_" + c[4:]]
         sym = f"en_{t[3:].lower()}_{c[4:].lower()}"
         sizes[sym] = sheet(f, sym, [remap(fr, m) for fr in ef[t]], "PAL1")
@@ -566,7 +566,8 @@ def stage(st, preview, enemy_tiles, combo_index):
     # copy of each in PAL1 for when it is wrecked (MGF's BOSS_WRECK palette;
     # PAL3 has no room for a second set of colours). Turrets vanish instead.
     bpal_src = st["palettes"]["BOSS"]
-    bpal = genpal.stage_palette(bpal_src)
+    fix = genpal.BOSS_FIX.get(n, {})
+    bpal = genpal.stage_palette([fix.get(c, c) for c in bpal_src])
     bmap = ident
     if "hull_tiles" in items:
         # A boss drawn as a tile map on plane A: its hull shares PAL3 with its parts.
@@ -576,7 +577,7 @@ def stage(st, preview, enemy_tiles, combo_index):
         bpal, hmap, bmap, cycle = genpal.merge_hull(
             st["palettes"]["LAYER"], use([hull]), bpal_src,
             use([it for it in st["items"] if it.get("boss") and it.get("pal") is bpal_src]),
-            genpal.HULL_FIX.get(n, {}))
+            fix)
         lost += genpal.report(f"S{n} HULL", st["palettes"]["LAYER"], bpal, hmap)
         lost += genpal.report(f"S{n} BOSS", bpal_src, bpal, bmap)
         need["hull"] = ground_layer(f, f"s{n}_hull", [remap(fr, hmap) for fr in hull["frames"]])
@@ -595,7 +596,10 @@ def stage(st, preview, enemy_tiles, combo_index):
     wreck_src = st["palettes"].get("BOSS_WRECK")
     f.words(f"s{n}_pal_boss", palette_words(bpal), "PAL3 during the boss (and the title's logo)")
     init.append(f".pal_boss = s{n}_pal_boss")
-    wmap = genpal.remap(wreck_src, genpal.ENEMY) if wreck_src else None
+    wpal, wname = (bpal, "PAL3") if n in genpal.WRECK_OWN else (genpal.ENEMY, "PAL1")
+    wmap = genpal.remap(wreck_src, wpal) if wreck_src else None
+    if wname == "PAL3":
+        init.append(".wreck_own = TRUE")
     art = []
     boss_n = 0
     for it in st["items"]:
@@ -610,7 +614,7 @@ def stage(st, preview, enemy_tiles, combo_index):
         f.define(f"B{n}_{nm.upper()}", len(art), "index in boss_art")
         art.append(sym)
         if wmap and len(frames) != 8:  # 8 frames: a turret or gun that turns
-            boss_n += sheet(f, sym + "_wreck", [remap(src[0], wmap)], "PAL1, wrecked")
+            boss_n += sheet(f, sym + "_wreck", [remap(src[0], wmap)], wname + ", wrecked")
             f.define(f"B{n}_{nm.upper()}_WRECK", len(art))
             art.append(sym + "_wreck")
     if art:
@@ -643,7 +647,7 @@ def stage(st, preview, enemy_tiles, combo_index):
             if not a.endswith("_wreck"):
                 preview_pair(preview / f"{a}.png", it["frames"], bpal_src, bpal, bmap, 3)
             elif wmap:
-                preview_pair(preview / f"{a}.png", it["frames"][:1], wreck_src, genpal.ENEMY, wmap, 3)
+                preview_pair(preview / f"{a}.png", it["frames"][:1], wreck_src, wpal, wmap, 3)
     return init, need, lost
 
 

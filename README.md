@@ -7,8 +7,9 @@ weapons that combine into seven attacks on the 6-button pad, the Radiant Sword, 
 nine stages with bosses. It carries the story of
 [Atari Gamma Force](https://github.com/jasonfrowe/AtariGammaForce) (Atari 7800).
 
-**Status:** stages 1 to 3 play from the title to their bosses (GAMMA CORE, SPIRE WARDEN, LEVIATHAN)
-and the results, with music and sound effects. Stages 4-9 fly, but their bosses aren't ported yet.
+**Status:** stages 1 to 4 play from the title to their bosses (GAMMA CORE, SPIRE WARDEN, LEVIATHAN,
+DUNE WYRM) and the results, with music and sound effects. Stages 5-9 fly, but their bosses aren't
+ported yet.
 
 ## Building
 

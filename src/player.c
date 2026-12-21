@@ -103,12 +103,12 @@ static void lock_draw(void)
     for (u8 k = 0; k < lock_n; k++) {
         s8 t = -1;
         for (u8 i = 0; i < tgt_n; i++)
-            if (tgt_ref[i] == lock_ref[k])
+            if (tgt[i].ref == lock_ref[k])
                 t = (s8)i;
         if (t < 0)
             continue;
-        u8 cx = (u8)((tgt_x0[(u8)t] >> 1) + (tgt_x1[(u8)t] >> 1));
-        u8 cy = (u8)((tgt_y0[(u8)t] >> 1) + (tgt_y1[(u8)t] >> 1));
+        u8 cx = tgt[(u8)t].mx;
+        u8 cy = tgt[(u8)t].my;
         spr_add(SG_PLAYER, (s16)((s16)cx + (PF_X - BS_X - 8)), (s16)((s16)cy - (BS_Y + 8)), SPRITE_SIZE(2, 2), ret);
     }
 }
@@ -129,12 +129,12 @@ static void missiles(void)
 
     /* Lock anything inside the ring. Distance is max + min/2, near enough a circle. */
     for (u8 i = 0; i < tgt_n && lock_n < LOCK_N; i++) {
-        u8 cx = (u8)((tgt_x0[i] >> 1) + (tgt_x1[i] >> 1));
-        u8 cy = (u8)((tgt_y0[i] >> 1) + (tgt_y1[i] >> 1));
+        u8 cx = tgt[i].mx;
+        u8 cy = tgt[i].my;
         u8 ax = absdiff8(cx, pl_bx), ay = absdiff8(cy, pl_by);
         u16 d = ax > ay ? (u16)ax + (ay >> 1) : (u16)ay + (ax >> 1);
-        if (d <= ring_r && !locked(tgt_ref[i])) {
-            lock_ref[lock_n] = tgt_ref[i];
+        if (d <= ring_r && !locked(tgt[i].ref)) {
+            lock_ref[lock_n] = tgt[i].ref;
             lock_timer[lock_n] = (u8)(LOCK_DELAY - 2 * wp_level[WP_MISSILE]);
             lock_n++;
             sfx_player(SFX_LOCK, SFX_PRI_FIRE);
@@ -229,7 +229,7 @@ static void sword_strike(u8 dmg)
 {
     hit_weapon = hyper_timer ? WP_HYPER : WP_SWORD;
     for (u8 i = 0; i < tgt_n; i++) {
-        if (tgt_x1[i] > sword_x0 && tgt_x0[i] < sword_x1 && tgt_y1[i] > sword_y0 && tgt_y0[i] < sword_y1)
+        if (tgt[i].x1 > sword_x0 && tgt[i].x0 < sword_x1 && tgt[i].y1 > sword_y0 && tgt[i].y0 < sword_y1)
             tgt_damage(i, dmg);
     }
 }
@@ -294,9 +294,9 @@ static void fire(u8 w)
     case WP_PLASMA: {
         /* A crackling link to the nearest target in front of the ship. */
         s8 t = tgt_nearest(nx, ny);
-        if (t >= 0 && tgt_y1[(u8)t] < pl_by) {
-            u8 tx = (u8)((tgt_x0[(u8)t] >> 1) + (tgt_x1[(u8)t] >> 1));
-            u8 ty = (u8)((tgt_y0[(u8)t] >> 1) + (tgt_y1[(u8)t] >> 1));
+        if (t >= 0 && tgt[(u8)t].y1 < pl_by) {
+            u8 tx = tgt[(u8)t].mx;
+            u8 ty = tgt[(u8)t].my;
             s16 dx = (s16)tx - nx, dy = (s16)ty - ny;
             for (u8 k = 1; k <= 5; k++) {
                 s16 f = (s16)(k * 13); /* k/5 in 64ths */
@@ -355,7 +355,7 @@ static void update_sword(u8 w, s16 sx, s16 sy)
             u8 x0 = (u8)(pl_bx - 14), x1 = (u8)(pl_bx + 14);
             hit_weapon = WP_HYPER;
             for (u8 i = 0; i < tgt_n; i++)
-                if (tgt_x1[i] > x0 && tgt_x0[i] < x1 && tgt_y0[i] < pl_by)
+                if (tgt[i].x1 > x0 && tgt[i].x0 < x1 && tgt[i].y0 < pl_by)
                     tgt_damage(i, 2);
         }
     } else {

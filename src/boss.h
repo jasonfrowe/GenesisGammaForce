@@ -93,7 +93,8 @@ typedef struct
     /* Parts chain_first to chain_first + chain_n - 1 trail the center one
      * after another, chain_gap frames apart, like a snake's body: the last
      * of them nearest the center. chain_n 0 for none; chain_n * chain_gap
-     * up to 127 frames. */
+     * up to 127 frames. The links are 32x32, and the part after them is
+     * what they follow. */
     u8 chain_first, chain_n, chain_gap;
 } motion_t;
 
@@ -128,6 +129,12 @@ struct boss_def
     const motion_t *motion;
     const pattern_t *patterns;
     u8 n_patterns;
+    /* A volley that would put more bullets than this in the air is skipped
+     * (0: no limit but the bullet slots). MGF capped only LEVIATHAN's. */
+    u8 bullet_cap;
+    /* Flying into a part still standing destroys the ship, as on the Atari
+     * 7800. (MGF's bosses, and the others here, can be flown over.) */
+    bool solid;
     /* Optional: the boss's body is a tile map (stages 5-9, still to come). */
     const hull_t *hull;
 };
@@ -148,6 +155,8 @@ void boss_reset(void);
 void boss_start(const boss_def_t *def);
 void boss_update(void);
 void boss_damage(u8 part, u8 dmg);
+/* For a fight() that only moves the boss its own way: its patterns. */
+void boss_script_attack(void);
 bool boss_done(void);
 bool boss_fighting(void);
 void boss_hud(bool force);

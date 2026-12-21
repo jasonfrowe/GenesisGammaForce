@@ -77,7 +77,7 @@ story and the things around the game.
   into view (stage 3's hull is taller than the plane), one a frame, from a copy in RAM that takes
   the craters. Plane A's horizontal scroll moves the hull sideways.
 - **PAL3 for a tile boss** is MGF's hull and boss palettes merged (`genpal.merge_hull`). Colours the
-  merge gets wrong, mostly blue-grays that turn teal, are set by hand in `HULL_FIX`.
+  merge gets wrong, mostly blue-grays that turn teal, are set by hand in `BOSS_FIX`.
 - **Big guns** (32x32, eight directions) have VRAM for one frame each, loaded as they turn.
 
 ## Hardware mapping
@@ -151,7 +151,7 @@ the new parts, and HANDOFF.md updated.
    Plus music and sfx, title and game over.
    - Tests: `soak` and `boss` scripts (MGF's `playtest.py` as Lua play
      scripts) report lag frames and sprite overflow.
-3. **Stages 2-9** (stages 2 and 3 done): obstacles and masks, the data boss engine and hulls
+3. **Stages 2-9** (stages 2 to 4 done): obstacles and masks, the data boss engine and hulls
    on plane A, trains, flares, palette fades, all bosses, boss rush.
    About one stage per session.
 4. **Story:** cutscene engine (teletype text, pictures, portraits),

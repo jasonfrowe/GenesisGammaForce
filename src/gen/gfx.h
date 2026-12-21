@@ -367,8 +367,32 @@ extern const u32 spr_en_gunboat_yellow[256]; /* 2 frames 32x32, PAL1 */
 #define EN_GUNBOAT_YELLOW_H 32
 extern const sheet_t sh_en_gunboat_yellow;
 
-extern const enemy_art_t enemy_art[22];
-#define ENEMY_ART_N 22
+extern const u32 spr_en_train_red[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_TRAIN_RED_TILES 32
+#define EN_TRAIN_RED_FRAMES 2
+#define EN_TRAIN_RED_FT 16 /* tiles a frame */
+#define EN_TRAIN_RED_W 32
+#define EN_TRAIN_RED_H 32
+extern const sheet_t sh_en_train_red;
+
+extern const u32 spr_en_train_blue[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_TRAIN_BLUE_TILES 32
+#define EN_TRAIN_BLUE_FRAMES 2
+#define EN_TRAIN_BLUE_FT 16 /* tiles a frame */
+#define EN_TRAIN_BLUE_W 32
+#define EN_TRAIN_BLUE_H 32
+extern const sheet_t sh_en_train_blue;
+
+extern const u32 spr_en_train_yellow[256]; /* 2 frames 32x32, PAL1 */
+#define SPR_EN_TRAIN_YELLOW_TILES 32
+#define EN_TRAIN_YELLOW_FRAMES 2
+#define EN_TRAIN_YELLOW_FT 16 /* tiles a frame */
+#define EN_TRAIN_YELLOW_W 32
+#define EN_TRAIN_YELLOW_H 32
+extern const sheet_t sh_en_train_yellow;
+
+extern const enemy_art_t enemy_art[25];
+#define ENEMY_ART_N 25
 
 extern const u8 font_bits[808]; /* 8x8 font, a byte a row: ASCII 32-127, then FONT_EXTRA glyphs */
 #define FONT_GLYPHS 101
