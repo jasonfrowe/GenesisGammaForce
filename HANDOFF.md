@@ -1,7 +1,7 @@
-# Handoff — 2026-12-20 (milestone 4: the story is in)
+# Handoff — 2026-12-20 (milestone 5: difficulty, high scores, jukebox)
 
 ## State
-- All nine stages play: title (stage select, boss rush), waves and ground units, the warning, the boss
+- All nine stages play: title (stage select, boss rush, jukebox, difficulty), waves and ground units, the warning, the boss
   (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME), results, the next stage,
   game over. The user is happy with 1 to 5; stages 6 to 9 have only been played by scripts.
 - The story (`src/cutscene.c`; `story/` by `gtools/import_story.py`): AtariGammaForce's scene before each
@@ -9,6 +9,15 @@
   animations and four tunes (its seeds). A button finishes the page, then turns it; Start skips the scene
   (new here). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
   prologue's buttons. A scene overwrites the stage's art, PAL2, PAL3 and the overlay: `stage_load()` follows it.
+- Difficulty (`difficulty`, game.h's `DIFF_`; the title's up and down; it starts at NORMAL, as on the 7800):
+  EXPERT is MegaGammaForce's fire, what this was until now. NORMAL thins every volley in bullets.c. TEDDY
+  BEAR adds five ships and armour (the ship's art in VRAM is swapped for a blue copy, `spr_player_blue`).
+- High scores (hiscore.c): five for each difficulty and five for the boss rush, with initials, in battery
+  RAM (a mark and a sum guard it). Shown after a game and when the title is left alone.
+- The jukebox (jukebox.c): 24 tracks. Its meters look up what each voice plays in `src/gen/meters.c`, which
+  `gtools/gen_meters.py` makes from the .vgm files; `tools/build.sh` runs it when a track is newer.
+- screen.c: the text screens all three and the cutscenes use. Their states come last in main.c's list
+  (from `GS_CUTSCENE`): `bg_commit()` stands still in them.
 - Music by XGM2 (`res/resources.res`, 24 tracks); the user is mastering it. Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
@@ -53,9 +62,11 @@
   `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still),
   `stage8`, `boss8` (HIVE MOTHERSHIP), `boss8_shut` (its eye),
   `stage9`, `flare` (kills only as it erupts), `boss9` (GAMMA PRIME; it escapes and the stage
-  begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue
-  and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
-  - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story), `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
+  begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
+  the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
+  `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`, `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
+  - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story; it
+    skips the high scores too), `difficulty` (0 EXPERT, which the lag tests use: it has the most bullets), `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
@@ -63,7 +74,8 @@
 1. Play-test stages 6 to 9 by hand: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`,
    `RISE` in rockets.c), MASS DRIVER, HIVE MOTHERSHIP, the flares, GAMMA PRIME (`NODE_HP`, the dives).
 2. The story by eye and ear: the text's pace (a letter a frame), the four new tunes.
-3. Milestone 5 (docs/PLAN.md): difficulty modes, high-score entry and SRAM, jukebox.
+3. NORMAL and TEDDY BEAR by hand: they have only been measured (about half the bullets on screen).
+4. Milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
 
 ## Backlog
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or

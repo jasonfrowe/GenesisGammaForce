@@ -28,3 +28,13 @@ void music_stop(void)
     playing = NULL;
     XGM2_stop();
 }
+
+void music_pause(bool on)
+{
+    if (!playing)
+        return;
+    if (on)
+        XGM2_pause();
+    else
+        XGM2_resume();
+}

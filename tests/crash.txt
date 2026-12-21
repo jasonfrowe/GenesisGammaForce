@@ -2,6 +2,7 @@
 # the middle destroys the ship around frame 405, with no enemy or bullet near
 # it. pl_lives 3, then 2. Then the rest go, to enemies.
 # tools/play.sh tests/crash.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {first_stage} 01
 120 tap P1 Start

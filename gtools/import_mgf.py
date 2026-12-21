@@ -449,6 +449,8 @@ def shared(preview):
     # name, frames in Genesis indices, palette doc, resident (placed in VRAM at power on)
     sheets = [
         ("player", fire(ships.player_frames(), "PLAYER"), "PAL0", True),
+        ("player_blue", [np.where(fr == 3, 6, np.where(fr == 4, 7, fr)).astype(np.uint8)
+                         for fr in fire(ships.player_frames(), "PLAYER")], "PAL0, the ship with armour (player.c)", False),
         ("flame", fire(ships.flame_frames(), "PLAYER"), "PAL0", True),
         ("miniship", panel(fire(hud.mini_ship(), "PLAYER")), "PAL0, HUD tiles", True),
         ("vulcan", fire(fx.vulcan_frames(), "SHOTS"), "PAL0", True),

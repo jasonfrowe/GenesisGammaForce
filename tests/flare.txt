@@ -1,6 +1,7 @@
 # Stage 9's flares: the ship is put on a loop while it lies dark, not
 # invulnerable (lives stay 3), and again as it erupts (3 to 2).
 # tools/play.sh tests/flare.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 08

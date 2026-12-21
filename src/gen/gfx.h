@@ -15,6 +15,14 @@ extern const u32 spr_player[216]; /* 3 frames 24x24, PAL0 */
 #define PLAYER_H 24
 extern const sheet_t sh_player;
 
+extern const u32 spr_player_blue[216]; /* 3 frames 24x24, PAL0, the ship with armour (player.c) */
+#define SPR_PLAYER_BLUE_TILES 27
+#define PLAYER_BLUE_FRAMES 3
+#define PLAYER_BLUE_FT 9 /* tiles a frame */
+#define PLAYER_BLUE_W 24
+#define PLAYER_BLUE_H 24
+extern const sheet_t sh_player_blue;
+
 extern const u32 spr_flame[32]; /* 4 frames 8x8, PAL0 */
 #define SPR_FLAME_TILES 4
 #define FLAME_FRAMES 4

@@ -3,6 +3,7 @@
 # satellites are then set to 1 hit point, and it dies once they are gone
 # (part_dead 1, boss_escaped 0).
 # tools/play.sh tests/boss6_shut.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01

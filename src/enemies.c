@@ -423,8 +423,7 @@ static void think(enemy_t *e)
         e->x = e->base + (s16)(((s16)SIN8((u8)(t * 4)) * weave_px(e)) >> 3);
         if (t == 40 && alive) {
             u8 a = aim_at_player(e);
-            for (s8 k = -1; k <= 1; k++)
-                bullet_fire(gx, gy + 6, (u8)(a + k * 10), 38, BK_NEEDLE);
+            bullet_fan(gx, gy + 6, a, 38, BK_NEEDLE, 3, 10);
         }
         break;
     case ET_TRAIN:

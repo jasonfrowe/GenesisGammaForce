@@ -1,6 +1,7 @@
 # Stage 2's briefing: its picture, Dr. Thorne, Maya; Start skips the rest
 # (game_state 4, then 1; stage_num 1; no lag frames).
 # tools/play.sh tests/briefing.txt
+100 poke {difficulty} 00
 100 poke {first_stage} 01
 120 tap P1 Start
 200 tap P1 A

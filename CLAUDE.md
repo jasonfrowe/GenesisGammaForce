@@ -37,11 +37,12 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
   same notes) arranged for YM2612+PSG with Furnace-library patches → `music/fur/<Track>.fur` (the user
   masters these in Furnace) + `res/music/<Track>.vgm` (rescomp `XGM2`). Try ideas with `--scratch`.
 - Never regenerate a track without `--scratch` once the user has mastered it: it overwrites the .fur and .vgm.
+- `tools/build.sh` reruns `gtools/gen_meters.py` (the jukebox's meters) when a `res/music/*.vgm` has changed.
 - Music must leave FM6 free (XGM2 plays PCM sfx through it). Check audio by recording (see HANDOFF.md).
 
 ## Layout
 - `docs/PLAN.md` the port plan and decisions (milestones). `src/` the game: `main.c`, `bg.c` (plane rings,
-  column scroll), `weather.c`, `rockets.c`, `hud.c`, `cutscene.c`, `sprites.c` (priority groups), `input.c`, `vram.h`, `game.h`; `src/gen/` generated.
+  column scroll), `weather.c`, `rockets.c`, `hud.c`, `screen.c` (text screens: `cutscene.c`, `hiscore.c`, `jukebox.c`), `sprites.c` (priority groups), `input.c`, `vram.h`, `game.h`; `src/gen/` generated.
   `src/boot/` ROM header (edit `rom_head.c`). `res/` rescomp resources (music).
 - `tools/` build, play, setup; `tests/` play scripts; `gtools/` generators (art import, music); `music/fur/`.
 

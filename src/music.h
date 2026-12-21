@@ -9,5 +9,6 @@ void music_init(void);
 void music_play(const u8 *track);      /* loops */
 void music_play_once(const u8 *track); /* a jingle: once, then silence */
 void music_stop(void);
+void music_pause(bool on);
 
 #endif

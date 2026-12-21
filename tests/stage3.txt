@@ -2,6 +2,7 @@
 # invulnerable: the sea, its gunboats and turrets under the clouds, the
 # waves, up to the boss (stage_phase 3). Reports as soak.txt.
 # tools/play.sh tests/stage3.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 02

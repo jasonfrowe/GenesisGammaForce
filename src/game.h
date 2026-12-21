@@ -32,4 +32,19 @@ extern volatile u16 lag_frames; /* frames the game logic overran */
  * not counted in lag_frames. */
 extern bool frame_loaded;
 
+/*
+ * AtariGammaForce's difficulty modes, chosen on the title. EXPERT is MGF's
+ * game as it is. NORMAL has about half the enemy bullets (bullets.c). TEDDY
+ * BEAR has NORMAL's, five ships instead of three, and armour: each ship takes
+ * a hit before it is lost, and is blue while it can (player.c).
+ */
+enum
+{
+    DIFF_EXPERT,
+    DIFF_NORMAL,
+    DIFF_TEDDY,
+    DIFF_COUNT,
+};
+extern volatile u8 difficulty; /* poked by test scripts */
+
 #endif

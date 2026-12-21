@@ -1,0 +1,30 @@
+# The jukebox: from the title, left once. Track 1 plays, then the last with
+# left, the meters and dancers move, stopped, and B goes back to the title
+# (game_state 6, then 0; jukebox_track 0, 23, 0; no lag frames). The last is a
+# jingle of 23 seconds: played out, it gives way to the first.
+# tools/play.sh tests/jukebox.txt
+120 tap P1 Left
+160 snap title
+180 tap P1 A
+240 snap stopped
+240 peek {game_state} 1
+250 tap P1 A
+400 snap playing
+500 snap playing2
+500 peek {jukebox_track} 1
+510 tap P1 Left
+700 snap last
+700 peek {jukebox_track} 1
+2100 snap wrapped
+2100 peek {jukebox_track} 1
+2110 tap P1 Right
+2130 tap P1 Right
+3200 snap stage1
+3207 snap stage1b
+3210 tap P1 A
+3300 snap stopped2
+3310 tap P1 B
+3400 snap back
+3400 peek {game_state} 1
+3400 peek {lag_frames} 2
+3401 exit

@@ -1,6 +1,7 @@
 # The prologue: a page typed out by itself, the rest with A (it finishes a
 # page, then turns it), and stage 1 (game_state 4, then 1; no lag frames).
 # tools/play.sh tests/prologue.txt
+100 poke {difficulty} 00
 120 tap P1 Start
 200 snap typing
 400 snap typed

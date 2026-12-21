@@ -3,6 +3,7 @@
 # the boss (stage_phase 3). Reports as soak.txt.
 # The ship leans into the wind of the two blizzards.
 # tools/play.sh tests/stage5.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 04

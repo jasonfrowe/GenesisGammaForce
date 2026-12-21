@@ -32,6 +32,7 @@ static u8 fire_cd;
 static u8 sword_tick;
 static u8 shown_weapon = 0xFF, shown_gauge = 0xFF, shown_lives = 0xFF, shown_level = 0xFF;
 static u8 extend_timer, level_timer;
+static bool armor, painted; /* TEDDY BEAR's; and whether the art in VRAM is blue */
 
 u8 wp_level[10];
 u8 hit_weapon;
@@ -164,8 +165,24 @@ void player_hide(void)
     lock_reset();
 }
 
+/* The ship's art in VRAM: its own, or blue while it has armour. */
+static void paint(bool blue)
+{
+    if (blue == painted)
+        return;
+    painted = blue;
+    VDP_loadTileData(blue ? spr_player_blue : spr_player, VT_PLAYER, PLAYER_FRAMES * PLAYER_FT, DMA_QUEUE);
+}
+
+void player_unpaint(void)
+{
+    paint(FALSE);
+}
+
 void player_respawn(void)
 {
+    armor = difficulty == DIFF_TEDDY;
+    paint(armor);
     pl_x = Q4(PF_W / 2);
     pl_y = Q4(PF_H - 30);
     pl_state = PL_ALIVE;
@@ -177,7 +194,7 @@ void player_respawn(void)
 
 void player_reset(void)
 {
-    pl_lives = 3;
+    pl_lives = difficulty == DIFF_TEDDY ? 5 : 3;
     sword_gauge = 0;
     hyper_timer = 0;
     pl_weapon = WP_VULCAN;
@@ -204,6 +221,15 @@ void player_hit(void)
 {
     if (!player_vulnerable())
         return;
+    if (armor) {
+        /* The armour takes it: a second and a half to get clear. */
+        armor = FALSE;
+        paint(FALSE);
+        invuln = 90;
+        fx_explode(pl_x >> 4, pl_y >> 4, 0);
+        sfx_player(SFX_BOSS_HIT, SFX_PRI_TOP);
+        return;
+    }
     fx_explode(pl_x >> 4, pl_y >> 4, 1);
     fx_explode((pl_x >> 4) - 6, (pl_y >> 4) + 4, 0);
     fx_explode((pl_x >> 4) + 6, (pl_y >> 4) - 4, 0);

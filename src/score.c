@@ -1,15 +1,11 @@
 #include "game.h"
+#include "hiscore.h"
 #include "hud.h"
 #include "score.h"
 #include "vram.h"
 
 u8 score_d[SCORE_DIGITS];
-u8 hiscore_d[SCORE_DIGITS] = {0, 0, 5, 0, 0, 0, 0};
-/* The boss rush keeps its own high score. hiscore_d is the one in play;
- * this is the other, and hi_rush says which is which. */
-static u8 hi_other[SCORE_DIGITS] = {0, 0, 5, 0, 0, 0, 0};
-static bool hi_rush;
-
+u8 hiscore_d[SCORE_DIGITS];
 u8 chain_level;
 u8 chain_max;
 u8 chain_color;
@@ -48,7 +44,7 @@ void score_reset(void)
 }
 
 /* MGF's memcmp(a, b) > 0: SGDK has no memcmp. */
-static bool digits_above(const u8 *a, const u8 *b)
+bool digits_above(const u8 *a, const u8 *b)
 {
     for (u8 i = 0; i < SCORE_DIGITS; i++)
         if (a[i] != b[i])
@@ -172,22 +168,7 @@ void score_hud(bool force)
     }
 }
 
-/* Saving the high scores is milestone 5 (SRAM, with AGF's table). */
-void hiscore_select(bool rush)
+void hiscore_select(u8 table)
 {
-    if (rush == hi_rush)
-        return;
-    u8 t[SCORE_DIGITS];
-    memcpy(t, hiscore_d, SCORE_DIGITS);
-    memcpy(hiscore_d, hi_other, SCORE_DIGITS);
-    memcpy(hi_other, t, SCORE_DIGITS);
-    hi_rush = rush;
-}
-
-void hiscore_load(void)
-{
-}
-
-void hiscore_save(void)
-{
+    memcpy(hiscore_d, hiscore_top(table), SCORE_DIGITS);
 }

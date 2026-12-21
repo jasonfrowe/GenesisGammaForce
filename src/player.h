@@ -53,6 +53,8 @@ extern u8 hyper_timer;
 
 void player_reset(void);
 void player_respawn(void);
+/* The ship as it is without armour, for screens that aren't the game's. */
+void player_unpaint(void);
 void player_update(bool controls);
 void player_hit(void);
 bool player_vulnerable(void);

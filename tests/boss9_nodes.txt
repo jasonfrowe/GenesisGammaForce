@@ -6,8 +6,10 @@
 # phase 2 at 1700 (part_dead).
 # The right node at 1860: phase 3. The core, at 1 hit point, dies (part_dead
 # all 1 at 2700, boss_escaped 0). Then ALL CLEAR (game_state 2 at 3420),
-# the epilogue (4 at 4000), its cities lighting up, and the title (0 at 4420).
+# the epilogue (4 at 4000), its cities lighting up, the high scores
+# (5 at 4420) and the title (0 at 4560).
 # tools/play.sh tests/boss9_nodes.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01
@@ -61,6 +63,12 @@
 4000 snap epilogue_dark
 4350 snap epilogue_lit
 4360 tap P1 Start
-4420 snap title
+4420 snap scores
 4420 peek {game_state} 1
-4421 exit
+4430 tap P1 A
+4450 tap P1 A
+4470 tap P1 A
+4500 tap P1 A
+4560 snap title
+4560 peek {game_state} 1
+4561 exit

@@ -135,7 +135,7 @@ goes on plane B instead.
 | Music | Done: 19 tracks, Victory, and AGF's 4 story tunes from their seeds |
 | Sound effects | Done: MGF's 18, rendered from its OPL2 streams to PCM (`gtools/generate_sfx.py`, rescomp `WAV`, `XGM2`) |
 | Cutscenes | Done: AGF's `script.txt`, but for the buttons (`story/`). Pictures: AGF's 160x96 panels widened to 320x96 and recoloured first; redrawn at full Genesis resolution later. Portraits likewise |
-| Save | Battery SRAM (SGDK `SRAM_*`): high scores and RUSH HI |
+| Save | Done: battery SRAM (SGDK `SRAM_*`), a table for each difficulty and for the boss rush |
 
 ## Milestones
 
@@ -156,7 +156,7 @@ the new parts, and HANDOFF.md updated.
    About one stage per session.
 4. **Story** (done; the pictures are redrawn in milestone 6): cutscene engine (teletype text, pictures, portraits),
    prologue, briefings, act breaks, epilogue, story tunes.
-5. **Around the game:** difficulty modes, high-score entry and SRAM,
+5. **Around the game** (done): difficulty modes, high-score entry and SRAM,
    jukebox, pause, title with stage select.
 6. **Polish and release:**
    - balance per difficulty

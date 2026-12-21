@@ -4,6 +4,7 @@
 # 1450), and the vulcan kills it, which takes the rest along (part_dead all 1
 # at 4000, boss_escaped 0).
 # tools/play.sh tests/boss8_shut.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01

@@ -92,3 +92,8 @@ overwrites both files: once a track is mastered, regenerate only into `--scratch
 
 Patches are normalized so each one's loudest carrier sits at TL 4, a common starting level;
 snares still come out about half as loud as kicks.
+
+## The jukebox's meters: `gen_meters.py`
+
+Reads each `res/music/*.vgm` for when its voices are struck and writes `src/gen/meters.c`.
+`tools/build.sh` runs it when a track is newer than that file.

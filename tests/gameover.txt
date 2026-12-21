@@ -1,5 +1,6 @@
 # Milestone 2: idle on stage 1 until the third life is lost: GAME OVER,
 # then back to the title. tools/play.sh tests/gameover.txt
+100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 120 tap P1 Start
 2500 snap playing

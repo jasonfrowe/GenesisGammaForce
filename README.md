@@ -11,6 +11,11 @@ nine stages with bosses. It carries the story of
 DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME) and the results, with music and
 sound effects. The story is in too: a cutscene before every stage, and the epilogue.
 
+On the title, left and right choose the stage, the boss rush or the jukebox, and up and down the mode:
+EXPERT (all the enemy's fire), NORMAL (about half the bullets) or TEDDY BEAR (NORMAL's bullets, five
+ships, and armor: each ship takes one hit before it is lost, and is blue while it can). Each mode keeps
+its own five high scores, saved in the cartridge's battery RAM.
+
 ## Building
 
 macOS: `tools/setup_macos.sh` once (Homebrew; installs SGDK v2.11, builds m68k-elf-gcc 13.2.0,

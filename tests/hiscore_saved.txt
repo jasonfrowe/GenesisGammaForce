@@ -1,0 +1,5 @@
+# After tests/hiscore.txt, on the same battery RAM (HANDOFF.md says how): the
+# title's high score for NORMAL and the table are the ones saved.
+640 snap expert
+940 snap saved
+941 exit

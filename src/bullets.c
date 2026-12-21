@@ -24,6 +24,46 @@ static bullet_t bl[BL_N];
 static u8 next_free;
 u8 bullet_count;
 
+/*
+ * NORMAL and TEDDY BEAR have about half the bullets, AtariGammaForce's way
+ * (its objects.asm): single shots go half the time, fans and rings have half
+ * as many over the same spread, and fewer fly at once.
+ */
+#define BL_EASY 40 /* the 7800's 10 of 16 */
+static inline u8 bullet_room(void)
+{
+    u8 cap = difficulty == DIFF_EXPERT ? BL_N : BL_EASY;
+    return bullet_count < cap ? (u8)(cap - bullet_count) : 0;
+}
+
+/* Whether a single shot goes. The 7800's went by turns; here by this row of
+ * bits, half of them set, one of each pair, but in no steady rhythm: of two
+ * guns that fire together, turns would silence the same one for good. */
+static bool single_goes(void)
+{
+    static u16 row = 0x6996;
+    if (difficulty == DIFF_EXPERT)
+        return TRUE;
+    row = (u16)((row << 1) | (row >> 15));
+    return row & 1;
+}
+
+/* A fan or ring of n thinned. An odd fan stays odd, so that its middle
+ * bullet, often the aimed one, stays. */
+static bool thin(u8 *n, u8 *step)
+{
+    if (difficulty == DIFF_EXPERT)
+        return TRUE;
+    if (*n == 1)
+        return single_goes();
+    u8 half = (u8)((*n + 1) >> 1);
+    if ((*n & 1) && !(half & 1))
+        half--;
+    *n = half;
+    *step <<= 1;
+    return TRUE;
+}
+
 /* Each kind's first tile (MGF's kind_img): pink and blue are copies of the
  * same art in PAL0, where MGF switched palettes. */
 static const u16 kind_vt[] = {
@@ -49,7 +89,7 @@ void bullet_fire(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind)
     if (x < 0 || x > 255 || y < 0 || y > 255)
         return;
     /* Full: a ring fired into a full screen must not search it 16 times. */
-    if (bullet_count >= BL_N)
+    if (!bullet_room() || !single_goes())
         return;
     u8 i = next_free;
     while (bl[i].kind != BK_NONE)
@@ -65,12 +105,12 @@ void bullet_fire(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind)
     b->vy = vel88(SIN8(angle), speed);
 }
 
-void bullet_volley(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 kind2, u8 n, u8 step)
+static void launch(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 kind2, u8 n, u8 step)
 {
     s16 x = gx + BS_X, y = gy + BS_Y;
     if (x < 0 || x > 255 || y < 0 || y > 255)
         return;
-    u8 room = (u8)(BL_N - bullet_count);
+    u8 room = bullet_room();
     if (n > room)
         n = room;
     if (!n)
@@ -96,9 +136,16 @@ void bullet_volley(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 kind2, u8 n, 
     next_free = (u8)(b - bl);
 }
 
+void bullet_volley(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 kind2, u8 n, u8 step)
+{
+    if (thin(&n, &step))
+        launch(gx, gy, angle, speed, kind, kind2, n, step);
+}
+
 void bullet_fan(s16 gx, s16 gy, u8 angle, u8 speed, u8 kind, u8 n, u8 step)
 {
-    bullet_volley(gx, gy, (u8)(angle - (u8)((n - 1) * step / 2)), speed, kind, kind, n, step);
+    if (thin(&n, &step))
+        launch(gx, gy, (u8)(angle - (u8)((n - 1) * step / 2)), speed, kind, kind, n, step);
 }
 
 static void kill(bullet_t *b)

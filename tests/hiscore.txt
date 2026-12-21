@@ -1,0 +1,35 @@
+# A game over with a score that makes NORMAL's table (0090000, poked): it
+# goes in second, with the initials CB and a space (B goes back a letter),
+# is saved, and then the title (game_state 5 to there, 0). Left alone, the
+# title shows the tables (5) and comes back (0).
+# tools/play.sh tests/hiscore.txt
+100 poke {no_cutscenes} 01
+120 tap P1 Start
+300 poke {score_d} 00 00 09 00 00 00 00
+300 poke {pl_lives} 01
+310 poke {no_cutscenes} 00
+2500 snap entry
+2500 peek {game_state} 1
+2510 tap P1 Up
+2530 tap P1 Up
+2550 tap P1 A
+2570 tap P1 A
+2590 tap P1 B
+2610 tap P1 Up
+2630 tap P1 A
+2650 tap P1 Down
+2664 snap typing
+2670 tap P1 A
+2690 snap table
+2690 peek {game_state} 1
+2700 tap P1 A
+2760 snap title
+2760 peek {game_state} 1
+3330 snap attract1
+3330 peek {game_state} 1
+3630 snap attract2
+3930 snap attract3
+4230 snap attract4
+4600 peek {game_state} 1
+4600 peek {lag_frames} 2
+4601 exit

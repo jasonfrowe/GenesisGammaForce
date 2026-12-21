@@ -11,6 +11,10 @@ cd "$ROOT" && mkdir -p out
 # No vectorizing: GCC packs byte stores into longs, whose shifts cost the 68000 more than the stores.
 FLAGS="-fno-tree-vectorize -fno-tree-slp-vectorize"
 [ "${PROFILE:-0}" = 1 ] && FLAGS="$FLAGS -DPROFILE"
+# The jukebox's meters come from the music: again when a track has changed.
+if [ -n "$(find res/music -name '*.vgm' -newer src/gen/meters.c 2>/dev/null)" ]; then
+  python3 gtools/gen_meters.py | tail -1 || { echo "gen_meters.py failed"; exit 1; }
+fi
 # make does not see flags change: rebuild the objects when they do.
 if [ "$(cat out/.flags 2>/dev/null)" != "$FLAGS" ]; then rm -rf out/src out/rom.out; echo "$FLAGS" > out/.flags; fi
 # Serial on purpose: with -j, sources can compile before rescomp writes res/resources.h.
