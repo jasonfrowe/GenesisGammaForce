@@ -246,6 +246,9 @@ static void put_sky_row(s16 r, TransferMethod tm)
 u16 bg_load(const stage_gfx_t *g, u16 gap)
 {
     gfx = g;
+    /* All of plane A, under the panels too: a text screen (screen.c) fills
+     * it, and a hull's sideways scroll would bring what is left into view. */
+    VDP_clearPlane(BG_A, TRUE);
     PAL_setPalette(PAL_GROUND, g->pal_ground, CPU);
     VDP_setBackgroundColor(PAL_GROUND * 16); /* entry 0, the stage's backdrop */
     ground_vt = VT_STAGE;

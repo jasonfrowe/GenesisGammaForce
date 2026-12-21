@@ -1,0 +1,17 @@
+# The HIVE MOTHERSHIP after its stage's cutscene (skipped): it sways, and nothing
+# but the hull may show at the playfield's edges. A cutscene fills plane A under
+# the panels too, and its leftovers once came into view with every hull. Look at
+# the pictures: the other boss tests skip the cutscenes.
+# tools/play.sh tests/boss_after_scene.txt
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 07
+120 tap P1 Start
+200 tap P1 Start
+760 snap s0760
+860 snap s0860
+960 snap s0960
+1060 snap s1060
+1160 snap s1160
+1160 peek {lag_frames} 2
+1161 exit
