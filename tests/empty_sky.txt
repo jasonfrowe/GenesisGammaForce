@@ -1,0 +1,22 @@
+# Frames with no sprites under a sky (stage 8, the ship held dead between
+# enemies), then the ship again: it and the enemies must show in "after", and
+# the GAME OVER text in "over". Such a frame once ended the sprite list at its
+# last mask, and nothing was drawn again until the stage was left. The last
+# byte of each long peek, the last mask's link, is 0e while sprites follow it
+# (spr_count more than 0e), never 00.
+# tools/play.sh tests/empty_sky.txt
+100 poke {no_cutscenes} 01
+100 poke {difficulty} 00
+100 poke {first_stage} 07
+120 tap P1 Start
+300 poke {pl_state} 01
+2000 poke {pl_state} 00
+2010 snap after
+2010 peek {spr_count} 1
+2010 peek {vdpSpriteCache} 108
+2020 poke {pl_lives} 01
+2600 peek {spr_count} 1
+2600 peek {vdpSpriteCache} 108
+2600 peek {game_state} 1
+2600 snap over
+2601 exit

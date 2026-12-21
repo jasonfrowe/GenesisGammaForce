@@ -122,6 +122,9 @@ void spr_end(void)
     if (spr_over_sky) {
         if (!masked)
             put_masks();
+        /* Mended every frame: a frame with nothing but masks ended the list
+         * at the last one, which hid every sprite from then on. */
+        vdpSpriteCache[MASKS - 1].link = MASKS;
         room = SPR_MAX - MASKS;
         total = MASKS;
     }

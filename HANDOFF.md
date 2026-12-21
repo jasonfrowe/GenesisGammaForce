@@ -65,7 +65,8 @@
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
-  `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
+  `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
+  `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
   - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story; it
     skips the high scores too), `difficulty` (0 EXPERT, which the lag tests use: it has the most bullets), `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
