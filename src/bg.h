@@ -25,6 +25,9 @@ typedef struct
     const u8 *ground_map; /* 12 tile ids a row, top row first */
     u16 map_rows;
     u16 loop_rows; /* the map's top 2 x loop_rows rows are two copies */
+    /* Ground palette entries fade_first.. (fade_n of them, 0 for none) dim
+     * toward black as the stage goes on (bg_set_fade). */
+    u8 fade_first, fade_n;
     /* The parallax sky on plane A, or sky_rows 0 for none. It scrolls
      * sky_speed / 4 times as fast as the ground, and stops at its top row. */
     const u16 *pal_sky;
@@ -83,6 +86,8 @@ u8 bg_update(void);
 /* Queue this frame's map rows, scroll values and palettes for the vblank. */
 void bg_commit(void);
 void bg_set_speed(u8 speed_q8); /* pixels per frame in 1/256 */
+/* The colours that fade do so as the scroll goes from from to to pixels. */
+void bg_set_fade(u16 from, u16 to);
 /* The ground's colours this far toward white, 0 (as they are) to BG_PALE: a
  * blizzard's gusts (weather.c). */
 #define BG_PALE 3

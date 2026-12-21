@@ -66,7 +66,7 @@ extern const u32 spr_b6_boss_core[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b6_boss_core;
 
 #define B6_BOSS_CORE 0 /* index in boss_art */
-extern const u32 spr_b6_boss_core_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b6_boss_core_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B6_BOSS_CORE_WRECK_TILES 16
 #define B6_BOSS_CORE_WRECK_FRAMES 1
 #define B6_BOSS_CORE_WRECK_FT 16 /* tiles a frame */
@@ -84,7 +84,7 @@ extern const u32 spr_b6_boss_sat[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b6_boss_sat;
 
 #define B6_BOSS_SAT 2 /* index in boss_art */
-extern const u32 spr_b6_boss_sat_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b6_boss_sat_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B6_BOSS_SAT_WRECK_TILES 16
 #define B6_BOSS_SAT_WRECK_FRAMES 1
 #define B6_BOSS_SAT_WRECK_FT 16 /* tiles a frame */

@@ -155,11 +155,17 @@ BOSS_FIX = {
         (200, 255, 240): L(7, 7, 7), (228, 234, 240): L(7, 7, 7), (255, 250, 220): L(7, 7, 7),
     },
     4: {(110, 84, 64): L(3, 2, 1), (156, 128, 98): L(5, 4, 3), (204, 180, 146): L(6, 5, 4), (240, 226, 196): L(7, 6, 5)},  # the wyrm's shell
+    6: {
+        # The station's steel, the ring's and the parts' alike.
+        **dict(zip([(46, 50, 64), (78, 84, 102), (120, 128, 148), (170, 178, 196), (226, 230, 240)],
+                   [L(1, 1, 2), L(2, 2, 3), L(3, 3, 4), L(5, 5, 6), L(6, 6, 7)])),
+        (36, 40, 60): L(1, 1, 2), (14, 16, 26): L(0, 0, 0),  # vents, shadow
+    },
 }
 
 # Stages whose boss's wrecks are drawn in its own palette, not PAL1, which
 # has no browns.
-WRECK_OWN = {4}
+WRECK_OWN = {4, 6}
 
 
 def merge_hull(hull, hull_use, boss, boss_use, fix):

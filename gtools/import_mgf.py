@@ -529,6 +529,9 @@ def stage(st, preview, enemy_tiles, combo_index):
             f".ground_map = s{n}_ground_map", f".map_rows = {rows}", f".loop_rows = {d['MAP_LOOP_ROWS']}"]
     lost += genpal.report(f"S{n} TILES", ground, gpal, ident)
 
+    if d.get("FADE_N"):
+        init += [f".fade_first = {d['FADE_FIRST']}", f".fade_n = {d['FADE_N']}"]
+
     sky_rows = d.get("SKY_ROWS", 0)
     need["sky"] = 0
     if sky_rows:

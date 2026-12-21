@@ -18,7 +18,7 @@
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 6-9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Bosses 7-9 are milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -87,6 +87,7 @@ static const stage_def_t stage_defs[] = {
         .gspr_n = 8,
         .fade_from = 200,
         .fade_to = 1600,
+        .boss = &boss6,
     },
     {
         .gfx = &stage_gfx[6],
@@ -320,6 +321,7 @@ void stage_reset(void)
     phase_timer = 0;
     popup_timer = 0;
     weather_reset();
+    bg_set_fade(stage->fade_from, stage->fade_to);
     for (u8 i = 0; i < GROUPS; i++)
         g_left[i] = 0;
     stage_message(0, stage->title, 150);

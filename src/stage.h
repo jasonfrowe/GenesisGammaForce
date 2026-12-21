@@ -25,10 +25,8 @@ typedef struct
     const u8 *music, *boss_music;
     u8 speed;  /* ground scroll, pixels per frame in 1/256 */
     u8 gspr_n; /* ground units this stage shows at once, up to GSPR_MAX */
-    /* Ground palette entries fade_first.. (fade_n of them, 0 for none) dim
-     * toward black as the scroll goes from fade_from to fade_to pixels
-     * (milestone 3). */
-    u8 fade_first, fade_n;
+    /* The ground colours that fade (stage_gfx_t's fade_first) dim toward
+     * black as the scroll goes from fade_from to fade_to pixels. */
     u16 fade_from, fade_to;
     bool blizzard; /* weather.c */
     const boss_def_t *boss; /* NULL: not ported yet, the stage just ends */

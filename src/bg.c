@@ -63,6 +63,42 @@ static bool pal_dirty;
 #define LAMP_RED_DIM RGB3_3_3_TO_VDPCOLOR(2, 0, 1)
 #define LAMP_GREEN_DIM RGB3_3_3_TO_VDPCOLOR(1, 2, 2)
 
+/* The ground colours that fade: how bright they are, in sixteenths. */
+#define FADE_MAX 8
+#define FADE_MIN 5
+static u16 fade_from, fade_to;
+static u8 fade_level;
+
+void bg_set_fade(u16 from, u16 to)
+{
+    fade_from = from;
+    fade_to = to;
+}
+
+/* Every 16 frames, as the palettes cycle (the divide is too dear for more). */
+static void fade(void)
+{
+    if (!gfx->fade_n || !fade_to || bg_distance <= fade_from)
+        return;
+    u8 lv = FADE_MIN;
+    if (bg_distance < fade_to)
+        lv = (u8)(16 - (u16)((bg_distance - fade_from) * (16 - FADE_MIN)) / (u16)(fade_to - fade_from));
+    if (lv == fade_level)
+        return;
+    fade_level = lv;
+    static u16 out[FADE_MAX];
+    const u16 *pal = gfx->pal_ground + gfx->fade_first;
+    for (u8 i = 0; i < gfx->fade_n; i++) {
+        /* Three bits a channel: blue rounds up and the others down, or the
+         * dark blues turn green and the clouds brown. */
+        u16 c = (u16)(((((pal[i] >> 9) & 7) * lv + 15) >> 4) << 9);
+        c |= (u16)(((((pal[i] >> 5) & 7) * lv) >> 4) << 5);
+        c |= (u16)(((((pal[i] >> 1) & 7) * lv) >> 4) << 1);
+        out[i] = c;
+    }
+    PAL_setColors((u16)(PAL_GROUND * 16 + gfx->fade_first), out, gfx->fade_n, DMA_QUEUE);
+}
+
 /* The ground's palette whitened, by steps up to halfway:
  * worked out as the stage loads. */
 static u16 pale_pal[BG_PALE][16];
@@ -100,6 +136,7 @@ void bg_pale(u8 level)
 
 static void capture(void)
 {
+    fade_level = 16;
     make_pale();
     for (u8 p = 0; p < CYCLED; p++) {
         const u16 *pal = p ? gfx->pal_sky : gfx->pal_ground;
@@ -422,6 +459,7 @@ u8 bg_update(void)
         cycle_timer = 0;
         cycle_phase = (u8)((cycle_phase + 1) & 3);
         pal_dirty = TRUE;
+        fade();
     }
     return px;
 }
