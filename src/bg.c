@@ -364,6 +364,20 @@ void bg_layer_hide(void)
     VDP_clearTileMapRect(BG_A, PF_COL, 0, (u16)(layer->hull_w * 2), RING_ROWS * 2);
 }
 
+void bg_screen_clear(void)
+{
+    bg_sky_end();
+    bg_layer_hide();
+    memset(vscroll_b, 0, sizeof(vscroll_b));
+    memset(vscroll_a, 0, sizeof(vscroll_a));
+    hscroll_a = 0;
+    VDP_setVerticalScrollTile(BG_B, 0, vscroll_b, SCROLL_COLS, CPU);
+    VDP_setVerticalScrollTile(BG_A, 0, vscroll_a, SCROLL_COLS, CPU);
+    VDP_setHorizontalScrollTile(BG_A, 0, &hscroll_a, 1, CPU);
+    VDP_clearPlane(BG_B, TRUE);
+    VDP_clearPlane(BG_A, TRUE);
+}
+
 /* Write one map row, if any needs it: the one above the screen, written
  * before it shows, or one with a changed tile. A row takes the 68000 some ten
  * lines of the screen's time, so a big crater's second row waits a frame. */

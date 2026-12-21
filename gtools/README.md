@@ -14,6 +14,16 @@ the colours that moved far. `--preview out/preview` writes MGF-beside-Genesis PN
 .venv/bin/python gtools/import_mgf.py --preview out/preview
 ```
 
+## The story: `import_story.py`
+
+`story/script.txt` (its format is at its top) and `story/panels/*.png` → `src/gen/story.c`: each
+picture's tiles, map and palette (at most 15 colours), its colour animations (`ANIMS`) and the
+scenes' pages, wrapped. It stops if a page has too many lines.
+
+```sh
+.venv/bin/python gtools/import_story.py --preview out/preview
+```
+
 ## Sound effects: `generate_sfx.py`
 
 MegaGammaForce's effects are OPL2 register streams (its `music/sfx/<name>.vgm`). This renders each
@@ -45,7 +55,7 @@ Genesis by `musicgen/genesis.py`, with YM2612 patches from Furnace's instrument 
 (`musicgen/genbank.py`, `musicgen/fui/`). `musicgen/furwriter.py` writes Furnace 0.6.8.1 modules.
 
 ```sh
-python3 gtools/generate_music.py --list                                     # the 19 tracks
+python3 gtools/generate_music.py --list                                     # the 23 tracks
 python3 gtools/generate_music.py --track stage1 --style 11 --scratch --export-vgm   # try an idea
 python3 gtools/generate_music.py --track stage1 --seed 1998 --style 9 --export-vgm  # keep one
 python3 gtools/generate_music.py --track all --from-manifest --export-vgm         # rebuild all

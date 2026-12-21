@@ -27,6 +27,8 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - `.venv/bin/python gtools/import_mgf.py [--preview out/preview]` (venv: `python3 -m venv .venv &&
   .venv/bin/pip install -r gtools/requirements.txt`) runs MegaGammaForce's own art generators and writes
   `src/gen/*.c/.h` (committed; never edit by hand). Palettes are designed in `gtools/genpal.py`.
+- The story: `story/script.txt` and `story/panels/` (copied from AtariGammaForce, edit them here), then
+  `.venv/bin/python gtools/import_story.py [--preview out/preview]` → `src/gen/story.c/.h`.
 - Four palettes: PAL0 FIRE (player, shots, bullets, fx, HUD), PAL1 ENEMY, PAL2 stage ground, PAL3 stage
   sky / boss. VRAM tile layout is `src/vram.h`.
 
@@ -39,7 +41,7 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 
 ## Layout
 - `docs/PLAN.md` the port plan and decisions (milestones). `src/` the game: `main.c`, `bg.c` (plane rings,
-  column scroll), `weather.c`, `rockets.c`, `hud.c`, `sprites.c` (priority groups), `input.c`, `vram.h`, `game.h`; `src/gen/` generated.
+  column scroll), `weather.c`, `rockets.c`, `hud.c`, `cutscene.c`, `sprites.c` (priority groups), `input.c`, `vram.h`, `game.h`; `src/gen/` generated.
   `src/boot/` ROM header (edit `rom_head.c`). `res/` rescomp resources (music).
 - `tools/` build, play, setup; `tests/` play scripts; `gtools/` generators (art import, music); `music/fur/`.
 

@@ -1,0 +1,19 @@
+# Stage 2's briefing: its picture, Dr. Thorne, Maya; Start skips the rest
+# (game_state 4, then 1; stage_num 1; no lag frames).
+# tools/play.sh tests/briefing.txt
+100 poke {first_stage} 01
+120 tap P1 Start
+200 tap P1 A
+220 snap sector
+240 tap P1 A
+270 tap P1 A
+280 snap thorne
+300 tap P1 A
+340 snap maya
+340 peek {game_state} 1
+350 tap P1 Start
+420 snap stage
+420 peek {game_state} 1
+420 peek {stage_num} 1
+420 peek {lag_frames} 2
+421 exit

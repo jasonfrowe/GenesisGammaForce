@@ -4,6 +4,7 @@
 # It escapes, so stage 9 begins again (stage_num 8, game_state 1 at 7800).
 # tools/play.sh tests/boss9.txt
 # (boss_limit: the bosses stay 4 minutes, too long for a test.)
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 08

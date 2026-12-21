@@ -1,6 +1,7 @@
 # Stage 5 with the spread shot and the ship on the move: the heaviest load a
 # stage's waves put on the frame. 4 lag frames in the last blizzard, last seen.
 # tools/play.sh tests/stage5_spread.txt
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 04
 120 tap P1 Start

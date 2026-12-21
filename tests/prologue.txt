@@ -1,0 +1,24 @@
+# The prologue: a page typed out by itself, the rest with A (it finishes a
+# page, then turns it), and stage 1 (game_state 4, then 1; no lag frames).
+# tools/play.sh tests/prologue.txt
+120 tap P1 Start
+200 snap typing
+400 snap typed
+400 peek {game_state} 1
+410 tap P1 A
+440 tap P1 A
+448 snap page2
+470 tap P1 A
+500 tap P1 A
+508 snap page3
+530 tap P1 A
+560 tap P1 A
+568 snap page4
+590 tap P1 A
+620 tap P1 A
+628 snap page5
+650 tap P1 A
+700 snap stage
+700 peek {game_state} 1
+700 peek {lag_frames} 2
+701 exit

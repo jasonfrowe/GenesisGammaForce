@@ -1,10 +1,15 @@
-# Handoff — 2026-12-20 (milestone 3: stages 2 to 9 done)
+# Handoff — 2026-12-20 (milestone 4: the story is in)
 
 ## State
 - All nine stages play: title (stage select, boss rush), waves and ground units, the warning, the boss
   (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME), results, the next stage,
   game over. The user is happy with 1 to 5; stages 6 to 9 have only been played by scripts.
-- Music by XGM2 (`res/resources.res`, 20 tracks); the user is mastering it. Sound effects: MGF's 18 as
+- The story (`src/cutscene.c`; `story/` by `gtools/import_story.py`): AtariGammaForce's scene before each
+  stage and the epilogue after ALL CLEAR, its pictures as they were (160x96, doubled across), its colour
+  animations and four tunes (its seeds). A button finishes the page, then turns it; Start skips the scene
+  (new here). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
+  prologue's buttons. A scene overwrites the stage's art, PAL2, PAL3 and the overlay: `stage_load()` follows it.
+- Music by XGM2 (`res/resources.res`, 24 tracks); the user is mastering it. Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
@@ -39,7 +44,7 @@
   - `bullet_volley()` for rings and fans. Use it, not a loop of `bullet_fire()`.
   - Bullets, shots, targets and enemies are arrays of structs. Playfield text and map rows wait when a frame's logic ends
     late, and at most one map row is written a frame.
-- Tests (`tests/`), all with 0 lag frames; they are independent, so run them at once, each with its own
+- Tests (`tests/`), all with 0 lag frames (`boss8_shut` 1); they are independent, so run them at once, each with its own
   out dir: `scroll`, `soak` (stage 1), `boss` (GAMMA CORE), `gameover`, `stage2` (to the boss), `boss2`
   (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship),
   `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
@@ -48,16 +53,17 @@
   `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still),
   `stage8`, `boss8` (HIVE MOTHERSHIP), `boss8_shut` (its eye),
   `stage9`, `flare` (kills only as it erupts), `boss9` (GAMMA PRIME; it escapes and the stage
-  begins again), `boss9_nodes` (its phases, ALL CLEAR and the title), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
-  - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
+  begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue
+  and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
+  - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story), `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
 1. Play-test stages 6 to 9 by hand: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`,
    `RISE` in rockets.c), MASS DRIVER, HIVE MOTHERSHIP, the flares, GAMMA PRIME (`NODE_HP`, the dives).
-2. Milestone 4, the story: AtariGammaForce's cutscenes before every stage and the epilogue.
-3. Then milestone 5 (docs/PLAN.md).
+2. The story by eye and ear: the text's pace (a letter a frame), the four new tunes.
+3. Milestone 5 (docs/PLAN.md): difficulty modes, high-score entry and SRAM, jukebox.
 
 ## Backlog
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or

@@ -9,7 +9,7 @@ nine stages with bosses. It carries the story of
 
 **Status:** all nine stages play from the title to their bosses (GAMMA CORE, SPIRE WARDEN, LEVIATHAN,
 DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME) and the results, with music and
-sound effects. The story isn't in yet.
+sound effects. The story is in too: a cutscene before every stage, and the epilogue.
 
 ## Building
 

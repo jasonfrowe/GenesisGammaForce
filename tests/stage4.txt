@@ -2,6 +2,7 @@
 # invulnerable: the trains and turrets under the dust, the waves, up to the
 # boss (stage_phase 3). Reports as soak.txt.
 # tools/play.sh tests/stage4.txt
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 03
 120 tap P1 Start

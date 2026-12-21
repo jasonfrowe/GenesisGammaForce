@@ -3,6 +3,7 @@
 # rocket touches it and no bullet does: pl_lives goes from 3 to 2. (With
 # "1110 press P1 Left" and "1130 release P1 Left" added it stays 3.)
 # tools/play.sh tests/rocket.txt
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 06
 120 tap P1 Start

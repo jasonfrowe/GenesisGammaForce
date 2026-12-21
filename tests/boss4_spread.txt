@@ -1,6 +1,7 @@
 # The DUNE WYRM with the spread shot and the ship on the move: the heaviest load
 # on the frame, which a vulcan held still doesn't show. lag_frames must stay 0.
 # tools/play.sh tests/boss4_spread.txt
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 03

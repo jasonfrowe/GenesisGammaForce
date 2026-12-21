@@ -101,6 +101,9 @@ void bg_skip_to_end(void);
 /* The first tile of the sky: a boss's art loads from there over it, since
  * the sky has scrolled away by then (and nothing comes after it). */
 extern u16 bg_sky_vt;
+/* Empty both planes, panels too, with no scroll, for a screen that isn't the
+ * game's (cutscene.c): no bg_commit() until bg_load(). */
+void bg_screen_clear(void);
 /* Empty plane A and stop the sky, before other art replaces its tiles. */
 void bg_sky_end(void);
 

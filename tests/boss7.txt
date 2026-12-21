@@ -3,6 +3,7 @@
 # soak.txt, and boss_vt_end (0600 at most: the boss's art fits its VRAM).
 # tools/play.sh tests/boss7.txt
 # (boss_limit: the bosses stay 4 minutes, too long for a test.)
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 06

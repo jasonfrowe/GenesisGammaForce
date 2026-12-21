@@ -183,6 +183,35 @@ TRACKS: list = [
         mood=MoodPreset(key_root=4, scale="minor", bpm=120, intensity=0.95, target_seconds=110.0,
                          lead_octave=5, arp_octave=4, meter="6/8"),
     ),
+    # The story's tunes: AtariGammaForce's specs (its tools/musicgen/tracks.py), as its cutscenes play them.
+    TrackSpec(
+        resource="Prologue",
+        description="Cutscene: Scramble Order, Code Gamma (the launch, before stage 1)",
+        aliases=["prologue"],
+        # Urgent and heroic: the catapult counting down.
+        mood=MoodPreset(key_root=2, scale="minor", bpm=140, intensity=0.6, target_seconds=40.0, lead_octave=5),
+    ),
+    TrackSpec(
+        resource="Briefing",
+        description="Briefings: Dr. Thorne's sector alerts (before stages 2, 3, 4, 5, 7)",
+        aliases=["briefing"],
+        # Tense and steady, under the radio chatter.
+        mood=MoodPreset(key_root=9, scale="minor", bpm=110, intensity=0.4, target_seconds=30.0, lead_octave=5),
+    ),
+    TrackSpec(
+        resource="ActBreak",
+        description="Cutscenes: the act breaks (before stages 6, 8, 9)",
+        aliases=["actbreak", "act"],
+        # Grand: leaving the Earth, the Moon, then the dive into the Sun.
+        mood=MoodPreset(key_root=7, scale="minor", bpm=120, intensity=0.7, target_seconds=45.0, lead_octave=5),
+    ),
+    TrackSpec(
+        resource="Epilogue",
+        description="Cutscene: A Quiet Sun (after GAMMA PRIME)",
+        aliases=["epilogue", "ending"],
+        # Warm and major: going home.
+        mood=MoodPreset(key_root=2, scale="major", bpm=96, intensity=0.35, target_seconds=60.0, lead_octave=5),
+    ),
 ]
 
 _ALIAS_INDEX = {}

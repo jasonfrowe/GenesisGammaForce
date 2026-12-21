@@ -3,6 +3,7 @@
 #include "bg.h"
 #include "boss.h"
 #include "bullets.h"
+#include "cutscene.h"
 #include "enemies.h"
 #include "fx.h"
 #include "game.h"
@@ -60,12 +61,14 @@ enum
     GS_PLAY,
     GS_RESULTS,
     GS_GAMEOVER,
+    GS_CUTSCENE,
 };
 
 static u8 gstate;
 static u16 gtimer;
 static bool paused;
 static u16 results_bonus;
+static u8 scene; /* the cutscene playing: the stage after it, or SCENE_EPILOGUE */
 static bool all_clear; /* the results of the last stage, then the ending */
 
 static void vint(void)
@@ -194,6 +197,21 @@ static void begin_stage(void)
     stage_reset();
 }
 
+/* Stage n, after its cutscene (none in the boss rush, as it has no story). */
+static void enter_stage(u8 n)
+{
+    if (no_cutscenes || stage_boss_rush) {
+        stage_load(n);
+        begin_stage();
+        return;
+    }
+    gstate = GS_CUTSCENE;
+    scene = n;
+    reset_world();
+    clear_playfield();
+    cutscene_start(n);
+}
+
 static void enter_play(void)
 {
     music_stop();
@@ -202,15 +220,19 @@ static void enter_play(void)
     player_reset();
     stage_boss_rush = first_stage >= STAGE_COUNT;
     hiscore_select(stage_boss_rush);
-    stage_load(stage_boss_rush ? 0 : first_stage);
-    begin_stage();
+    enter_stage(stage_boss_rush ? 0 : first_stage);
 }
 
-/* The next stage; the last one again if GAMMA PRIME got away. */
+/* The next stage; the last one again if GAMMA PRIME got away, its story
+ * already told. */
 static void next_stage(void)
 {
-    stage_load(stage_is_last() ? stage_num : (u8)(stage_num + 1));
-    begin_stage();
+    if (stage_is_last()) {
+        stage_load(stage_num);
+        begin_stage();
+    } else {
+        enter_stage((u8)(stage_num + 1));
+    }
 }
 
 static void enter_results(void)
@@ -340,8 +362,21 @@ static void game_frame(void)
                 hud_digits(16, 19, score_d, SCORE_DIGITS, HC_YELLOW);
                 sfx_player(SFX_CLEAR, SFX_PRI_TOP);
             } else if (gtimer > 0x8000 + 120) {
-                enter_title();
+                if (stage_boss_rush || no_cutscenes)
+                    enter_title();
+                else
+                    enter_stage(SCENE_EPILOGUE);
             }
+        }
+        break;
+    case GS_CUTSCENE:
+        if (cutscene_update())
+            break;
+        if (scene == SCENE_EPILOGUE) {
+            enter_title();
+        } else {
+            stage_load(scene);
+            begin_stage();
         }
         break;
     case GS_GAMEOVER: {
@@ -412,7 +447,8 @@ int main(bool hard_reset)
         pft_draw();
         prof(1);
         spr_end();
-        bg_commit();
+        if (gstate != GS_CUTSCENE)
+            bg_commit();
         prof(2);
         u16 fe = line_now();
         if (fe > frame_end_max)

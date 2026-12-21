@@ -1,6 +1,7 @@
 # Milestone 3: the Spire Warden's core destroyed by the hyper sword, whose
 # art takes most of the vblank as the core's wreck loads (ov_quiet): no lag.
 # The gauge is kept full. tools/play.sh tests/wreck.txt
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 01

@@ -2,6 +2,7 @@
 # the Gamma Core. Vulcan held, invulnerable.
 # After it the results come up for stage 1. Reports as soak.txt.
 # tools/play.sh tests/boss.txt
+100 poke {no_cutscenes} 01
 100 poke {test_god} 01
 100 poke {first_stage} 09
 110 tap P1 Left
