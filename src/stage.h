@@ -47,7 +47,7 @@ extern volatile u8 first_stage;     /* where a new game starts, for testing;
 /* The boss rush, chosen on the title screen: every stage, but straight
  * to its boss, and stage 9 without its own rush. */
 extern bool stage_boss_rush;
-extern volatile u8 test_boss; /* poked by test scripts: skip each stage to its boss */
+extern volatile u8 test_boss; /* poked by test scripts: skip each stage to its boss (2: past stage 9's rush too) */
 
 /* Make stage n current and load its art, the display off meanwhile. */
 void stage_load(u8 n);

@@ -1,5 +1,5 @@
 # HIVE MOTHERSHIP's eye is shut while both mandibles stand: at 1 hit point, it
-# is still there at 1300 with homing shots about (boss_core_shut 1). One
+# is still there at 1300 with homing shots about (part_shut, the last 1). One
 # mandible is then set to 1 hit point: once it falls the eye opens (0 at
 # 1450), and the vulcan kills it, which takes the rest along (part_dead all 1
 # at 4000, boss_escaped 0).
@@ -12,14 +12,14 @@
 900 poke {part_hp} 00 46 00 46 00 46 00 46 00 B4 00 B4 00 C8 00 C8 00 01
 1290 snap shut
 1300 peek {part_hp} 18
-1300 peek {boss_core_shut} 1
+1300 peek {part_shut} 9
 1300 poke {part_hp} 00 46 00 46 00 46 00 46 00 B4 00 B4 02 58 00 01 00 64
-1450 peek {boss_core_shut} 1
+1450 peek {part_shut} 9
 1450 snap open
 1450 release P1 B
 1455 press P1 A
 4000 peek {part_dead} 9
-4000 peek {boss_core_shut} 1
+4000 peek {part_shut} 9
 4000 peek {boss_escaped} 1
 4000 peek {lag_frames} 2
 4001 exit

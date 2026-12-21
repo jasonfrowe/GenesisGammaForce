@@ -1,0 +1,81 @@
+# Stage 9's rush: SPIRE WARDEN, DUNE WYRM and HALO STATION, each made to
+# escape after ten seconds (boss_limit), then GAMMA PRIME, the results, ALL CLEAR
+# and the title.
+# boss_vt_end is 0600 at most after each; snaps of each fight.
+# tools/play.sh tests/rush.txt
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 08
+120 tap P1 Start
+260 press P1 A
+700 poke {boss_limit} 02 58
+850 poke {boss_limit} 02 58
+1000 poke {boss_limit} 02 58
+1150 poke {boss_limit} 02 58
+1300 poke {boss_limit} 02 58
+1450 poke {boss_limit} 02 58
+1600 poke {boss_limit} 02 58
+1750 poke {boss_limit} 02 58
+1900 poke {boss_limit} 02 58
+2050 poke {boss_limit} 02 58
+2200 poke {boss_limit} 02 58
+2350 poke {boss_limit} 02 58
+2500 poke {boss_limit} 02 58
+2650 poke {boss_limit} 02 58
+2800 poke {boss_limit} 02 58
+2950 poke {boss_limit} 02 58
+3100 poke {boss_limit} 02 58
+3250 poke {boss_limit} 02 58
+3400 poke {boss_limit} 02 58
+3550 poke {boss_limit} 02 58
+3700 poke {boss_limit} 02 58
+3850 poke {boss_limit} 02 58
+4000 poke {boss_limit} 02 58
+4150 poke {boss_limit} 02 58
+4300 poke {boss_limit} 02 58
+4450 poke {boss_limit} 02 58
+4600 poke {boss_limit} 02 58
+4750 poke {boss_limit} 02 58
+4900 poke {boss_limit} 02 58
+5050 poke {boss_limit} 02 58
+5200 poke {boss_limit} 02 58
+5350 poke {boss_limit} 02 58
+5500 poke {boss_limit} 02 58
+5650 poke {boss_limit} 02 58
+5800 poke {boss_limit} 02 58
+5950 poke {boss_limit} 02 58
+6100 poke {boss_limit} 02 58
+6250 poke {boss_limit} 02 58
+6400 poke {boss_limit} 02 58
+6550 poke {boss_limit} 02 58
+6700 poke {boss_limit} 02 58
+6850 poke {boss_limit} 02 58
+7000 poke {boss_limit} 02 58
+850 snap r850
+850 peek {boss_vt_end} 2
+850 peek {stage_phase} 1
+2300 snap r2300
+2300 peek {boss_vt_end} 2
+2300 peek {stage_phase} 1
+3500 snap r3500
+3500 peek {boss_vt_end} 2
+3500 peek {stage_phase} 1
+4950 snap r4950
+4950 peek {boss_vt_end} 2
+4950 peek {stage_phase} 1
+6500 snap r6500
+6500 peek {boss_vt_end} 2
+6500 peek {stage_phase} 1
+7600 snap end
+7600 peek {game_state} 1
+7600 peek {stage_phase} 1
+7600 peek {lag_frames} 2
+7600 peek {spr_dropped} 2
+7600 release P1 A
+7700 tap P1 A
+7780 snap allclear
+7780 peek {game_state} 1
+8300 tap P1 A
+8420 snap title
+8420 peek {game_state} 1
+8421 exit

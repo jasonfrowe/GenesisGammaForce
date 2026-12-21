@@ -3,10 +3,12 @@
 # from when the drill falls.
 # Reports as soak.txt, and boss_vt_end (0600 at most: the boss's art fits its
 # VRAM). For another boss, change first_stage. tools/play.sh tests/boss5.txt
+# (boss_limit: the bosses stay 4 minutes, too long for a test.)
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 04
 120 tap P1 Start
+900 poke {boss_limit} 17 70
 260 press P1 A
 700 snap boss
 900 press P1 Right

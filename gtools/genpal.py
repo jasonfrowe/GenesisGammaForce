@@ -144,6 +144,7 @@ def stage_palette(src):
 # blue-gray is often teal, and to a pale brown green.
 _STEEL = [L(1, 1, 2), L(2, 2, 3), L(3, 3, 4), L(4, 4, 5), L(5, 5, 6)]
 _CHITIN = [L(1, 0, 1), L(2, 1, 3), L(3, 2, 4), L(4, 3, 5), L(5, 4, 6)]
+_GOLD = [L(3, 2, 0), L(4, 3, 1), L(6, 4, 1), L(7, 6, 3), L(7, 7, 5)]
 BOSS_FIX = {
     3: {
         # The deck's steel and the armour on it: one ramp.
@@ -180,11 +181,19 @@ BOSS_FIX = {
         (226, 214, 190): L(6, 6, 5), (240, 236, 220): L(6, 6, 5),                      # bone, the eye's white
         (170, 245, 130): L(5, 7, 4), (140, 255, 200): L(5, 7, 4),                      # the pods' glow
     },
+    9: {
+        # One ramp of gold for the hull and the parts, without the green the nearest browns have.
+        **dict(zip([(90, 60, 20), (140, 100, 40), (196, 150, 60), (232, 198, 110), (255, 240, 190)], _GOLD)),
+        **dict(zip([(120, 90, 40), (170, 130, 60), (214, 176, 96), (240, 214, 150), (255, 248, 220)],
+                   [_GOLD[1], _GOLD[2], _GOLD[3], _GOLD[3], _GOLD[4]])),
+        (20, 10, 0): L(1, 0, 0), (20, 8, 0): L(1, 0, 0), (30, 16, 4): L(1, 0, 0), (60, 36, 10): L(3, 2, 0),
+        (150, 20, 40): L(4, 0, 1), (210, 40, 60): L(6, 1, 1), (180, 30, 40): L(4, 0, 1),
+    },
 }
 
 # Stages whose boss's wrecks are drawn in its own palette, not PAL1, which
 # has no browns.
-WRECK_OWN = {4, 6, 7, 8}
+WRECK_OWN = {4, 6, 7, 8, 9}
 
 
 def merge_hull(hull, hull_use, boss, boss_use, fix):

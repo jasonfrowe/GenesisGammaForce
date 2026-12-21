@@ -1,0 +1,53 @@
+# GAMMA PRIME's phases (prime_phase). At 1300, homing shots have taken the
+# prisms (1 hit point) but not the sealed core (1 too) nor a node (still
+# 0028). The Hyper Sword, held under the left node, breaks it: phase 1 at
+# 1460, the core open (part_shut) and the other node sealed. With the core
+# set to under half its hit points, it seals again and the prisms are back:
+# phase 2 at 1700 (part_dead).
+# The right node at 1860: phase 3. The core, at 1 hit point, dies (part_dead
+# all 1 at 2700, boss_escaped 0).
+# tools/play.sh tests/boss9_nodes.txt
+100 poke {test_god} 01
+100 poke {test_boss} 02
+100 poke {first_stage} 08
+120 tap P1 Start
+260 press P1 B
+900 poke {part_hp} 00 28 00 28 00 50 00 50 00 01 00 01 00 01 00 DC 00 DC 00 DC 00 01
+900 snap sealed
+1300 peek {prime_phase} 1
+1300 peek {part_hp} 22
+1300 peek {part_dead} 11
+1300 peek {part_shut} 11
+1300 release P1 B
+1300 poke {part_hp} 00 28 00 28 00 50 00 50 00 00 00 00 00 00 00 DC 00 DC 00 DC 02 BC
+1300 poke {pl_x} 03 80
+1301 poke {sword_gauge} ff
+1302 tap P1 Y
+1340 snap hyper
+1460 peek {prime_phase} 1
+1460 peek {part_dead} 11
+1460 peek {part_shut} 11
+1460 snap open
+1460 poke {part_hp} 00 00 00 28 00 50 00 50 00 00 00 00 00 00 00 DC 00 DC 00 DC 01 50
+1640 snap resealed
+1700 peek {prime_phase} 1
+1700 peek {part_dead} 11
+1700 peek {part_shut} 11
+1700 peek {boss_destruction} 1
+1700 poke {pl_x} 08 80
+1701 poke {sword_gauge} ff
+1702 tap P1 Y
+1860 peek {prime_phase} 1
+1860 peek {part_shut} 11
+1860 snap wild
+1860 poke {part_hp} 00 00 00 00 00 50 00 50 00 50 00 50 00 50 00 DC 00 DC 00 DC 00 01
+1870 poke {pl_x} 06 00
+1871 poke {sword_gauge} ff
+1872 tap P1 Y
+2100 snap dying
+2700 peek {part_dead} 11
+2700 peek {boss_escaped} 1
+2700 peek {boss_destruction} 1
+2700 peek {lag_frames} 2
+3300 snap clear
+3301 exit

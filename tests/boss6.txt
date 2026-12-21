@@ -2,10 +2,12 @@
 # invulnerable and sweeping from side to side, to the results. Reports as
 # soak.txt, and boss_vt_end (0600 at most: the boss's art fits its VRAM).
 # tools/play.sh tests/boss6.txt
+# (boss_limit: the bosses stay 4 minutes, too long for a test.)
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 05
 120 tap P1 Start
+900 poke {boss_limit} 17 70
 260 press P1 A
 700 snap boss
 900 press P1 Right
@@ -141,14 +143,13 @@
 5955 press P1 Left
 5985 release P1 Left
 6300 snap last
-15200 snap over4min
-15900 snap results
-15900 peek {boss_vt_end} 2
-15900 peek {boss_destruction} 1
-15900 peek {stage_phase} 1
-15900 peek {game_state} 1
-15900 peek {lag_frames} 2
-15900 peek {lag_at} 16
-15900 peek {frame_end_max} 2
-15900 peek {spr_dropped} 2
-15901 exit
+7100 snap results
+7100 peek {boss_vt_end} 2
+7100 peek {boss_destruction} 1
+7100 peek {stage_phase} 1
+7100 peek {game_state} 1
+7100 peek {lag_frames} 2
+7100 peek {lag_at} 16
+7100 peek {frame_end_max} 2
+7100 peek {spr_dropped} 2
+7101 exit

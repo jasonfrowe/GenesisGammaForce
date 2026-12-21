@@ -19,7 +19,7 @@
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Boss 9 is milestone 3: NULL until then. */
+/* MGF's stage_defs. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -125,6 +125,7 @@ static const stage_def_t stage_defs[] = {
         .gspr_n = 8,
         .rush = rush9,
         .rush_n = N(rush9),
+        .boss = &boss9,
     },
 };
 _Static_assert(N(stage_defs) == STAGE_COUNT, "a stage in the art has no stage_defs entry, or the other way");
@@ -273,7 +274,7 @@ const char *stage_title(u8 n)
 /* The bosses of this stage's own rush: none in the boss rush mode. */
 static u8 rush_n(void)
 {
-    return stage_boss_rush ? 0 : stage->rush_n;
+    return stage_boss_rush || test_boss == 2 ? 0 : stage->rush_n;
 }
 
 bool stage_is_last(void)
@@ -389,15 +390,6 @@ static void begin_boss(void)
     u8 n = rush_i < rush_n() ? stage->rush[rush_i] : stage_num;
     stage_phase = SP_BOSS;
     phase_timer = 0;
-    if (!stage_defs[n].boss) {
-        /* Not ported yet (milestone 3): the stage ends here. */
-        boss_destruction = 0;
-        boss_escaped = FALSE;
-        if (rush_i < rush_n())
-            rush_i++;
-        stage_phase = rush_i < rush_n() ? SP_RUSH : SP_CLEAR;
-        return;
-    }
     boss_art_load(n);
     boss_start(stage_defs[n].boss);
     music_play(stage_defs[n].boss_music);

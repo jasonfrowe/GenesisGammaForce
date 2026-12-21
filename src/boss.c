@@ -29,7 +29,8 @@ s16 boss_x, boss_y;
 s16 part_px[BOSS_PARTS_MAX], part_py[BOSS_PARTS_MAX];
 u16 part_hp[BOSS_PARTS_MAX];
 bool part_dead[BOSS_PARTS_MAX];
-bool boss_core_shut;
+bool part_shut[BOSS_PARTS_MAX];
+volatile u16 boss_limit;
 u8 part_aim[BOSS_PARTS_MAX];
 u8 boss_destruction;
 bool boss_escaped;
@@ -52,10 +53,12 @@ static u8 trail_i;
 /* Is the core shut: does a part that guards it still stand? */
 static void check_guards(void)
 {
+    if (!def->guard_n)
+        return;
     u8 down = 0;
     for (u8 k = 0; k < def->guard_n; k++)
         down += part_dead[def->guard_first + k];
-    boss_core_shut = down < (def->guard_open ? def->guard_open : def->guard_n);
+    part_shut[def->core] = down < (def->guard_open ? def->guard_open : def->guard_n);
 }
 
 static bool core_angry(void)
@@ -94,7 +97,8 @@ void boss_script_attack(void)
         if (part_dead[i])
             continue;
         if ((p->when == WHEN_ANGRY && !angry) || (p->when == WHEN_DEAD && !part_dead[p->arg]) ||
-            (p->when == WHEN_LATE && !angry && t < 3600))
+            (p->when == WHEN_LATE && !angry && t < 3600) || (p->when >= WHEN_OPEN && part_shut[def->core]) ||
+            (p->when == WHEN_WILD && !angry))
             continue;
         s16 x = part_px[i], y = part_py[i];
         if (y < 0 || y >= PF_H)
@@ -126,7 +130,7 @@ void boss_script_attack(void)
     }
 }
 
-static void script_fight(void)
+void boss_script_fight(void)
 {
     const motion_t *m = def->motion;
     u16 t = boss_fight_t;
@@ -204,6 +208,7 @@ void boss_start(const boss_def_t *d)
         const part_t *p = &def->parts[i];
         part_hp[i] = p->hp;
         flash[i] = 0;
+        part_shut[i] = FALSE;
         part_dead[i] = FALSE;
         part_aim[i] = 0;
         (void)p;
@@ -212,6 +217,7 @@ void boss_start(const boss_def_t *d)
         bg_layer_show(); /* its map came fresh with the boss's art */
         boss_y = Q4(-(def->hull->h * 8) - 8);
     }
+    boss_limit = def->time_limit;
     check_guards();
     orbit = 0;
     for (u8 k = 0; k < 16; k++)
@@ -288,11 +294,21 @@ static void destroy_part(u8 i, bool scored)
             destroy_part(k, scored);
 }
 
+void boss_regrow(u8 i)
+{
+    if (!part_dead[i])
+        return;
+    part_dead[i] = FALSE;
+    part_hp[i] = def->parts[i].hp;
+    flash[i] = 0;
+    boss_destruction -= def->parts[i].weight; /* it counts again when it falls again */
+}
+
 void boss_damage(u8 i, u8 dmg)
 {
     if (state != BS_FIGHT || i >= def->n || part_dead[i])
         return;
-    if (i == def->core && boss_core_shut)
+    if (part_shut[i] || ((def->parts[i].opt & PART_HYPER) && hit_weapon != WP_HYPER))
         return;
     flash[i] = 3;
     if ((boss_t & 7) == 0)
@@ -437,8 +453,8 @@ void boss_update(void)
         if (def->fight)
             def->fight();
         else
-            script_fight();
-        if (state_t > def->time_limit) {
+            boss_script_fight();
+        if (state_t > boss_limit) {
             state = BS_ESCAPE;
             boss_escaped = TRUE;
             bullets_cancel_all();
@@ -492,7 +508,7 @@ void boss_update(void)
             if (!part_dead[i]) {
                 u8 t = tgt_n;
                 tgt_add(part_px[i], part_py[i], p->hw, p->hh, (u8)(TGT_BOSS + i));
-                if (boss_core_shut && i == def->core && tgt_n != t)
+                if ((part_shut[i] || (p->opt & PART_HYPER)) && tgt_n != t)
                     tgt[t].shut = TRUE;
             }
         }
@@ -510,8 +526,9 @@ void boss_hud(bool force)
     /* Right panel, below the lives: the boss's portrait and name, how much
      * of it is destroyed, and its core's health. */
     static bool shown_shut;
-    if (boss_core_shut != shown_shut) {
-        shown_shut = boss_core_shut; /* opened: its label and bar light up */
+    bool shut = part_shut[def->core];
+    if (shut != shown_shut) {
+        shown_shut = shut; /* opened: its label and bar light up */
         force = TRUE;
     }
     if (force || shown_pct == 0xFF) {
@@ -519,7 +536,7 @@ void boss_hud(bool force)
         hud_text(36, 14, "BOSS", HC_RED, HC_PANEL);
         hud_text(33, 16, "DESTROY", HC_GRAY, HC_PANEL);
         hud_text(33, 19, "      ", HC_GRAY, HC_PANEL);
-        hud_text(33, 19, boss_core_shut ? "SHUT" : def->core_label, HC_GRAY, HC_PANEL);
+        hud_text(33, 19, shut ? "SHUT" : def->core_label, HC_GRAY, HC_PANEL);
     }
     if (boss_destruction != shown_pct || force) {
         shown_pct = boss_destruction;
@@ -536,6 +553,6 @@ void boss_hud(bool force)
     u8 h = (u8)(((u32)part_hp[c] * 14) / def->parts[c].hp);
     if (h != shown_hp || force) {
         shown_hp = h;
-        hud_bar(33, 20, 7, h, boss_core_shut ? HC_GRAY : HC_RED);
+        hud_bar(33, 20, 7, h, shut ? HC_GRAY : HC_RED);
     }
 }

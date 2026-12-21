@@ -2,10 +2,12 @@
 # invulnerable: the sweeps along the bottom, chases, its escape, the results.
 # Reports as soak.txt, and boss_vt_end (0600 at most: the boss's art fits its
 # VRAM). For another boss, change first_stage. tools/play.sh tests/boss4.txt
+# (boss_limit: the bosses stay 4 minutes, too long for a test.)
 100 poke {test_god} 01
 100 poke {test_boss} 01
 100 poke {first_stage} 03
 120 tap P1 Start
+900 poke {boss_limit} 15 18
 260 press P1 A
 700 snap boss
 1300 snap boss2

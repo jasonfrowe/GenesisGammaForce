@@ -11,7 +11,7 @@
 900 poke {part_hp} 00 46 00 46 00 46 00 46 00 46 00 46 00 6e 00 6e 00 6e 00 6e 00 01
 1290 snap shut
 1300 peek {part_hp} 22
-1300 peek {boss_core_shut} 1
+1300 peek {part_shut} 11
 1300 poke {part_hp} 00 46 00 46 00 46 00 46 00 46 00 46 00 01 00 01 00 01 00 01 00 01
 2600 snap open
 4000 peek {part_hp} 22

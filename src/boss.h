@@ -17,6 +17,10 @@ typedef struct boss_def boss_def_t;
 
 #define BOSS_PARTS_MAX 16 /* MGF's SPR_BOSS_N */
 #define NO_PARENT 0xFF
+/* Four minutes at least before a boss escapes: that is there to stop a
+ * player from camping for points, not to be a challenge. (MGF: 90 seconds
+ * to 2 minutes.) */
+#define BOSS_TIME 14400
 #define NO_SOCKET 0xFF
 
 enum
@@ -32,6 +36,8 @@ enum
  * only the frame it shows in VRAM, as the big guns do: for a boss that won't
  * fit otherwise. */
 #define PART_STREAM 2
+/* Only the Hyper Sword hurts it (GAMMA PRIME's nodes). */
+#define PART_HYPER 4
 
 typedef struct
 {
@@ -69,6 +75,8 @@ enum
     WHEN_ANGRY, /* the core is below half its hit points */
     WHEN_DEAD,  /* part arg (or, for PT_SPAWN, the core angry) is destroyed */
     WHEN_LATE,  /* angry, or a minute in */
+    WHEN_OPEN,  /* the core is open (part_shut) */
+    WHEN_WILD,  /* open and angry */
 };
 
 typedef struct
@@ -169,12 +177,20 @@ extern bool part_dead[BOSS_PARTS_MAX];
 extern u8 part_aim[BOSS_PARTS_MAX]; /* turret frame, 0 = down, clockwise */
 extern u8 boss_destruction;         /* percent of the boss destroyed */
 extern bool boss_escaped;
-extern bool boss_core_shut;         /* its guards still stand (guard_n) */
+/* It stops shots and takes no harm, and nothing homes on it. boss.c keeps the
+ * core's, for a boss with guards (guard_n); others may set them. */
+extern bool part_shut[BOSS_PARTS_MAX];
+extern volatile u16 boss_limit; /* def's time_limit, for test scripts to shorten */
 
 void boss_reset(void);
 void boss_start(const boss_def_t *def);
 void boss_update(void);
 void boss_damage(u8 part, u8 dmg);
+/* A destroyed part grows back, whole. */
+void boss_regrow(u8 part);
+/* The scripted fight: motion, turrets and patterns, for a fight() that adds
+ * to it. */
+void boss_script_fight(void);
 /* For a fight() that only moves the boss its own way: its patterns. */
 void boss_script_attack(void);
 bool boss_done(void);

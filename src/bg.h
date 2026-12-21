@@ -37,6 +37,9 @@ typedef struct
     const u8 *sky_map;
     u16 sky_rows;
     u8 sky_speed;
+    /* Flares: sky tiles from flare_a on (group B from flare_b), which take
+     * turns to erupt. 0 for none. */
+    u8 flare_a, flare_b;
     /* Solid towers, or NULL for nothing solid: a mask per sky row, bit c set
      * where column c (16 pixels) is clear; and finer, for the ship, 16 bits
      * per sky tile, a 4 x 4 grid of 4-pixel cells set where it is filled in. */
@@ -127,7 +130,7 @@ static inline bool bg_sky_hit_bs(u8 bx, u8 by)
 /* The sky row at this game pixel row: bit c set where column c (16 pixels
  * wide) is clear of towers. All clear off the screen or with none. */
 u16 bg_sky_clear(s16 gy);
-/* Is a flare erupting at this game pixel? (stage 9: not ported yet) */
+/* Is a flare erupting at this game pixel? (flare_a) */
 bool bg_flare_hit(s16 gx, s16 gy);
 
 /*

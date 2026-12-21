@@ -99,6 +99,55 @@ static void fade(void)
     PAL_setColors((u16)(PAL_GROUND * 16 + gfx->fade_first), out, gfx->fade_n, DMA_QUEUE);
 }
 
+/*
+ * Flares (stage_gfx_t's flare_a): two groups of sky tiles drawn in the sky
+ * palette's entries 5-7 (A) and 8-10 (B), which this sets as they go. Each
+ * group lies dark, a filament, then flickers faster and faster in warning,
+ * then erupts, then fades; B half a cycle behind A, so they take turns. The
+ * clock turns every other frame, as on the Atari 7800: at MGF's pace, twice
+ * this, they changed too often.
+ */
+#define FLARE_WARN 136
+#define FLARE_ERUPT 216
+#define FLARE_FADE 244
+enum
+{
+    FL_DARK,
+    FL_WARN,
+    FL_ERUPT,
+    FL_FADE,
+};
+#define RGB(r, g, b) RGB3_3_3_TO_VDPCOLOR(r, g, b)
+static const u16 flare_rgb[4][3] = {
+    [FL_DARK] = {RGB(3, 0, 0), RGB(3, 1, 0), RGB(4, 1, 0)},
+    [FL_WARN] = {RGB(5, 2, 0), RGB(6, 3, 0), RGB(7, 4, 1)},
+    [FL_ERUPT] = {RGB(6, 1, 0), RGB(7, 5, 2), RGB(7, 7, 6)},
+    [FL_FADE] = {RGB(5, 2, 0), RGB(6, 3, 1), RGB(7, 4, 2)},
+};
+static u16 flare_t;
+static u8 flare_state[2];
+
+static u8 flare_phase(u8 t)
+{
+    if (t < FLARE_WARN)
+        return FL_DARK;
+    if (t < FLARE_ERUPT) /* flicker, faster toward the end */
+        return (t & (t < FLARE_WARN + 40 ? 8 : 4)) ? FL_WARN : FL_DARK;
+    return t < FLARE_FADE ? FL_ERUPT : FL_FADE;
+}
+
+static void flares(void)
+{
+    flare_t++;
+    for (u8 g = 0; g < 2; g++) {
+        u8 st = flare_phase((u8)((flare_t >> 1) + g * 128));
+        if (st == flare_state[g])
+            continue;
+        flare_state[g] = st;
+        PAL_setColors((u16)(PAL_SKY * 16 + 5 + g * 3), flare_rgb[st], 3, DMA_QUEUE);
+    }
+}
+
 /* The ground's palette whitened, by steps up to halfway:
  * worked out as the stage loads. */
 static u16 pale_pal[BG_PALE][16];
@@ -136,6 +185,8 @@ void bg_pale(u8 level)
 
 static void capture(void)
 {
+    flare_t = 0;
+    flare_state[0] = flare_state[1] = FL_FADE + 1; /* neither: set both */
     fade_level = 16;
     make_pale();
     for (u8 p = 0; p < CYCLED; p++) {
@@ -376,12 +427,16 @@ static void find_clear_rows(void)
     }
 }
 
-/* Flares: stage 9's, still to come. */
 bool bg_flare_hit(s16 gx, s16 gy)
 {
-    (void)gx;
-    (void)gy;
-    return FALSE;
+    if (flare_state[0] != FL_ERUPT && flare_state[1] != FL_ERUPT)
+        return FALSE;
+    if (!sky_on || gx < 0 || gx >= PF_W || gy < 0 || gy >= PF_H)
+        return FALSE;
+    u8 tile = gfx->sky_map[((u16)(bg_sky_top + gy) >> 4) * MAP_COLS + ((u16)gx >> 4)];
+    if (tile < gfx->flare_a)
+        return FALSE;
+    return flare_state[tile >= gfx->flare_b] == FL_ERUPT;
 }
 
 void bg_reset(void)
@@ -450,6 +505,8 @@ u8 bg_update(void)
         if (bg_sky_top < 0)
             bg_sky_top = 0;
     }
+    if (sky_on && gfx->flare_a)
+        flares();
     if (bg_sky_top <= 0)
         bg_hazard = FALSE; /* the sky's last screen is empty */
     find_clear_rows();

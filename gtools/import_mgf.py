@@ -396,6 +396,37 @@ def shut_eye(frame):
     return out
 
 
+def sealed_core(frame):
+    """GAMMA PRIME's core sealed, as AtariGammaForce's: a gold iris over its glow. BOSS9's indices."""
+    out = np.array(frame)
+    ys, xs = np.nonzero(np.isin(out, (10, 11)))
+    cy, cx, r = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2, (ys.max() - ys.min() + 1) / 2
+    yy, xx = np.mgrid[0:out.shape[0], 0:out.shape[1]]
+    d = np.hypot(yy - cy, xx - cx)
+    blade = ((np.arctan2(yy - cy, xx - cx) + d / r * 1.2) / (np.pi / 3)) % 1  # six blades, curling in
+    lid = np.where(blade < 0.22, 1, np.where(blade < 0.6, 3, 5))
+    return np.where(d <= r + 0.6, lid, out).astype(np.uint8)
+
+
+def node_frames():
+    """GAMMA PRIME's nodes (AtariGammaForce's; MGF has none), 16x16 in BOSS9's indices: sealed in gold, then
+    live, its red eye dim and bright."""
+    yy, xx = np.mgrid[0:16, 0:16] - 7.5
+    d = np.hypot(yy, xx)
+    base = np.where(d > 7.6, 0, np.where(d > 6.4, 1, np.where(yy + xx < -2, 6, np.where(yy + xx < 4, 4, 2))))
+    out = []
+    for eye in ((3, 5), (7, 8), (8, 9)):
+        fr = np.where(d < 4.6, 1, base)
+        fr = np.where(d < 3.8, eye[0], fr)
+        fr = np.where(d < 2.4, eye[1], fr)
+        if eye[0] == 3:
+            fr = np.where((d < 3.8) & (np.abs(yy) < 1), 1, fr)  # shut: a seam
+        else:
+            fr = np.where((d < 1.2), 6, fr)
+        out.append(fr.astype(np.uint8))
+    return out
+
+
 def shared(preview):
     f = CFile("gfx", ["../art.h"])
     maps = genpal.resident_maps()
@@ -567,6 +598,8 @@ def stage(st, preview, enemy_tiles, combo_index):
             f".ground_map = s{n}_ground_map", f".map_rows = {rows}", f".loop_rows = {d['MAP_LOOP_ROWS']}"]
     lost += genpal.report(f"S{n} TILES", ground, gpal, ident)
 
+    if d.get("FLARE_A"):
+        init += [f".flare_a = {d['FLARE_A']}", f".flare_b = {d['FLARE_B']}"]
     if d.get("FADE_N"):
         init += [f".fade_first = {d['FADE_FIRST']}", f".fade_n = {d['FADE_N']}"]
 
@@ -654,6 +687,9 @@ def stage(st, preview, enemy_tiles, combo_index):
     if wname == "PAL3":
         init.append(".wreck_own = TRUE")
     art = []
+    if n == 9:
+        items["boss_node"] = {"name": "boss_node", "boss": True, "frames": node_frames(), "pal": bpal_src}
+        st["items"].append(items["boss_node"])
     boss_n = 0
     for it in st["items"]:
         if not it.get("boss") or "frames" not in it or it["name"] in ("hull_tiles", "portrait"):
@@ -663,12 +699,14 @@ def stage(st, preview, enemy_tiles, combo_index):
         src = [np.asarray(fr) for fr in it["frames"]]
         if (n, nm) == (8, "boss_eye"):
             src = it["frames"] = list(src) + [shut_eye(src[0])]
+        if (n, nm) == (9, "boss_core"):
+            src = it["frames"] = list(src) + [sealed_core(src[0])]
         frames = [remap(fr, bmap) for fr in src]
         sym = f"b{n}_{nm}"
         boss_n += sheet(f, sym, frames, "PAL3")
         f.define(f"B{n}_{nm.upper()}", len(art), "index in boss_art")
         art.append(sym)
-        if wmap and len(frames) != 8:  # 8 frames: a turret or gun that turns
+        if wmap and len(frames) != 8 and nm != "boss_node":  # 8 frames: a turret or gun that turns
             boss_n += sheet(f, sym + "_wreck", [remap(src[0], wmap)], wname + ", wrecked")
             f.define(f"B{n}_{nm.upper()}_WRECK", len(art))
             art.append(sym + "_wreck")

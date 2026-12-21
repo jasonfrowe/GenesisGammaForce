@@ -97,7 +97,7 @@ static u8 frame(u8 i)
             clock = RING_PERIOD - GLARE;
         else if (++clock >= RING_PERIOD)
             clock = 0;
-        if (boss_core_shut)
+        if (part_shut[BP_EYE])
             return 2; /* its lids closed (import_mgf.py's shut_eye) */
         return clock >= RING_PERIOD - GLARE;
     }
@@ -113,7 +113,7 @@ const boss_def_t boss8 = {
     .parts = parts,
     .n = BP_N,
     .core = BP_EYE,
-    .time_limit = 6000,
+    .time_limit = BOSS_TIME,
     .frame = frame,
     .bullet_cap = 36,
     .guard_first = BP_CLAW_L, /* not in MGF: the 7800's, and Dr. Thorne says so */

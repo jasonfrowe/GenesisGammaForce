@@ -9,9 +9,9 @@
 #define ROWS HUD_ROWS
 #define SLOTS_OWN VT_TEXT_ROWS
 #define SLOTS (SLOTS_OWN + VT_OVERLAY_N / COLS)
-/* Rows drawn into tiles a frame: a full row of text costs the 68000 some
- * 20 lines of the screen's time. */
-#define RENDER_MAX 2
+/* Rows drawn into tiles a frame: a full row of text costs the 68000 up to 70
+ * lines of the screen's time. */
+#define RENDER_MAX 1
 /* When the game's logic ends below this line of the screen, there is no time
  * left to draw text: it waits, at most LATE_MAX frames. A kill that completes
  * a chain is the case that matters, a busy frame and its popup at once. */

@@ -90,7 +90,7 @@ static u8 frame(u8 i)
     if (i >= BP_SAT0 && i <= BP_SAT3)
         return ((boss_t >> 3) + i) & 1;
     if (i == BP_CORE)
-        return boss_core_shut ? 0 : (boss_t >> 3) & 1; /* it pulses once open */
+        return part_shut[BP_CORE] ? 0 : (boss_t >> 3) & 1; /* it pulses once open */
     return part_aim[i];
 }
 
@@ -99,7 +99,7 @@ const boss_def_t boss6 = {
     .parts = parts,
     .n = BP_N,
     .core = BP_CORE,
-    .time_limit = 14400, /* 4 minutes (MGF: 100 seconds): the core opens late */
+    .time_limit = BOSS_TIME,
     .frame = frame,
     .bullet_cap = 36,
     .guard_first = BP_SAT0, /* not in MGF: the 7800's, and Dr. Thorne says so */
