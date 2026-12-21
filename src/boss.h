@@ -28,8 +28,9 @@ enum
 
 /* part_t.opt: MGF's MODE5_HFLIP. */
 #define PART_HFLIP 1
-/* An animated PK_SPRITE with a sheet to itself that keeps only the frame it
- * shows in VRAM, as the big guns do: for a boss that won't fit otherwise. */
+/* An animated PK_SPRITE with a sheet to itself, or a small turret, that keeps
+ * only the frame it shows in VRAM, as the big guns do: for a boss that won't
+ * fit otherwise. */
 #define PART_STREAM 2
 
 typedef struct

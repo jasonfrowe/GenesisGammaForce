@@ -71,7 +71,7 @@ extern const u32 spr_b7_boss_breech[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b7_boss_breech;
 
 #define B7_BOSS_BREECH 0 /* index in boss_art */
-extern const u32 spr_b7_boss_breech_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b7_boss_breech_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B7_BOSS_BREECH_WRECK_TILES 16
 #define B7_BOSS_BREECH_WRECK_FRAMES 1
 #define B7_BOSS_BREECH_WRECK_FT 16 /* tiles a frame */
@@ -89,7 +89,7 @@ extern const u32 spr_b7_boss_cap[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b7_boss_cap;
 
 #define B7_BOSS_CAP 2 /* index in boss_art */
-extern const u32 spr_b7_boss_cap_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b7_boss_cap_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B7_BOSS_CAP_WRECK_TILES 16
 #define B7_BOSS_CAP_WRECK_FRAMES 1
 #define B7_BOSS_CAP_WRECK_FT 16 /* tiles a frame */
@@ -107,7 +107,7 @@ extern const u32 spr_b7_boss_muzzle[256]; /* 2 frames 32x32, PAL3 */
 extern const sheet_t sh_b7_boss_muzzle;
 
 #define B7_BOSS_MUZZLE 4 /* index in boss_art */
-extern const u32 spr_b7_boss_muzzle_wreck[128]; /* 1 frames 32x32, PAL1, wrecked */
+extern const u32 spr_b7_boss_muzzle_wreck[128]; /* 1 frames 32x32, PAL3, wrecked */
 #define SPR_B7_BOSS_MUZZLE_WRECK_TILES 16
 #define B7_BOSS_MUZZLE_WRECK_FRAMES 1
 #define B7_BOSS_MUZZLE_WRECK_FT 16 /* tiles a frame */

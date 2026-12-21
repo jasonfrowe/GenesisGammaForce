@@ -492,6 +492,15 @@ const u32 spr_snow[32] = {
 
 const sheet_t sh_snow = {spr_snow, &lay_16x8, 2};
 
+const u32 spr_rocket[32] = {
+    0x00000001, 0x00000001, 0x0000001D, 0x0000001D, 0x000001DD, 0x000001DD, 0x00001BDD, 0x00001BDD,
+    0x00001BDD, 0x00001BDD, 0x00001444, 0x00001444, 0x00001BDD, 0x00001BDD, 0x00001BDD, 0x00001BDD,
+    0x00001BDD, 0x00001444, 0x00011444, 0x00011BDD, 0x00141BDD, 0x00141BDD, 0x01441BDD, 0x01441BDD,
+    0x14441BDD, 0x14441BDD, 0x14440CCC, 0x00000CCC, 0x000000CC, 0x000000CC, 0x0000000C, 0x0000000C
+};
+
+const sheet_t sh_rocket = {spr_rocket, &lay_8x32, 1};
+
 const u32 spr_hyper[3072] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
@@ -2469,6 +2478,9 @@ const layout_t lay_8x8 = {8, 8, 1, 1, lay_8x8_p};
 
 static const piece_t lay_8x16_p[1] = {{0, 0, SPRITE_SIZE(1, 2), 0}};
 const layout_t lay_8x16 = {8, 16, 1, 2, lay_8x16_p};
+
+static const piece_t lay_8x32_p[1] = {{0, 0, SPRITE_SIZE(1, 4), 0}};
+const layout_t lay_8x32 = {8, 32, 1, 4, lay_8x32_p};
 
 static const piece_t lay_16x8_p[1] = {{0, 0, SPRITE_SIZE(2, 1), 0}};
 const layout_t lay_16x8 = {16, 8, 1, 2, lay_16x8_p};

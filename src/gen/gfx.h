@@ -151,6 +151,14 @@ extern const u32 spr_snow[32]; /* 2 frames 16x8, PAL0 */
 #define SNOW_H 8
 extern const sheet_t sh_snow;
 
+extern const u32 spr_rocket[32]; /* 1 frames 8x32, PAL0 or PAL1, loaded over the snow (rockets.c) */
+#define SPR_ROCKET_TILES 4
+#define ROCKET_FRAMES 1
+#define ROCKET_FT 4 /* tiles a frame */
+#define ROCKET_W 8
+#define ROCKET_H 32
+extern const sheet_t sh_rocket;
+
 extern const u32 spr_hyper[3072]; /* 4 frames 96x64, PAL0, overlay */
 #define SPR_HYPER_TILES 384
 #define HYPER_FRAMES 4
@@ -444,6 +452,7 @@ extern const resident_t resident[18]; /* loaded at power on */
 
 extern const layout_t lay_8x8;
 extern const layout_t lay_8x16;
+extern const layout_t lay_8x32;
 extern const layout_t lay_16x8;
 extern const layout_t lay_16x16;
 extern const layout_t lay_24x24;

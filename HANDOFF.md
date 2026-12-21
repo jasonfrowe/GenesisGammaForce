@@ -1,24 +1,24 @@
-# Handoff — 2026-12-20 (milestone 3: stages 2 to 6 done)
+# Handoff — 2026-12-20 (milestone 3: stages 2 to 7 done)
 
 ## State
-- Stages 1 to 6 play: title (stage select, boss rush), waves and ground units, the warning, the boss
-  (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION), results, the next stage,
-  game over. The user is happy with 1 to 5; stage 6 has only been played by scripts.
+- Stages 1 to 7 play: title (stage select, boss rush), waves and ground units, the warning, the boss
+  (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER), results, the next stage,
+  game over. The user is happy with 1 to 5; stages 6 and 7 have only been played by scripts.
 - Music by XGM2 (`res/resources.res`, 20 tracks); the user is mastering it. Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
-- Bosses 7-9 are NULL in `stage_defs`: those stages end after the warning.
+- Bosses 8 and 9 are NULL in `stage_defs`: those stages end after the warning.
 - Shared by the stages to come:
   - Towers (`bg_hazard`, `sky_clear`/`sky_fine` masks from `import_mgf.py`): on for stages 2, 5, 6 and 8.
   - Depth with a sky (`spr_over_sky`, sprites.h): ground units under it, the rest over it, and 14
     masking sprites that clip the high ones at the panels. A sprite that starts more than 31 pixels
     out from the playfield must not be added.
   - Hulls: `bg_layer_load/show/move/tile/hide` (bg.h). `import_mgf.py` writes the hulls of stages 3
-    and 5-9 and merges their palettes; only the colours of stages 3 and 6 have been touched up (`BOSS_FIX`). A boss run
+    and 5-9 and merges their palettes; only the colours of stages 3, 6 and 7 have been touched up (`BOSS_FIX`). A boss run
     from tables names its craters and sockets in a `hull_t`; boss.c does the rest (stage 5's is the first).
   - `boss_wreck_load()`: a boss sheet only one part uses gets its wreck loaded over it when the part
     dies. `boss_frame_load()`: a 32x32 gun loads the frame it shows. Stage 2's boss art ends at tile
-    1463 of 1536, stage 3's at 1468, stage 5's at 1527: its drill and reactor load the frame they
-    show too (`PART_STREAM`).
+    1463 of 1536, stage 3's at 1468, stage 5's at 1527, stage 7's at 1521: some of
+    their parts load the frame they show too (`PART_STREAM`; stage 7's small turrets as well).
   - Bosses run from tables (`motion_t`, `pattern_t`): stage 4's is the first. `draw_link()` leaves out
     the hidden columns of a chain's links, or the wyrm loses its tail to the 320 pixels a line.
   - Boss code was 40% of the wyrm's frame: patterns count down (no divides) and fire one volley a frame,
@@ -26,6 +26,8 @@
     Holding the vulcan still shows no lag where a moving spread shot does: test with `boss4_spread`.
   - Weather (weather.c, `stage_def_t.blizzard`): snow in its own sprite group, the first to give way;
     the wind, which player.c adds to the ship; `bg_pale()` whitens the ground in the gusts.
+  - Rockets from behind (rockets.c, `stage_def_t.rockets`), AtariGammaForce's: in the snow's VRAM, a target
+    with `TGT_NONE` and `shut` (stops shots, nothing homes on it). `sfx_hiss` is made in generate_sfx.py.
   - The ground's fade (`bg_set_fade`, `stage_gfx_t.fade_first`): blue rounds up, or 3 bits turn it green.
   - Satellites: `orbit_*` in `motion_t` (stage 6's is the first).
   - `bullet_volley()` for rings and fans. Use it, not a loop of `bullet_fire()`.
@@ -36,25 +38,28 @@
   (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship),
   `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
   heaviest load), `stage5`, `boss5` (GLACIER CRAWLER), `stage6`, `boss6` (HALO STATION),
-  `boss6_shut` (its core can't be hurt before the satellites are gone). `stage5_spread` still shows 3.
+  `boss6_shut` (its core can't be hurt before the satellites are gone),
+  `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still). `stage5_spread` still shows 3.
   - Test hooks: `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. Play-test stage 6 by hand: the ocean's fade, HALO STATION's difficulty.
-2. Stage 7: MegaGammaForce's boss7.c, its hull and `BOSS_FIX` colours.
-3. Then 8, 9 (flares, rush, GAMMA PRIME).
+1. Play-test stages 6 and 7 by hand: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`,
+   `RISE` in rockets.c), MASS DRIVER's difficulty.
+2. Stage 8: MegaGammaForce's boss8.c, its hull and `BOSS_FIX` colours, and its towers.
+3. Then 9 (flares, rush, GAMMA PRIME).
 
 ## Backlog
-- Stage 5's last blizzard loses 3 frames with the spread shot on the move. HALO STATION
+- Stage 5's last blizzard loses 3 frames with the spread shot on the move, and stage 7's waves 3 (with or
+  without the rockets). HALO STATION
   loses 1 with it in the first 90 seconds.
 - HALO STATION's core is shut while a satellite orbits, as AtariGammaForce's (`guard_first`, `guard_n` in
   boss_def_t; the HUD says SHUT, the bar is gray and the core doesn't pulse). Its falling debris and
   gunships are not done.
 - AtariGammaForce's stage 5 also drops slabs of ice from the shelves, and its GLACIER CRAWLER is longer,
   with a bridge and a drive to the reactor sled. Not done here: the boss is MegaGammaForce's.
-- The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp. Stages 4 and 6 draw them in
+- The wreck copies are purple, where MGF's were brown: PAL1 has no brown ramp. Stages 4, 6 and 7 draw them in
   the boss's own palette instead (`WRECK_OWN` in genpal.py); others could be.
 - The Gamma Core fills the 80 sprites: shots and explosions flicker in the thick of it.
 - The DUNE WYRM moves as AtariGammaForce's (path to the bottom, a chase per 3 parts down) and, as there,

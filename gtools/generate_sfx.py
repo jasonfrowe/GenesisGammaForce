@@ -36,6 +36,29 @@ NAMES = ["vulcan", "homing", "spread", "plasma", "sword", "hyper", "player_die",
          "boss_hit"]
 
 
+def hiss():
+    """Not MGF's: AtariGammaForce's rocket on its rail (stage 7), noise rising to the launch, 0.8 s."""
+    n = int(0.8 * OUT_RATE)
+    noise = np.random.default_rng(7).uniform(-1, 1, n)
+    out, low, band = np.zeros(n), 0.0, 0.0
+    for i in range(n):  # a band-pass sweeping from 500 to 3500 Hz
+        k = i / n
+        f = 2 * np.sin(np.pi * (500 + 3000 * k * k) / OUT_RATE)
+        low += f * band
+        band += f * (noise[i] - low - 0.5 * band)
+        out[i] = band * (0.25 + 0.75 * k)
+    return out / np.max(np.abs(out)) * 0.7
+
+
+def write(path, x):
+    pcm = np.round(x * 127).astype(np.int16) * 256  # the 8-bit levels XGM2 will play
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(OUT_RATE)
+        w.writeframes(pcm.astype("<i2").tobytes())
+
+
 def build_renderer():
     src = ROOT / "gtools" / "opl2render"
     exe = ROOT / "out" / "opl2render"
@@ -82,15 +105,11 @@ def main():
         x[end - fade:] *= np.linspace(1, 0, fade)
         clipped = int(np.sum(np.abs(x) > 1))
         x = np.clip(x, -1, 1)
-        pcm = np.round(x * 127).astype(np.int16) * 256  # the 8-bit levels XGM2 will play
-        with wave.open(str(out_dir / f"{name}.wav"), "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(OUT_RATE)
-            w.writeframes(pcm.astype("<i2").tobytes())
+        write(out_dir / f"{name}.wav", x)
         total += (end + 255) // 256 * 256
         print(f"  {name:12} {end / OUT_RATE:5.2f}s  peak {np.max(np.abs(x)):.2f}" +
               (f"  clipped {clipped}" if clipped else ""))
+    write(out_dir / "hiss.wav", hiss())
     tmp.unlink()
     print(f"{len(NAMES)} effects, {total // 1024} KB in ROM")
 

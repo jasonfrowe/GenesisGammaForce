@@ -161,11 +161,20 @@ BOSS_FIX = {
                    [L(1, 1, 2), L(2, 2, 3), L(3, 3, 4), L(5, 5, 6), L(6, 6, 7)])),
         (36, 40, 60): L(1, 1, 2), (14, 16, 26): L(0, 0, 0),  # vents, shadow
     },
+    7: {
+        # The gun platform's gunmetal, plain grays, and one copper ramp with the hazard stripes.
+        **dict(zip([(44, 46, 50), (72, 74, 78), (108, 108, 110), (150, 148, 146), (204, 200, 194)],
+                   [L(1, 1, 1), L(2, 2, 2), L(3, 3, 3), L(4, 4, 4), L(6, 6, 6)])),
+        (226, 222, 214): L(6, 6, 6), (40, 36, 46): L(1, 1, 1), (14, 14, 18): L(0, 0, 0), (8, 8, 14): L(0, 0, 0),
+        (110, 50, 20): L(3, 1, 0), (190, 100, 40): L(5, 3, 1), (250, 170, 90): L(7, 5, 2),
+        (230, 170, 30): L(7, 5, 2), (255, 200, 60): L(7, 5, 2),
+        (240, 210, 255): L(7, 6, 7), (255, 250, 220): L(7, 6, 7), (130, 36, 40): L(4, 1, 1),
+    },
 }
 
 # Stages whose boss's wrecks are drawn in its own palette, not PAL1, which
 # has no browns.
-WRECK_OWN = {4, 6}
+WRECK_OWN = {4, 6, 7}
 
 
 def merge_hull(hull, hull_use, boss, boss_use, fix):

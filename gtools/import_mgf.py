@@ -359,6 +359,26 @@ def snow_frames():
     return [long, short]
 
 
+def rocket_frames():
+    """Stage 7's rockets from behind, AtariGammaForce's idea too: the left half, 8x32 (the right is its
+    mirror). Its body's index is red in FIRE and yellow in ENEMY, so it blinks by changing palette."""
+    art = np.zeros((32, 8), np.uint8)
+    for y in range(32):
+        if y < 26:  # nose, then hull; bands
+            w = min(4, 1 + y // 2)
+            art[y, 8 - w:] = 4 if y in (10, 11, 17, 18) else 13
+            art[y, 8 - w] = 1
+            if w == 4 and y not in (10, 11, 17, 18):
+                art[y, 5] = 11
+        if 18 <= y < 27:  # fins
+            f = (y - 16) // 2
+            art[y, max(0, 4 - f):4] = 4
+            art[y, max(0, 4 - f)] = 1
+        if y >= 26:  # flame
+            art[y, 8 - max(1, (33 - y) // 2):] = 12
+    return [art]
+
+
 def shared(preview):
     f = CFile("gfx", ["../art.h"])
     maps = genpal.resident_maps()
@@ -398,6 +418,7 @@ def shared(preview):
         ("expl32", fire(fx.explosion_frames(32, 5), "EXPLOSION"), "PAL0", True),
         ("gem", panel(gems), "PAL1, HUD tiles: unlit, red, blue, yellow", True),
         ("snow", snow_frames(), "PAL0", True),
+        ("rocket", rocket_frames(), "PAL0 or PAL1, loaded over the snow (rockets.c)", False),
         # Drawn doubled in MGF, so doubled here, and copied into the overlay when shown.
         ("hyper", [double(fr) for fr in fire(fx.sword_frames(), "SHOTS")], "PAL0, overlay", False),
         ("beam", [np.repeat(fr, 2, axis=0) for fr in fire(fx.beam_frames(), "SHOTS")], "PAL0, overlay (MGF: VDOUBLE)",

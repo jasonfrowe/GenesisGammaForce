@@ -25,6 +25,8 @@ typedef struct
     const u8 *music, *boss_music;
     u8 speed;  /* ground scroll, pixels per frame in 1/256 */
     u8 gspr_n; /* ground units this stage shows at once, up to GSPR_MAX */
+    /* Rockets from behind the ship (rockets.c). */
+    bool rockets;
     /* The ground colours that fade (stage_gfx_t's fade_first) dim toward
      * black as the scroll goes from fade_from to fade_to pixels. */
     u16 fade_from, fade_to;

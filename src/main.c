@@ -21,6 +21,7 @@
 #include "util.h"
 #include "vram.h"
 #include "weather.h"
+#include "rockets.h"
 
 u16 frame_count;
 bool frame_loaded;
@@ -268,6 +269,7 @@ static void play_frame(void)
     enemies_update(scroll);
     boss_update();
     weather_update();
+    rockets_update();
     player_update(stage_phase != SP_CLEAR);
     shots_update();
     bullets_update();

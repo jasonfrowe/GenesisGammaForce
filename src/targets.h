@@ -9,6 +9,7 @@
  */
 #define TGT_N 48
 #define TGT_BOSS 0x40
+#define TGT_NONE 0xFF /* stops shots; nothing can hurt it */
 
 extern u8 tgt_n;
 /* MGF kept an array per field; one of structs is far cheaper to walk (and

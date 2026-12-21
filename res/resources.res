@@ -39,3 +39,4 @@ WAV sfx_explode "sfx/explode.wav" XGM2 13300
 WAV sfx_big_explode "sfx/big_explode.wav" XGM2 13300
 WAV sfx_warning "sfx/warning.wav" XGM2 13300
 WAV sfx_boss_hit "sfx/boss_hit.wav" XGM2 13300
+WAV sfx_hiss "sfx/hiss.wav" XGM2 13300

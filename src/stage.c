@@ -12,13 +12,14 @@
 #include "sprites.h"
 #include "vram.h"
 #include "weather.h"
+#include "rockets.h"
 
 #define N(a) ((u8)(sizeof(a) / sizeof((a)[0])))
 
 /* Stage 9's boss rush: the Spire Warden, the Dune Wyrm, the Halo Station. */
 static const u8 rush9[] = {1, 3, 5};
 
-/* MGF's stage_defs. Bosses 7-9 are milestone 3: NULL until then. */
+/* MGF's stage_defs. Bosses 8 and 9 are milestone 3: NULL until then. */
 static const stage_def_t stage_defs[] = {
     {
         .gfx = &stage_gfx[0],
@@ -98,6 +99,8 @@ static const stage_def_t stage_defs[] = {
         .boss_music = music_boss7,
         .speed = 160,
         .gspr_n = 12,
+        .rockets = TRUE,
+        .boss = &boss7,
     },
     {
         .gfx = &stage_gfx[7],
@@ -179,7 +182,7 @@ void boss_art_load(u8 n)
         if (i >= b->n || (b->parts[i].kind != PK_TURRET && !(b->parts[i].opt & PART_STREAM)))
             continue;
         u8 t = g->boss_art[b->parts[i].img]->lay->tiles;
-        if (t > 4) {
+        if (t > 4 || (b->parts[i].opt & PART_STREAM)) {
             streamed |= 1UL << b->parts[i].img;
             boss_vt[b->parts[i].img] = vt; /* where a PART_STREAM's wreck goes */
             boss_part_vt[i] = vt;
@@ -321,6 +324,7 @@ void stage_reset(void)
     phase_timer = 0;
     popup_timer = 0;
     weather_reset();
+    rockets_reset();
     bg_set_fade(stage->fade_from, stage->fade_to);
     for (u8 i = 0; i < GROUPS; i++)
         g_left[i] = 0;

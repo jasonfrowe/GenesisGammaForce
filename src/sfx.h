@@ -24,6 +24,7 @@ enum
     SFX_BIG_EXPLODE,
     SFX_WARNING,
     SFX_BOSS_HIT,
+    SFX_HISS, /* not MGF's: stage 7's rockets (rockets.c) */
     SFX_COUNT,
 };
 

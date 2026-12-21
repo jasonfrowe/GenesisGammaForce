@@ -96,6 +96,8 @@ s8 tgt_nearest(u8 bx, u8 by)
 void tgt_damage(u8 i, u8 dmg)
 {
     u8 ref = tgt[i].ref;
+    if (ref == TGT_NONE)
+        return;
     if (ref >= TGT_BOSS)
         boss_damage((u8)(ref - TGT_BOSS), dmg);
     else

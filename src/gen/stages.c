@@ -214,6 +214,7 @@ const stage_gfx_t stage_gfx[STAGE_COUNT] = {
         .hull_h = 9,
         .hull_cycle = 7,
         .pal_boss = s7_pal_boss,
+        .wreck_own = TRUE,
         .boss_art = s7_boss_art,
         .boss_art_n = 7,
         .portrait = &sh_b7_portrait,

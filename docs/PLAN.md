@@ -151,7 +151,7 @@ the new parts, and HANDOFF.md updated.
    Plus music and sfx, title and game over.
    - Tests: `soak` and `boss` scripts (MGF's `playtest.py` as Lua play
      scripts) report lag frames and sprite overflow.
-3. **Stages 2-9** (stages 2 to 6 done): obstacles and masks, the data boss engine and hulls
+3. **Stages 2-9** (stages 2 to 7 done): obstacles and masks, the data boss engine and hulls
    on plane A, trains, flares, palette fades, all bosses, boss rush.
    About one stage per session.
 4. **Story:** cutscene engine (teletype text, pictures, portraits),
