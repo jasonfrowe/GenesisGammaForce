@@ -40,6 +40,8 @@
   4 frames after the boss's art DMA, frames with over 1 KB of DMA wait for the Z80
   (`Z80_setForceDelayDMA`), and the DMAs outside the queue raise the bus protection (`tiles_dma()`). Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
+  An effect keeps its priority only for its notes (`sfx_hold`, from MGF's streams), not while its release rings:
+  held to the sample's end, a chain silenced gunfire for nearly a second.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
 - The title (main.c's `enter_title()`): AtariGammaForce's ship concept art, letterboxed, with a GENESIS

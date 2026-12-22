@@ -30,7 +30,8 @@ MegaGammaForce's effects are OPL2 register streams (its `music/sfx/<name>.vgm`).
 through Nuked OPL2 Lite (`opl2render/`, built with `cc` into `out/`), trims and fades the tail,
 resamples to 13300 Hz and writes `res/sfx/<name>.wav`; `res/resources.res` lists them as rescomp
 `WAV ... XGM2`. One gain (`GAIN`) for all keeps MGF's balance; `MAX_SECONDS` caps the long ones.
-The game plays them on XGM2's PCM channels 2 (player) and 3 (enemies), mixed on FM6.
+The game plays them on XGM2's PCM channels 2 (player) and 3 (enemies), mixed on FM6. It also writes
+`src/gen/sfx_hold.h`: how long each effect keeps its priority, its stream's length without the release.
 
 ```sh
 .venv/bin/python gtools/generate_sfx.py

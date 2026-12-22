@@ -1,6 +1,7 @@
 #include "sfx.h"
 #include "game.h"
 #include "resources.h"
+#include "gen/sfx_hold.h"
 
 /*
  * MGF played each effect as an OPL2 register stream on its own two
@@ -9,9 +10,11 @@
  * channels are XGM2's PCM channels 2 and 3 (1 is the music's). XGM2 mixes
  * them on FM6, which the music leaves free.
  *
- * MGF's rule holds: a lower priority never cuts off a higher one still
- * playing; XGM2 itself refuses a sample whose priority is below the
- * playing one's. And one start per channel a frame, as MGF's "triggered":
+ * MGF's rule holds: a lower priority never cuts off a higher one until its
+ * stream has ended (sfx_hold, in frames); the release that rings on after
+ * that gives way to anything. The samples include the release, so XGM2's own
+ * priorities would hold the channel through it (nearly a second without
+ * gunfire after a chain): all are given the same one. And one start per channel a frame, as MGF's "triggered":
  * a second of the same priority in that frame changes nothing.
  */
 
@@ -50,7 +53,11 @@ typedef struct
     SoundPCMChannel ch;
     u16 frame;   /* frame_count of the last start */
     u8 priority; /* of the last start */
+    u8 hold;     /* frames it keeps that priority */
 } channel_t;
+
+/* Below the music's PCM (7 or 15), the same for every effect: see above. */
+#define XGM2_PRIORITY 6
 
 static channel_t ch_player = {.ch = SOUND_PCM_CH2};
 static channel_t ch_enemy = {.ch = SOUND_PCM_CH3};
@@ -62,12 +69,16 @@ void sfx_init(void)
 
 static void play(channel_t *c, u8 id, u8 priority)
 {
-    if (c->frame == frame_count && priority <= c->priority)
+    u16 age = frame_count - c->frame;
+    if (age < c->hold && priority < c->priority)
+        return;
+    if (age == 0 && priority <= c->priority)
         return;
     const sample_t *s = &samples[id];
-    if (XGM2_playPCMEx(s->data, s->len, c->ch, priority, FALSE, FALSE)) {
+    if (XGM2_playPCMEx(s->data, s->len, c->ch, XGM2_PRIORITY, FALSE, FALSE)) {
         c->frame = frame_count;
         c->priority = priority;
+        c->hold = sfx_hold[id];
     }
 }
 
