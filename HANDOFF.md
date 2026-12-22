@@ -102,7 +102,8 @@
 
 ## Next
 1. The user is testing on real hardware: fix what they find first. To confirm there: the music at
-   stage 1's boss (and every boss), the bluer water (stages 1, 3) and ice (5), stage 4's picture.
+   stage 1's boss (and every boss), the bluer water (stages 1, 3) and ice (5), stage 4's picture,
+   the cutscenes' animations (the hangar lights looping, the others back).
    Also only seen in MAME so far: the title picture and `restore_vram()` after it; cutscene fades
    (`PAL_initFade`, `PAL_getColors` reading CRAM, the DMA queue flushed in `finish()`), the portrait
    slide (per-row scroll), the teletype tick; the bullets; stage 9's flares.
