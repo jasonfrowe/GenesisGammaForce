@@ -68,6 +68,9 @@
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
   An effect keeps its priority only for its notes (`sfx_hold`, from MGF's streams), not while its release rings:
   held to the sample's end, a chain silenced gunfire for nearly a second.
+  A lead note hung into the next track one change in 6 on hardware: XGM2's mute writes its key offs closer together
+  than the chip's scan (18.8 us), so some are lost. MAME doesn't model it (Nuked-OPN2 does, fed MAME's register writes with their
+  times). music.c's `fix_mute()` lengthens the waits in the Z80's RAM; test `music_mute`. SGDK itself is not changed.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
 - The title (main.c's `enter_title()`): AtariGammaForce's ship concept art, letterboxed, with a GENESIS
@@ -123,7 +126,7 @@
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
-  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above),
+  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above), `music_mute` (the sound driver's fix is in),
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
   `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 5.
   The whole suite takes about a minute, eight at a time, longest first. The scripts assert nothing: compare their
@@ -153,6 +156,7 @@
    - NORMAL and TEDDY BEAR (only measured), above all whether NORMAL charges the Hyper Sword twice against GAMMA
      PRIME in 4 minutes: about 30 to 40 seconds a charge once its guns are gone;
    - the music made again on 2026-12-22, before mastering it;
+   - on hardware, no lead note left hanging as the music changes (skip the first cutscene a dozen times or more);
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, a stricter emulator, PAL, a manual (the pictures are
    redrawn: the user's art).
