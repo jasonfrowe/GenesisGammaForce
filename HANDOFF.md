@@ -126,7 +126,7 @@
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
-  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above), `music_mute` (the sound driver's fix is in),
+  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above), `music_mute` (the sound driver's fix is in), `panel_level` (the panel's level follows the weapon),
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
   `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 5.
   The whole suite takes about a minute, eight at a time, longest first. The scripts assert nothing: compare their

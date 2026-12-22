@@ -606,7 +606,8 @@ void player_hud(bool force)
             u16 lo = level_xp[lv], hi = level_xp[lv + 1];
             halves = (u8)((u16)(wp_xp[lw] - lo) * 8 / (hi - lo));
         }
-        shown = (u8)((lw << 4) | (lv << 3) | halves);
+        /* Three levels don't fit in one bit: weapon, level and bar, each its own number. */
+        shown = (u8)((lw * WP_LEVELS + lv) * 8 + halves);
     }
     if (shown != shown_level || force) {
         shown_level = shown;

@@ -1,0 +1,15 @@
+# The panel's level follows the weapon: Homing at LV3 (the picture "homing": LV3
+# MAX), then Plasma at LV1 ("plasma": LV1 and an empty bar, not LV3 MAX).
+# pl_weapon: 02, then 03.
+# tools/play.sh tests/panel_level.txt
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+120 tap P1 Start
+260 poke {wp_level} 00 00 02 00
+270 press P1 B
+290 snap homing
+290 peek {pl_weapon} 1
+300 press P1 A
+312 snap plasma
+312 peek {pl_weapon} 1
+313 exit
