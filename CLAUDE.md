@@ -48,7 +48,8 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - Music must leave FM6 free (XGM2 plays PCM sfx through it). Check audio by recording (see HANDOFF.md).
 
 ## Layout
-- `docs/PLAN.md` the port plan and decisions (milestones). `src/` the game: `main.c`, `bg.c` (plane rings,
+- `docs/PLAN.md` the port plan and decisions (milestones). `docs/CHANGES_FROM_MGF.md` what differs from MegaGammaForce
+  (keep it in step with changes to the game that would suit it). `src/` the game: `main.c`, `bg.c` (plane rings,
   column scroll), `weather.c`, `rockets.c`, `hud.c`, `screen.c` (text screens: `cutscene.c`, `hiscore.c`, `jukebox.c`), `sprites.c` (priority groups), `input.c`, `vram.h`, `game.h`; `src/gen/` generated.
   `src/boot/` ROM header (edit `rom_head.c`). `res/` rescomp resources (music).
 - `tools/` build, play, setup; `tests/` play scripts; `gtools/` generators (art import, music); `music/fur/`.

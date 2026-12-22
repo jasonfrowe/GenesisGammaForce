@@ -1,6 +1,9 @@
-# Handoff — 2026-12-21 (milestones 1 to 5 done; play-test polish done; testing on real hardware)
+# Handoff — 2026-12-22 (milestones 1 to 5 done; balance and bosses tuned from play-testing; to be played again)
 
 ## State
+- All of it is on main and pushed; the web player has the latest ROM. `docs/CHANGES_FROM_MGF.md` lists what differs from
+  MegaGammaForce, with values and commits: the user means to bring that version up to date. Add to it when a
+  change to the game would suit MGF too.
 - All nine stages play: title (stage select, boss rush, jukebox, difficulty), waves and ground units, the warning, the boss
   (GAMMA CORE, SPIRE WARDEN, LEVIATHAN, DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME), results, the next stage,
   game over. The user is happy with 1 to 5, and is play-testing the rest by hand now.
@@ -42,7 +45,8 @@
   (`PT_MIXED`; nearly all its bullets were pink), and its core adds a pink fan at the ship once the emitter is gone,
   to charge the Hyper Sword: a third to a half of it in 14 seconds then, on NORMAL (a tenth to a sixth before). Every boss with its core under half sends
   for fighters (boss.c's `escorts`): four waves at most, 7 seconds apart; HALO STATION's second is a gunship.
-  With the core held there and nothing destroyed (EXPERT), SPIRE WARDEN loses 3 frames in 35 seconds, those of stages 1, 4, 5 and 7 one.
+  With the core held there and nothing destroyed (EXPERT, 35 seconds), stages 1, 2 and 6 to 9 show no lag; 4 and 5 lost
+  one frame each when last measured, before the contact test.
 - Flying into a flying boss kills (the user's; not yet played by hand): stages 1, 2 and 6 to 9 are `SOLID_ART`
   (boss.h), tested against the pixels drawn, sprites and hull, wreckage still attached included; pods, satellites
   and prisms (`PART_LOOSE`) only while they stand. Stages 3 and 5 are flown over. Stage 7 counts as flying because
@@ -107,7 +111,7 @@
   - `bullet_volley()` for rings and fans. Use it, not a loop of `bullet_fire()`.
   - Bullets, shots, targets and enemies are arrays of structs. Playfield text and map rows wait when a frame's logic ends
     late, and at most one map row is written a frame.
-- Tests (`tests/`), all with 0 lag frames (`boss8_shut` 1, `boss8` 1: see the backlog); they are independent, so run them at once, each with its own
+- Tests (`tests/`), all with 0 lag frames but `boss8`, `boss8_shut` and `boss9_nodes` (2 each: see the backlog); they are independent, so run them at once, each with its own
   out dir: `scroll`, `soak` (stage 1), `boss` (GAMMA CORE), `gameover`, `stage2` (to the boss), `boss2`
   (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship),
   `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
@@ -122,7 +126,8 @@
   `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above),
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
   `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 5.
-  The whole suite takes about 4 minutes, nine at a time.
+  The whole suite takes about a minute, eight at a time, longest first. The scripts assert nothing: compare their
+  values with the comments at their tops.
   - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story; it
     skips the high scores too), `difficulty` (0 EXPERT, which the lag tests use: it has the most bullets), `test_god` (poke 1), `test_level` (1 to 3 holds every weapon there), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
@@ -142,8 +147,12 @@
    - the two fixes above, on every boss, and dying in stages 2, 3, 5, 6, 8 and 9;
    - stages 6 to 9: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`, `RISE` in
      rockets.c), MASS DRIVER, HIVE MOTHERSHIP, the flares, GAMMA PRIME (`NODE_HP`, the dives);
-   - NORMAL and TEDDY BEAR (only measured: on stage 8, NORMAL has about half EXPERT's bullets), above all
-     whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
+   - 2026-12-22's balance and bosses (State, above). Above all: whether stages 4 and 7 are a step up or a wall in a
+     full run; whether the missiles are still too strong (next, fewer locks a sweep: `lock_most`); SPIRE WARDEN's
+     turrets by sword, from the narrow strip beside it; MASS DRIVER being solid though it has treads;
+   - NORMAL and TEDDY BEAR (only measured), above all whether NORMAL charges the Hyper Sword twice against GAMMA
+     PRIME in 4 minutes: about 30 to 40 seconds a charge once its guns are gone;
+   - the music made again on 2026-12-22, before mastering it;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, a stricter emulator, PAL, a manual (the pictures are
    redrawn: the user's art).
@@ -152,15 +161,18 @@
    `--preview`, look at `story_hi_<name>.png`, build, play the scene. `HIRES_TILES` must stay within 807.
 
 ## Backlog
-- HIVE MOTHERSHIP (`boss8`) is one line from a lag frame (`frame_end_max` 261 of 262): changes that
-  never run there (cutscene.c's) move it to 1 lag frame, by code layout or the RNG's seed. Lighten its
-  frame before trusting that test's 0.
+- The web build rebuilds the toolchain every time (7 to 9 minutes): the cache step finds nothing (`gh cache list` is
+  empty). It also fails when `ftpmirror.gnu.org` picks a bad mirror (once, 2026-12-22); `gh run rerun <id> --failed`
+  got past it.
+- HIVE MOTHERSHIP (`boss8`) is at the edge of its frame: `boss8` and `boss8_shut` lose 2 (the contact test cost one of
+  them), and changes that never run there move it, by code layout or the RNG's seed. Lighten its frame. GAMMA
+  PRIME's `boss9_nodes` loses 2 since the contact test.
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or
   without the rockets). HIVE
   MOTHERSHIP loses 4 with it in 90 seconds, GAMMA PRIME 2, each by a few lines.
 - HALO STATION's core is shut while a satellite orbits, as AtariGammaForce's (`guard_first`, `guard_n` in
-  boss_def_t; the HUD says SHUT, the bar is gray and the core doesn't pulse). Its falling debris and
-  gunships are not done. HIVE MOTHERSHIP's eye is shut until one mandible falls (`guard_open`); its closed
+  boss_def_t; the HUD says SHUT, the bar is gray and the core doesn't pulse). Of AtariGammaForce's gunship
+  pairs, one gunship comes, with the reinforcements. HIVE MOTHERSHIP's eye is shut until one mandible falls (`guard_open`); its closed
   lids are drawn by import_mgf.py (`shut_eye`).
 - AtariGammaForce's stage 5 also drops slabs of ice from the shelves, and its GLACIER CRAWLER is longer,
   with a bridge and a drive to the reactor sled. Not done here: the boss is MegaGammaForce's.
