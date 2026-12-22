@@ -99,8 +99,13 @@
      whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
-3. Polish asked for after play-testing, in progress: the other nine story pictures redrawn at 320x128
-   (the user's call: new concept art for each, which `HIRES` converts, or generators drawn here).
+3. The other nine story pictures (prologue, act1, act2, epilogue, neon_spires, iron_tide,
+   scorched_sands, frozen_strait, tranquility): the user is making new concept art for each. To import
+   one: put it in `story/art/`, add `"<picture>": ("<file>", (x0, y0, x1, y1))` to `HIRES` in
+   import_story.py (a 5:2 box: it is cut out and scaled to 320x128), run import_story.py with
+   `--preview`, look at `story_hi_<picture>.png`, build, play the scene. A converted picture drops the
+   7800's colour animations (`ANIMS`); palette cycling could be added for them later. `HIRES_TILES`
+   must stay within 807 tiles (a static assert in cutscene.c says so).
 
 ## Backlog
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or
