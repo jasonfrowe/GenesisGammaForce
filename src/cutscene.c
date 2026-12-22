@@ -4,6 +4,7 @@
 #include "gen/story.h"
 #include "input.h"
 #include "music.h"
+#include "gen/gfx.h"
 #include "gen/pictures.h"
 #include "picture.h"
 #include "screen.h"
@@ -19,7 +20,7 @@
  * and only the text goes); a portrait slides in from the left with its
  * header (rows 0-15 scroll on their own); the teletype ticks.
  *
- *   0-15  the picture (320 x 128; the 7800's, 320 x 96, in rows 2-13), or
+ *   0-15  the picture (up to 320 x 128, centred: most are 320 x 96), or
  *         the portrait (80 x 112) and the briefing's two header lines
  *   16    the hazard stripe
  *   17    the callsign
@@ -96,7 +97,7 @@ static void draw_page(void)
         scr_clear(0, 28);
         if (picture) {
             if (scene->hires)
-                pic_map(scene->hires, BG_A, 0, 0, VT_PICTURE, HIRES_SPLIT, VT_FONT);
+                pic_map(scene->hires, BG_A, 0, (u8)((16 - scene->hires->h) >> 1), VT_PICTURE, HIRES_SPLIT, VT_FONT);
             else
                 put_picture(&scene->pic, VT_PICTURE, PAL_PICTURE, 0, 2, 40, 12);
         } else {
@@ -221,9 +222,15 @@ void cutscene_start(u8 n)
                                    : music_actbreak);
 }
 
-/* The scroll as the game has it (bg.c), and the scene's palettes out. */
+/* The scroll as the game has it (bg.c). The scene faded every palette to
+ * black: PAL0 is the game's own, back here (the stage brings PAL2-3, and
+ * main.c's restore_vram() PAL1). The fade's last step is still in the DMA
+ * queue, all 64 colours black: it goes now, or at the vblank it would
+ * blacken what the stage sets. */
 static void finish(void)
 {
+    DMA_flushQueue();
+    PAL_setPalette(PAL_FIRE, pal_fire, CPU);
     VDP_setScrollingMode(HSCROLL_PLANE, VSCROLL_COLUMN);
     memset(hs, 0, sizeof(hs));
     VDP_setHorizontalScrollTile(BG_A, 0, hs, 1, CPU);

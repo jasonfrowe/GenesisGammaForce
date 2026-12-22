@@ -11,10 +11,12 @@
 - The story (`src/cutscene.c`; `story/` by `gtools/import_story.py`): AtariGammaForce's scene before each
   stage and the epilogue after ALL CLEAR, its colour animations and four tunes (its seeds). A button
   finishes the page, then turns it; Start skips the scene (new here). Made for the Genesis: pictures are
-  320x128 over 8 lines of text (two pages of the script split at a paragraph for it); act 3's is
-  GAMMA PRIME's concept art (`HIRES` in import_story.py; PAL1-3, its tiles also over the panel font and
-  resident sprites, which `restore_vram()` in main.c reloads after every scene); the rest are still the
-  7800's (160x96 doubled, centred). The portraits are the character sheet's, 80x112
+  up to 320x128 over 8 lines of text (two pages of the script split at a paragraph for it), all drawn
+  again from `story/art/` (`HIRES` in import_story.py): act 3's is GAMMA PRIME's concept art, 320x128;
+  the other nine the user's new art, 320x96, centred. PAL1-3, their tiles also over the panel font and
+  resident sprites, which `restore_vram()` in main.c reloads after every scene. The 7800's colour
+  animations (`ANIMS`) no longer play: the epilogue's cities don't light up in turn, nor the prologue's
+  launch lights. The portraits are the character sheet's, 80x112
   (`import_pictures.py`), sliding in with the briefing's header (rows 0-15 in per-row scroll). Scenes
   and changes of look fade through black (`PAL_initFade`); the teletype ticks (`SFX_BLIP`). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
   prologue's buttons. A scene overwrites the stage's art, PAL2, PAL3 and the overlay: `stage_load()` follows it.
@@ -70,7 +72,7 @@
   - `bullet_volley()` for rings and fans. Use it, not a loop of `bullet_fire()`.
   - Bullets, shots, targets and enemies are arrays of structs. Playfield text and map rows wait when a frame's logic ends
     late, and at most one map row is written a frame.
-- Tests (`tests/`), all with 0 lag frames (`boss8_shut` 1); they are independent, so run them at once, each with its own
+- Tests (`tests/`), all with 0 lag frames (`boss8_shut` 1, `boss8` 1: see the backlog); they are independent, so run them at once, each with its own
   out dir: `scroll`, `soak` (stage 1), `boss` (GAMMA CORE), `gameover`, `stage2` (to the boss), `boss2`
   (SPIRE WARDEN), `wreck` (its core killed by the hyper sword), `crash` (a tower destroys the ship),
   `stage3` and `stage4` (to the boss), `boss3` (LEVIATHAN), `boss4` (DUNE WYRM), `boss4_spread` (moving, spread: the
@@ -99,15 +101,15 @@
      whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
-3. The other nine story pictures (prologue, act1, act2, epilogue, neon_spires, iron_tide,
-   scorched_sands, frozen_strait, tranquility): the user is making new concept art for each. To import
-   one: put it in `story/art/`, add `"<picture>": ("<file>", (x0, y0, x1, y1))` to `HIRES` in
-   import_story.py (a 5:2 box: it is cut out and scaled to 320x128), run import_story.py with
-   `--preview`, look at `story_hi_<picture>.png`, build, play the scene. A converted picture drops the
-   7800's colour animations (`ANIMS`); palette cycling could be added for them later. `HIRES_TILES`
-   must stay within 807 tiles (a static assert in cutscene.c says so).
+3. The user is reviewing the new title, pictures and cutscene presentation. Ideas not done: palette
+   cycling in the new pictures in place of `ANIMS` (the epilogue's cities, the launch lights). To change
+   a picture: replace `story/art/<name>.jpg` (or its box and size in `HIRES`), run import_story.py with
+   `--preview`, look at `story_hi_<name>.png`, build, play the scene. `HIRES_TILES` must stay within 807.
 
 ## Backlog
+- HIVE MOTHERSHIP (`boss8`) is one line from a lag frame (`frame_end_max` 261 of 262): changes that
+  never run there (cutscene.c's) move it to 1 lag frame, by code layout or the RNG's seed. Lighten its
+  frame before trusting that test's 0.
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or
   without the rockets). HIVE
   MOTHERSHIP loses 4 with it in 90 seconds, GAMMA PRIME 2, each by a few lines.

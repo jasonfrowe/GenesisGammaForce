@@ -35,12 +35,18 @@ WHO = {"thorne": 0, "maya": 1, "sector": 2, "gamma": 2}
 COLS = 36
 LINES = {"full": 9, "briefing": 9}  # with the callsign's
 
-# Pictures drawn again at full resolution, 320 x 128 in three palettes of
-# their own (and PAL0): AtariGammaForce's concept art (story/art/), the box
-# cut from it, 5:2. The others are still the 7800's, 160 x 96.
+# Pictures drawn again at full resolution, in three palettes of their own
+# (and PAL0): story/art/<file>, the box cut from it (or all of it), and the
+# size it is shown at, 320 wide and 128 tall at most. Act 3's is
+# AtariGammaForce's concept art, 5:2; the others were drawn for this port,
+# 10:3 as the 7800's were. A picture not here is the 7800's, 160 x 96.
+WIDE = (320, 96)
 HIRES = {
-    "act3": ("gamma_prime_corona_battle.jpg", (0, 100, 1376, 650)),
+    "act3": ("gamma_prime_corona_battle.jpg", (0, 100, 1376, 650), (320, 128)),
+    **{n: (f"{n}.jpg", None, WIDE) for n in ("prologue", "act1", "act2", "epilogue", "neon_spires", "iron_tide",
+                                            "scorched_sands", "frozen_strait", "tranquility")},
 }
+SMOOTH = 1.5  # genimage.convert's: against blocks in the skies' gradients
 
 
 def _hold(color, steps):
@@ -189,15 +195,16 @@ def main():
         sc = scenes[n]
         name = sc["picture"]
         if name in HIRES and name not in hires:
-            art, box = HIRES[name]
-            rgb = np.asarray(Image.open(STORY / "art" / art).convert("RGB").crop(box).resize((320, 128), Image.LANCZOS))
-            p = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=0.6)
+            art, box, size = HIRES[name]
+            img = Image.open(STORY / "art" / art).convert("RGB")
+            rgb = np.asarray((img.crop(box) if box else img).resize(size, Image.LANCZOS))
+            p = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=0.6, smooth=SMOOTH)
             f.c += [f"static const picture_t hi_{name} = {emit(f, f'hi_{name}', p, [0, 1, 2, 3], '', static=True)};", ""]
             hires[name] = len(p.tiles)
             hi_most = max(hi_most, len(p.tiles))
             print(f"  hi_{name}: {len(p.tiles)} tiles")
             if args.preview:
-                Image.fromarray(p.rgb).resize((640, 256), Image.NEAREST).save(Path(args.preview) / f"story_hi_{name}.png")
+                Image.fromarray(p.rgb).resize((size[0] * 2, size[1] * 2), Image.NEAREST).save(Path(args.preview) / f"story_hi_{name}.png")
         if name not in hires:
             used, count = convert(f, f"pic_{name}", STORY / "panels" / f"{name}.png", (160, 96), args.preview)
             most = max(most, count)

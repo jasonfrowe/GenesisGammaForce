@@ -10,7 +10,9 @@ genpal.q), each tile goes to the palette that draws it best, and that is
 repeated. Fixed palettes (the game's PAL0, which the text needs) are offered
 to every tile too. Then the picture is drawn in its tiles' palettes, with
 Floyd-Steinberg dithering where `dither` > 0 (per pixel, so a mask can keep
-a logo crisp), and the tiles are deduplicated, flips included.
+a logo crisp), and the tiles are deduplicated, flips included. `smooth`
+keeps neighbouring tiles on one palette where that costs little, against
+blocks in gradients.
 """
 
 from dataclasses import dataclass
@@ -109,7 +111,30 @@ def _tile_errors(tlab, pals_lab):
     return out
 
 
-def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15):
+def _smooth(err, th, tw, strength, passes=4):
+    """Each tile's palette, the best for it but for a cost on differing
+    from its neighbours': in a smooth gradient two palettes side by side
+    draw the same colour differently, and show as blocks. strength is in
+    units of a typical tile's error. Updated as a checkerboard, so it
+    settles (iterated conditional modes)."""
+    a = err.argmin(1).reshape(th, tw)
+    if strength <= 0:
+        return a.ravel()
+    lam = strength * (np.median(err.min(1)) + 1.0)
+    e = err.reshape(th, tw, -1)
+    P = e.shape[2]
+    parity = (np.add.outer(np.arange(th), np.arange(tw)) & 1).astype(bool)
+    for _ in range(passes):
+        for half in (False, True):
+            pad = np.pad(a, 1, constant_values=-1)
+            nb = np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
+            cost = e + lam * np.stack([((nb >= 0) & (nb != p)).sum(0) for p in range(P)], -1)
+            best = cost.argmin(-1)
+            a = np.where(parity == half, best, a)
+    return a.ravel()
+
+
+def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15, smooth=0.0):
     """rgb: (H, W, 3) uint8, H and W multiples of 8. fixed: palettes as
     genpal gives them (16 entries, 8-bit colours, entry 0 None). dither: a
     number, or an (H, W) array of strengths. Returns a Picture."""
@@ -149,7 +174,7 @@ def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15):
             pals.append([None] + lv + [None] * (15 - len(lv)))
         allp = fixed_lv + pals
         err = _tile_errors(tlab, [_pal_lab(p) for p in allp])
-        group = err.argmin(1)
+        group = _smooth(err, th, tw, smooth)
 
     allp = fixed_lv + pals
     pal_rgb = [np.array([shown(c) if c is not None else (1e6, 1e6, 1e6) for c in p], dtype=float) for p in allp]

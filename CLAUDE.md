@@ -27,9 +27,10 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
 - `.venv/bin/python gtools/import_mgf.py [--preview out/preview]` (venv: `python3 -m venv .venv &&
   .venv/bin/pip install -r gtools/requirements.txt`) runs MegaGammaForce's own art generators and writes
   `src/gen/*.c/.h` (committed; never edit by hand). Palettes are designed in `gtools/genpal.py`.
-- The story: `story/script.txt` and `story/panels/` (copied from AtariGammaForce, edit them here), then
+- The story: `story/script.txt` and its pictures, `story/art/<name>.jpg` (the user's; `story/panels/` holds
+  the 7800's, for reference), then
   `.venv/bin/python gtools/import_story.py [--preview out/preview]` → `src/gen/story.c/.h`.
-- Full-colour pictures (the title; `story/art/`, AtariGammaForce's concept art): `.venv/bin/python
+- Full-colour pictures (the title and the portraits; `story/art/`): `.venv/bin/python
   gtools/import_pictures.py [--preview out/preview]` → `src/gen/pictures.c/.h`, by `gtools/genimage.py`
   (any RGB image to tiles with per-tile palettes); `src/picture.c` shows one.
 - Four palettes: PAL0 FIRE (player, shots, bullets, fx, HUD), PAL1 ENEMY, PAL2 stage ground, PAL3 stage

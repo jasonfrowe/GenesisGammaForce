@@ -4,53 +4,7 @@
 #include <genesis.h>
 #include "../story.h"
 
-extern const u32 pic_prologue_tiles[1200];
-#define PIC_PROLOGUE_TILES_TILES 150
-extern const u16 pic_prologue_map[480]; /* 40 x 12 cells */
-extern const u16 pic_prologue_pal[16];
-extern const u16 anim_prologue0[69];
-extern const u16 anim_prologue1[3];
-extern const u16 anim_prologue2[3];
-extern const u16 anim_prologue3[3];
-extern const u32 pic_neon_spires_tiles[976];
-#define PIC_NEON_SPIRES_TILES_TILES 122
-extern const u16 pic_neon_spires_map[480]; /* 40 x 12 cells */
-extern const u16 pic_neon_spires_pal[16];
-extern const u32 pic_iron_tide_tiles[1376];
-#define PIC_IRON_TIDE_TILES_TILES 172
-extern const u16 pic_iron_tide_map[480]; /* 40 x 12 cells */
-extern const u16 pic_iron_tide_pal[16];
-extern const u32 pic_scorched_sands_tiles[1224];
-#define PIC_SCORCHED_SANDS_TILES_TILES 153
-extern const u16 pic_scorched_sands_map[480]; /* 40 x 12 cells */
-extern const u16 pic_scorched_sands_pal[16];
-extern const u32 pic_frozen_strait_tiles[1136];
-#define PIC_FROZEN_STRAIT_TILES_TILES 142
-extern const u16 pic_frozen_strait_map[480]; /* 40 x 12 cells */
-extern const u16 pic_frozen_strait_pal[16];
-extern const u32 pic_act1_tiles[1888];
-#define PIC_ACT1_TILES_TILES 236
-extern const u16 pic_act1_map[480]; /* 40 x 12 cells */
-extern const u16 pic_act1_pal[16];
-extern const u16 anim_act10[8];
-extern const u16 anim_act11[16];
-extern const u32 pic_tranquility_tiles[1176];
-#define PIC_TRANQUILITY_TILES_TILES 147
-extern const u16 pic_tranquility_map[480]; /* 40 x 12 cells */
-extern const u16 pic_tranquility_pal[16];
-extern const u32 pic_act2_tiles[1568];
-#define PIC_ACT2_TILES_TILES 196
-extern const u16 pic_act2_map[480]; /* 40 x 12 cells */
-extern const u16 pic_act2_pal[16];
-extern const u16 anim_act20[16];
-extern const u16 anim_act21[16];
-extern const u32 pic_epilogue_tiles[1304];
-#define PIC_EPILOGUE_TILES_TILES 163
-extern const u16 pic_epilogue_map[480]; /* 40 x 12 cells */
-extern const u16 pic_epilogue_pal[16];
-extern const u16 anim_epilogue0[49];
-extern const u16 anim_epilogue1[79];
-#define PICTURE_TILES 236 /* the most in one, of the 7800's */
+#define PICTURE_TILES 0 /* the most in one, of the 7800's */
 #define HIRES_TILES 632 /* the most in one, of the full-resolution ones */
 extern const story_scene_t story_scenes[10];
 
