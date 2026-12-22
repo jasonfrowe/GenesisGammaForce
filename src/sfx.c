@@ -42,6 +42,7 @@ static const sample_t samples[SFX_COUNT] = {
     [SFX_WARNING] = S(sfx_warning),
     [SFX_BOSS_HIT] = S(sfx_boss_hit),
     [SFX_HISS] = S(sfx_hiss),
+    [SFX_BLIP] = S(sfx_blip),
 };
 
 typedef struct

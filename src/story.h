@@ -1,13 +1,14 @@
 #ifndef STORY_H
 #define STORY_H
 #include <genesis.h>
+#include "picture.h"
 
 /* What gtools/import_story.py writes from story/ (gen/story.c), for cutscene.c. */
 
 typedef struct
 {
     const u32 *tiles;
-    const u16 *map; /* row by row, 40 x 12 cells; a portrait's 8 x 6 */
+    const u16 *map; /* row by row, 40 x 12 cells */
     const u16 *pal;
     u16 tiles_n;
 } story_picture_t;
@@ -29,7 +30,8 @@ typedef struct
 
 typedef struct
 {
-    story_picture_t pic;
+    story_picture_t pic; /* the 7800's; or */
+    const picture_t *hires; /* drawn again for the Genesis, 40 x 16 cells */
     const char *head[2]; /* a briefing's, beside the portrait; or NULL */
     const story_page_t *pages;
     u8 pages_n;

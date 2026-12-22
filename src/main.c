@@ -156,7 +156,7 @@ static void draw_labels(void)
  * MEGA GAMMA FORCE), and the choices in the band below, on plane A. A
  * whole screen of tiles needs more than the stage's room: the rest go over
  * the panel font, the resident sprites and the overlay, which
- * leave_title() puts back.
+ * restore_vram() puts back.
  */
 #define TITLE_SPLIT (VT_STAGE_END - VT_SCREEN)
 #define TITLE_ROW 22
@@ -171,8 +171,9 @@ static void load_resident(void)
                          (u16)(resident[i].sh->frames * resident[i].sh->lay->tiles), DMA);
 }
 
-/* The display goes off: the next screen turns it on. */
-static void leave_title(void)
+/* After the title, or a cutscene with a full-resolution picture: what they
+ * borrowed. The display goes off: the next screen turns it on. */
+static void restore_vram(void)
 {
     VDP_setEnable(FALSE);
     load_resident();
@@ -373,7 +374,7 @@ static void game_frame(void)
             gtimer = 0;
         if (gtimer > TITLE_IDLE && !no_cutscenes) {
             /* Left alone: the high scores. */
-            leave_title();
+            restore_vram();
             gstate = GS_HISCORE;
             hiscore_attract();
         } else if (in_pressed & (IN_UP | IN_DOWN)) {
@@ -389,11 +390,11 @@ static void game_frame(void)
             title_stage();
             sfx_player(SFX_LOCK, SFX_PRI_EVENT);
         } else if ((in_pressed & (IN_START | IN_FIRE)) && first_stage == SEL_JUKEBOX) {
-            leave_title();
+            restore_vram();
             gstate = GS_JUKEBOX;
             jukebox_start();
         } else if (in_pressed & (IN_START | IN_FIRE)) {
-            leave_title();
+            restore_vram();
             enter_play();
         }
         break;
@@ -439,6 +440,7 @@ static void game_frame(void)
     case GS_CUTSCENE:
         if (cutscene_update())
             break;
+        restore_vram();
         if (scene == SCENE_EPILOGUE) {
             enter_hiscore();
         } else {

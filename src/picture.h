@@ -23,5 +23,8 @@ typedef struct
  * the first split of them; the rest from vt2 (VRAM has room for a whole
  * screen only in two pieces). */
 void pic_show(const picture_t *p, VDPPlane plane, u8 col, u8 row, u16 vt, u16 split, u16 vt2);
+/* The two halves of it: the tiles, then the map and the palettes. */
+void pic_load(const picture_t *p, u16 vt, u16 split, u16 vt2);
+void pic_map(const picture_t *p, VDPPlane plane, u8 col, u8 row, u16 vt, u16 split, u16 vt2);
 
 #endif

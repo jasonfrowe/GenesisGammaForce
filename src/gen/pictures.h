@@ -5,5 +5,7 @@
 #include "../picture.h"
 
 extern const picture_t pic_title; /* the title, PAL0 fixed and PAL1-3: 40 x 28 cells, 853 tiles */
+extern const picture_t pic_portraits[2]; /* thorne, maya: PAL0, PAL2-3 */
+#define PIC_PORTRAIT_TILES 140 /* the most in one */
 
 #endif

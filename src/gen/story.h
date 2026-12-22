@@ -4,15 +4,6 @@
 #include <genesis.h>
 #include "../story.h"
 
-extern const u32 por_thorne_tiles[344];
-#define POR_THORNE_TILES_TILES 43
-extern const u16 por_thorne_map[48]; /* 8 x 6 cells */
-extern const u16 por_thorne_pal[16];
-extern const u32 por_maya_tiles[280];
-#define POR_MAYA_TILES_TILES 35
-extern const u16 por_maya_map[48]; /* 8 x 6 cells */
-extern const u16 por_maya_pal[16];
-#define PORTRAIT_TILES 43 /* the most in one */
 extern const u32 pic_prologue_tiles[1200];
 #define PIC_PROLOGUE_TILES_TILES 150
 extern const u16 pic_prologue_map[480]; /* 40 x 12 cells */
@@ -53,22 +44,14 @@ extern const u16 pic_act2_map[480]; /* 40 x 12 cells */
 extern const u16 pic_act2_pal[16];
 extern const u16 anim_act20[16];
 extern const u16 anim_act21[16];
-extern const u32 pic_act3_tiles[1640];
-#define PIC_ACT3_TILES_TILES 205
-extern const u16 pic_act3_map[480]; /* 40 x 12 cells */
-extern const u16 pic_act3_pal[16];
-extern const u16 anim_act30[16];
-extern const u16 anim_act31[16];
-extern const u16 anim_act32[32];
-extern const u16 anim_act33[32];
 extern const u32 pic_epilogue_tiles[1304];
 #define PIC_EPILOGUE_TILES_TILES 163
 extern const u16 pic_epilogue_map[480]; /* 40 x 12 cells */
 extern const u16 pic_epilogue_pal[16];
 extern const u16 anim_epilogue0[49];
 extern const u16 anim_epilogue1[79];
-#define PICTURE_TILES 236 /* the most in one */
-extern const story_picture_t story_portraits[2]; /* by story_page_t.who */
+#define PICTURE_TILES 236 /* the most in one, of the 7800's */
+#define HIRES_TILES 632 /* the most in one, of the full-resolution ones */
 extern const story_scene_t story_scenes[10];
 
 #endif

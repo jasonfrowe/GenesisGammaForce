@@ -50,6 +50,14 @@ def hiss():
     return out / np.max(np.abs(out)) * 0.7
 
 
+def blip():
+    """Not MGF's: the cutscenes' teletype (cutscene.c), a 1.6 kHz tick with a quick fall, 19 ms."""
+    n = 256
+    t = np.arange(n) / OUT_RATE
+    tone = np.sign(np.sin(2 * np.pi * 1600 * t)) * 0.6 + np.sin(2 * np.pi * 3200 * t) * 0.2
+    return lowpass(tone * np.exp(-t * 180), OUT_RATE, 4000) * 0.5
+
+
 def write(path, x):
     pcm = np.round(x * 127).astype(np.int16) * 256  # the 8-bit levels XGM2 will play
     with wave.open(str(path), "wb") as w:
@@ -110,6 +118,7 @@ def main():
         print(f"  {name:12} {end / OUT_RATE:5.2f}s  peak {np.max(np.abs(x)):.2f}" +
               (f"  clipped {clipped}" if clipped else ""))
     write(out_dir / "hiss.wav", hiss())
+    write(out_dir / "blip.wav", blip())
     tmp.unlink()
     print(f"{len(NAMES)} effects, {total // 1024} KB in ROM")
 

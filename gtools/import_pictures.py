@@ -10,6 +10,9 @@ composed here and converted by genimage.py:
             title's menu; its painted GAMMA FORCE replaced by a GENESIS
             GAMMA FORCE logo in MegaGammaForce's bevelled letters (logo.py).
             PAL0 (FIRE) is fixed, for the menu's text; PAL1-3 are its own.
+    portraits  Thorne and Maya for the briefings, 80 x 112, from the
+            character sheet: PAL0 and their own PAL2-3 (the cutscene's text
+            stays on PAL0).
 
 src/picture.c shows them.
 """
@@ -89,14 +92,28 @@ def title():
     return full.astype(np.uint8), dither
 
 
-def emit(f, name, pic, pal_base, doc):
-    """A picture_t, its tiles, map and palettes."""
+PORTRAITS = {  # by story_page_t.who; their boxes in characters_concept.jpg, 5:7
+    "thorne": (985, 95, 1305, 543),
+    "maya": (320, 60, 640, 508),
+}
+
+
+def portrait(box):
+    src = Image.open(ART / "characters_concept.jpg").convert("RGB")
+    return np.asarray(src.crop(box).resize((80, 112), Image.LANCZOS))
+
+
+def emit(f, name, pic, pal_nums, doc, static=False):
+    """A picture_t, its tiles, map and palettes. pal_nums: the VDP palette
+    each of pic's palettes is (fixed ones first)."""
     words = [w for t in pic.tiles for w in genimage.tile_words(t)]
     f.c.append(f"static const u32 {name}_tiles[{len(words)}] = {{")
     for i in range(0, len(words), 8):
         f.c.append("    " + ", ".join(f"0x{w:08X}" for w in words[i:i + 8]) + ",")
     f.c += ["};", ""]
-    cells = pic.words(pal_base).ravel()
+    cells = pic.cells.ravel().copy()
+    pn = np.array(pal_nums)[cells >> 13]
+    cells = (cells & 0x1FFF) | (pn << 13)
     f.c.append(f"static const u16 {name}_map[{len(cells)}] = {{")
     for i in range(0, len(cells), 16):
         f.c.append("    " + ", ".join(f"0x{w:04X}" for w in cells[i:i + 16]) + ",")
@@ -107,9 +124,11 @@ def emit(f, name, pic, pal_base, doc):
     for i in range(0, len(pw), 16):
         f.c.append("    " + ", ".join(f"0x{w:04X}" for w in pw[i:i + 16]) + ",")
     f.c += ["};", ""]
-    f.c.append(f"const picture_t {name} = {{{pic.w}, {pic.h}, {len(pic.tiles)}, {pal_base + pic.n_fixed}, "
-               f"{len(free)}, {name}_tiles, {name}_map, {name}_pals}};")
-    f.c.append("")
+    init = (f"{{{pic.w}, {pic.h}, {len(pic.tiles)}, {pal_nums[pic.n_fixed]}, "
+            f"{len(free)}, {name}_tiles, {name}_map, {name}_pals}}")
+    if static:
+        return init
+    f.c += [f"const picture_t {name} = {init};", ""]
     f.h.append(f"extern const picture_t {name}; /* {doc}: {pic.w} x {pic.h} cells, {len(pic.tiles)} tiles */")
 
 
@@ -120,11 +139,23 @@ def main():
     f = CFile("pictures", ["../picture.h"])
     rgb, dither = title()
     pic = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=dither)
-    emit(f, "pic_title", pic, 0, "the title, PAL0 fixed and PAL1-3")
+    emit(f, "pic_title", pic, [0, 1, 2, 3], "the title, PAL0 fixed and PAL1-3")
     print(f"title: {len(pic.tiles)} tiles")
+    previews = [("pic_title", pic)]
+    inits, most = [], 0
+    for k, box in PORTRAITS.items():
+        p = genimage.convert(portrait(box), free=2, fixed=[genpal.FIRE], dither=0.45)
+        inits.append(emit(f, f"por_{k}", p, [0, 2, 3], "", static=True))
+        most = max(most, len(p.tiles))
+        previews.append((f"por_{k}", p))
+        print(f"portrait {k}: {len(p.tiles)} tiles")
+    f.c += [f"const picture_t pic_portraits[{len(inits)}] = {{", *[f"    {i}," for i in inits], "};", ""]
+    f.h.append(f"extern const picture_t pic_portraits[{len(inits)}]; /* {', '.join(PORTRAITS)}: PAL0, PAL2-3 */")
+    f.define("PIC_PORTRAIT_TILES", most, "the most in one")
     if args.preview:
         args.preview.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(pic.rgb).resize((640, 448), Image.NEAREST).save(args.preview / "pic_title.png")
+        for n, p in previews:
+            Image.fromarray(p.rgb).resize((p.w * 16, p.h * 16), Image.NEAREST).save(args.preview / f"{n}.png")
     f.write()
 
 

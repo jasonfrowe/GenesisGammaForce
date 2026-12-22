@@ -4,8 +4,9 @@
     .venv/bin/python gtools/import_story.py [--preview out/preview]
 
 The pictures are AtariGammaForce's, 160 x 96 with pixels twice as wide as
-tall (the portraits 32 x 48), in at most 15 of the Atari 7800's colours: one
-Genesis palette holds each whole. Every 7800 colour keeps an entry of its
+tall, in at most 15 of the Atari 7800's colours: one Genesis palette holds
+each whole; or, where HIRES names one, drawn again at 320 x 128 from
+story/art/ by genimage.py. The portraits are import_pictures.py's. Every 7800 colour keeps an entry of its
 own, even where two round to the same Genesis colour, because the palette
 animations (ANIMS, as in AtariGammaForce's tools/gen_cutscenes.py) change
 one colour and not the other. src/cutscene.c plays them.
@@ -20,8 +21,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import genimage
 import genpal
 from import_mgf import CFile, dedupe
+from import_pictures import emit
 
 ROOT = Path(__file__).resolve().parents[1]
 STORY = ROOT / "story"
@@ -29,9 +32,15 @@ RGB = [tuple(c) for c in json.loads((STORY / "panels" / "a7800_ntsc_palette.json
 PAL = np.array(RGB, dtype=float)
 
 WHO = {"thorne": 0, "maya": 1, "sector": 2, "gamma": 2}
-PORTRAITS = ["thorne", "maya"]
 COLS = 36
-LINES = {"full": 12, "briefing": 16}  # with the callsign's
+LINES = {"full": 9, "briefing": 9}  # with the callsign's
+
+# Pictures drawn again at full resolution, 320 x 128 in three palettes of
+# their own (and PAL0): AtariGammaForce's concept art (story/art/), the box
+# cut from it, 5:2. The others are still the 7800's, 160 x 96.
+HIRES = {
+    "act3": ("gamma_prime_corona_battle.jpg", (0, 100, 1376, 650)),
+}
 
 
 def _hold(color, steps):
@@ -174,44 +183,54 @@ def main():
     f = CFile("story", ["../story.h"])
     scenes = parse()
     assert sorted(scenes) == list(range(1, 11)), sorted(scenes)
-    portraits, most = [], 0
-    for k in PORTRAITS:
-        portraits.append(convert(f, f"por_{k}", STORY / "panels" / f"{k}.png", (32, 48), args.preview)[1])
-    f.define("PORTRAIT_TILES", max(portraits), "the most in one")
+    most = hi_most = 0
+    hires = {}
     for n in sorted(scenes):
         sc = scenes[n]
         name = sc["picture"]
-        used, count = convert(f, f"pic_{name}", STORY / "panels" / f"{name}.png", (160, 96), args.preview)
-        most = max(most, count)
-        rate, chans = ANIMS.get(name, (0, []))
-        rows = []
-        for i, (color, mode, seq) in enumerate(chans):
-            f.words(f"anim_{name}{i}", [genpal.vdp(RGB[c]) for c in seq])
-            rows.append(f"{{anim_{name}{i}, {len(seq)}, {used.index(color) + 1}, {'TRUE' if mode == 'once' else 'FALSE'}}}")
-        if rows:
-            f.c += [f"static const story_anim_t anim_{name}[] = {{{', '.join(rows)}}};", ""]
+        if name in HIRES and name not in hires:
+            art, box = HIRES[name]
+            rgb = np.asarray(Image.open(STORY / "art" / art).convert("RGB").crop(box).resize((320, 128), Image.LANCZOS))
+            p = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=0.6)
+            f.c += [f"static const picture_t hi_{name} = {emit(f, f'hi_{name}', p, [0, 1, 2, 3], '', static=True)};", ""]
+            hires[name] = len(p.tiles)
+            hi_most = max(hi_most, len(p.tiles))
+            print(f"  hi_{name}: {len(p.tiles)} tiles")
+            if args.preview:
+                Image.fromarray(p.rgb).resize((640, 256), Image.NEAREST).save(Path(args.preview) / f"story_hi_{name}.png")
+        if name not in hires:
+            used, count = convert(f, f"pic_{name}", STORY / "panels" / f"{name}.png", (160, 96), args.preview)
+            most = max(most, count)
+            rate, chans = ANIMS.get(name, (0, []))
+            rows = []
+            for i, (color, mode, seq) in enumerate(chans):
+                f.words(f"anim_{name}{i}", [genpal.vdp(RGB[c]) for c in seq])
+                rows.append(f"{{anim_{name}{i}, {len(seq)}, {used.index(color) + 1}, "
+                            f"{'TRUE' if mode == 'once' else 'FALSE'}}}")
+            if rows:
+                f.c += [f"static const story_anim_t anim_{name}[] = {{{', '.join(rows)}}};", ""]
         f.c.append(f"static const story_page_t pages{n}[] = {{")
         for who, text in sc["pages"]:
             t = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", '\\n"\n     "')
             f.c.append(f'    {{{who}, "{t}"}},')
         f.c += ["};", ""]
-    f.define("PICTURE_TILES", most, "the most in one")
-    f.h.append("extern const story_picture_t story_portraits[%d]; /* by story_page_t.who */" % len(PORTRAITS))
+    f.define("PICTURE_TILES", most, "the most in one, of the 7800's")
+    f.define("HIRES_TILES", hi_most, "the most in one, of the full-resolution ones")
     f.h.append("extern const story_scene_t story_scenes[%d];" % len(scenes))
     pic = lambda s: f"{{{s}_tiles, {s}_map, {s}_pal, {s.upper()}_TILES_TILES}}"
-    f.c.append("const story_picture_t story_portraits[] = {" + ", ".join(pic(f"por_{k}") for k in PORTRAITS) + "};")
     f.c.append(f"const story_scene_t story_scenes[{len(scenes)}] = {{")
     for n in sorted(scenes):
         sc = scenes[n]
         name = sc["picture"]
-        rate, chans = ANIMS.get(name, (0, []))
+        rate, chans = ANIMS.get(name, (0, [])) if name not in hires else (0, [])
         heads = ", ".join(f'"{h}"' for h in sc["headers"]) or "NULL, NULL"
-        f.c.append(f"    {{{pic('pic_' + name)}, {{{heads}}}, pages{n}, {len(sc['pages'])}, "
+        f.c.append(f"    {{{'{NULL, NULL, NULL, 0}' if name in hires else pic('pic_' + name)}, "
+                   f"{'&hi_' + name if name in hires else 'NULL'}, {{{heads}}}, pages{n}, {len(sc['pages'])}, "
                    f"{'anim_' + name if chans else 'NULL'}, {len(chans)}, {rate}}}, /* {n} */")
     f.c.append("};")
     f.write()
     print(f"story: {len(scenes)} scenes, {sum(len(s['pages']) for s in scenes.values())} pages, "
-          f"at most {most} + {sum(portraits)} tiles")
+          f"at most {most} tiles (7800's), {hi_most} (full resolution)")
 
 
 if __name__ == "__main__":

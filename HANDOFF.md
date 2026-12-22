@@ -9,9 +9,14 @@
   sky's masks cut the sprite list short for good; `spr_end()` mends the link each frame). The tests had missed
   both: they skip the cutscenes, and check numbers more than pictures. Look at the pictures too.
 - The story (`src/cutscene.c`; `story/` by `gtools/import_story.py`): AtariGammaForce's scene before each
-  stage and the epilogue after ALL CLEAR, its pictures as they were (160x96, doubled across), its colour
-  animations and four tunes (its seeds). A button finishes the page, then turns it; Start skips the scene
-  (new here). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
+  stage and the epilogue after ALL CLEAR, its colour animations and four tunes (its seeds). A button
+  finishes the page, then turns it; Start skips the scene (new here). Made for the Genesis: pictures are
+  320x128 over 8 lines of text (two pages of the script split at a paragraph for it); act 3's is
+  GAMMA PRIME's concept art (`HIRES` in import_story.py; PAL1-3, its tiles also over the panel font and
+  resident sprites, which `restore_vram()` in main.c reloads after every scene); the rest are still the
+  7800's (160x96 doubled, centred). The portraits are the character sheet's, 80x112
+  (`import_pictures.py`), sliding in with the briefing's header (rows 0-15 in per-row scroll). Scenes
+  and changes of look fade through black (`PAL_initFade`); the teletype ticks (`SFX_BLIP`). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
   prologue's buttons. A scene overwrites the stage's art, PAL2, PAL3 and the overlay: `stage_load()` follows it.
 - Difficulty (`difficulty`, game.h's `DIFF_`; the title's up and down; it starts at NORMAL, as on the 7800):
   EXPERT is MegaGammaForce's fire, what this was until now. NORMAL thins every volley in bullets.c. TEDDY
@@ -94,9 +99,8 @@
      whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
-3. Polish asked for after play-testing, in progress: the cutscenes enhanced for the Genesis: portraits
-   from the concept art (`story/art/characters_concept.jpg`), the 13 pictures redrawn at full resolution,
-   presentation (framed text, slide-ins, fades, a text blip), and GAMMA PRIME's concept art as a scene.
+3. Polish asked for after play-testing, in progress: the other nine story pictures redrawn at 320x128
+   (the user's call: new concept art for each, which `HIRES` converts, or generators drawn here).
 
 ## Backlog
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or
