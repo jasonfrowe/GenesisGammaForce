@@ -59,15 +59,66 @@ SMOOTH_BY = {"act3": 0.0}  # all fire and detail: smoothing only blurs it into b
 # one each, the sequence starting a share later for each (a chase, a
 # twinkle). A step is a brightness (times the colour) or Genesis levels.
 def _red(r, g, b): return (r > 120) & (r > 1.8 * g) & (r > 1.5 * b)
+def _cyan(r, g, b): return (b > 150) & (g > 150) & (r < 0.9 * g)
+def _orange(r, g, b): return (r > 170) & (g > 70) & (g < 200) & (b < 110) & (r > 1.2 * g)
+def _yellow(r, g, b): return (r > 170) & (g > 150) & (b < 150)
+def _green(r, g, b): return (g > 110) & (g > 1.4 * r) & (g > 1.2 * b)
+def _pink(r, g, b): return (r > 170) & (b > 140) & (g < 150)
+def _hot(r, g, b): return (r > 230) & (g > 200)
+def _bright(r, g, b): return (r + g + b > 560)
 
 
+PULSE = [1.0, 1.0, 0.9, 0.75, 0.6, 0.75, 0.9]
 SHIP = (118, 48, 206, 96)  # the prologue's
+NIGHT = (1, 1, 2)
 ANIMATE = {
-    # the launch: the hangar's lights blink red, then amber, then hold green
+    # the launch: the hangar's lights blink red, then amber, then show
+    # green a while, and again (the user's: only these in the hangar)
     "prologue": (4, [
         dict(boxes=[(0, 0, 320, 96)], exclude=[SHIP], test=_red,
-             seq=[(7, 1, 1)] * 3 + [(2, 0, 0)], once=[(7, 1, 1)] * 3 + [(2, 0, 0)], times=11,
-             then=[(7, 5, 1)] * 3 + [(2, 1, 0)], then_times=6, end=[(1, 7, 2)]),
+             once=[(7, 1, 1)] * 3 + [(2, 0, 0)], times=8,
+             then=[(7, 5, 1)] * 3 + [(2, 1, 0)], then_times=4, end=[(1, 7, 2)] * 24),
+    ]),
+    # the climb: the plume flickers, the station's beacons blink
+    "act1": (3, [
+        dict(boxes=[(138, 60, 186, 96)], test=_bright, seq=[1.0, 0.85, 1.0, 0.7, 1.0, 0.9]),
+        dict(boxes=[(210, 0, 300, 50)], test=_orange, seq=[1.0] * 12 + [0.3] * 4),
+    ]),
+    # the deep field: the hive's green glow pulses, its beams shimmer
+    "act2": (4, [
+        dict(boxes=[(205, 0, 320, 96)], test=_green, seq=PULSE),
+        dict(boxes=[(100, 0, 320, 96)], test=_pink, split=("scatter", 2), seq=[1.0, 0.7]),
+    ]),
+    # the corona: Gamma Prime's core pulses
+    "act3": (3, [
+        dict(boxes=[(205, 40, 235, 65)], test=_hot, seq=PULSE),
+    ]),
+    # the grid back on: the night side's cities light up, a group at a
+    # time; the Sun's loops flicker
+    "epilogue": (4, [
+        dict(boxes=[(245, 0, 300, 96)], test=_orange, split=("scatter", 2),
+             seqs=[[NIGHT] * 40 + [0.5, NIGHT, 0.7, NIGHT, NIGHT, 0.8, 0.9, 1.0],
+                   [NIGHT] * 70 + [0.5, NIGHT, 0.7, NIGHT, 0.8, NIGHT, 0.9, 1.0]], hold=True),
+        dict(boxes=[(60, 0, 110, 96)], test=_hot, seq=[1.0, 0.85, 1.0, 1.0, 0.9, 1.0]),
+    ]),
+    # the briefings: the city's windows twinkle and its signs flicker; the
+    # sunset glitters on the sea; the crawler's eye
+    # and the rail bases' beacons
+    "neon_spires": (4, [
+        dict(boxes=[(0, 0, 320, 96)], exclude=[(100, 36, 210, 96)], test=_yellow, split=("scatter", 2),
+             seq=[1.0] * 6 + [0.5, 0.3, 0.5]),
+        dict(boxes=[(40, 36, 60, 60), (92, 28, 108, 52), (260, 56, 276, 72)], test=_pink,
+             seq=[1.0] * 3 + [0.4, 1.0, 0.4] + [1.0] * 6),
+    ]),
+    "iron_tide": (4, [
+        dict(boxes=[(205, 41, 300, 62)], test=lambda r, g, b: _orange(r, g, b) | _yellow(r, g, b),
+             split=("scatter", 2), seq=[1.0, 0.7, 1.0, 0.85]),
+    ]),
+    "frozen_strait": (4, [
+        dict(boxes=[(140, 0, 200, 30)], test=_red, seq=PULSE),
+    ]),
+    "tranquility": (4, [
+        dict(boxes=[(66, 30, 78, 42), (240, 26, 290, 46)], test=_red, seq=[1.0] * 10 + [0.25] * 6),
     ]),
 }
 MAX_ANIMS = 8  # cutscene.c's step[]
@@ -150,7 +201,7 @@ def animations(name, rgb):
             lv = [tuple(st) if isinstance(st, tuple) else tuple(min(7, round(c * st)) for c in base) for st in seq]
             reserve[mj] = len(colours) + 1
             colours.append(lv[0])
-            seqs.append((lv, "times" in sp or sp.get("hold", False)))
+            seqs.append((lv, sp.get("hold", False)))
             print(f"    {name} animation {len(colours)}: {int(mj.sum())} pixels, {base}")
     assert len(colours) <= MAX_ANIMS, name
     return rate, reserve, colours, seqs

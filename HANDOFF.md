@@ -14,10 +14,11 @@
   up to 320x128 over 8 lines of text (two pages of the script split at a paragraph for it), all drawn
   again from `story/art/` (`HIRES` in import_story.py): act 3's is GAMMA PRIME's concept art, 320x128;
   the other nine the user's new art, 320x96, centred. PAL1-3, their tiles also over the panel font and
-  resident sprites, which `restore_vram()` in main.c reloads after every scene. One colour animation,
-  the prologue's hangar lights (`ANIMATE` in import_story.py): pixels picked by boxes and a colour test
-  get palette entries of their own, at the top of all three palettes (genimage's `reserve`), which
-  cutscene.c steps through. The user found more of them poor on hardware: keep to that. `PAINT_OUT`
+  resident sprites, which `restore_vram()` in main.c reloads after every scene. Colour animations
+  (`ANIMATE` in import_story.py): pixels picked by boxes and a colour test get palette entries of their
+  own, at the top of all three palettes (genimage's `reserve`), which cutscene.c steps through. The
+  hangar's: only its lights, red, amber, green, round again (the user's). Every picture but stage 4's has
+  some; they loop (the epilogue's cities light once and stay lit). `PAINT_OUT`
   removes stage 4's figure-eight from the user's picture (it read as odd). Act 3 isn't smoothed (`SMOOTH_BY`): it blurred into blocks. The portraits are the character sheet's, 80x112
   (`import_pictures.py`), sliding in with the briefing's header (rows 0-15 in per-row scroll). Scenes
   and changes of look fade through black (`PAL_initFade`); the teletype ticks (`SFX_BLIP`). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
