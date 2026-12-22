@@ -25,6 +25,9 @@
 #include "vram.h"
 #include "weather.h"
 #include "rockets.h"
+#include "gen/pictures.h"
+#include "picture.h"
+#include "screen.h"
 
 u16 frame_count;
 bool frame_loaded;
@@ -147,25 +150,57 @@ static void draw_labels(void)
     player_hud(TRUE);
 }
 
+/*
+ * The title: AtariGammaForce's concept art, letterboxed, with a GENESIS
+ * GAMMA FORCE logo (gen/pictures.h; MGF's title flew over stage 1 with
+ * MEGA GAMMA FORCE), and the choices in the band below, on plane A. A
+ * whole screen of tiles needs more than the stage's room: the rest go over
+ * the panel font, the resident sprites and the overlay, which
+ * leave_title() puts back.
+ */
+#define TITLE_SPLIT (VT_STAGE_END - VT_SCREEN)
+#define TITLE_ROW 22
+
+/* The art every screen of the game expects in VRAM, and PAL1's colours. */
+static void load_resident(void)
+{
+    VDP_loadTileData(font_panel, VT_FONT, FONT_PANEL_TILES, DMA);
+    PAL_setPalette(PAL_ENEMY, pal_enemy, CPU);
+    for (u8 i = 0; i < (u8)(sizeof(resident) / sizeof(resident[0])); i++)
+        VDP_loadTileData(resident[i].sh->tiles, resident[i].vt,
+                         (u16)(resident[i].sh->frames * resident[i].sh->lay->tiles), DMA);
+}
+
+/* The display goes off: the next screen turns it on. */
+static void leave_title(void)
+{
+    VDP_setEnable(FALSE);
+    load_resident();
+}
+
 /* The title's choices: left and right where a game starts, or the jukebox;
  * up and down how hard it is. */
 static void title_stage(void)
 {
     char t[] = "<  STAGE 1  >";
     t[9] = (char)('1' + first_stage);
-    hud_clear_row(16);
-    hud_center(16, first_stage < STAGE_COUNT ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >" : "<  JUKEBOX  >", HC_CYAN);
-    hud_clear_row(17);
-    hud_center(17, first_stage == SEL_JUKEBOX ? "ALL THE MUSIC" : stage_title(first_stage), HC_WHITE);
-    static const char *const mode[DIFF_COUNT] = {"EXPERT", "NORMAL", "TEDDY BEAR"};
-    static const u8 color[DIFF_COUNT] = {HC_YELLOW, HC_GREEN, HC_PINK};
-    hud_clear_row(19);
-    hud_center(19, mode[difficulty], color[difficulty]);
+    scr_center(TITLE_ROW, first_stage < STAGE_COUNT ? t : first_stage == SEL_RUSH ? "<  BOSS RUSH  >" : "<  JUKEBOX  >",
+               INK_WHITE);
+    scr_center(TITLE_ROW + 1, first_stage == SEL_JUKEBOX ? "ALL THE MUSIC" : stage_title(first_stage), INK_AMBER);
     /* Each mode shows its own high score. */
     hs_table = first_stage == SEL_RUSH ? HS_RUSH : difficulty;
     hiscore_select(hs_table);
-    hud_text(0, 5, hs_table == HS_RUSH ? "RUSH HI" : "HISCORE", HC_CYAN, HC_PANEL);
-    score_hud_hiscore();
+    static const char *const mode[DIFF_COUNT] = {"EXPERT", "NORMAL", "TEDDY BEAR"};
+    char line[] = "TEDDY BEAR    HI 0000000";
+    u8 n = 0;
+    for (const char *m = mode[difficulty]; *m; m++)
+        line[n++] = *m;
+    while (n < 14)
+        line[n++] = ' ';
+    const u8 *hi = hiscore_top(hs_table);
+    for (u8 i = 0; i < SCORE_DIGITS; i++)
+        line[17 + i] = (char)('0' + hi[i]);
+    scr_center(TITLE_ROW + 3, line, INK_WHITE);
 }
 
 static void enter_title(void)
@@ -175,31 +210,12 @@ static void enter_title(void)
     stage_boss_rush = FALSE;
     reset_world();
     player_unpaint();
-    stage_load(0); /* the title flies over stage 1, and its art has the logo */
-    stage_logo_load();
-    bg_reset();
-    bg_set_speed(96);
-    hud_frame();
-    clear_playfield();
-    pft_overlay(TRUE); /* the title shows more rows of text than play */
-    hud_center(13, "THE GAMMA CORE RISES.", HC_GRAY);
-    hud_center(14, "ONE SHIP. NO RETREAT.", HC_GRAY);
+    pft_overlay(FALSE);
+    scr_open();
+    pic_show(&pic_title, BG_B, 0, 0, VT_SCREEN, TITLE_SPLIT, VT_FONT);
     title_stage();
-    /* MGF's keyboard keys, as the pad's buttons (docs/PLAN.md). */
-    hud_center(23, "A VULCAN  B HOMING", HC_GRAY);
-    hud_center(24, "C SPREAD  X SWORD", HC_GRAY);
-    hud_center(25, "Y HYPER SWORD", HC_GRAY);
-    hud_center(26, "COMBINE A B C FOR MORE", HC_GRAY);
+    scr_show();
     music_play(music_title);
-}
-
-/* The logo, three 64x64 frames across the playfield (MGF's boss sprites). */
-static void title_draw(void)
-{
-    const layout_t *lay = stage_gfx[0].logo->lay;
-    for (u8 k = 0; k < 3; k++)
-        spr_put(SG_BOSS, (s16)(PF_X + k * 64), 34, lay,
-                TILE_ATTR_FULL(PAL_BOSS, FALSE, FALSE, FALSE, logo_vt + k * lay->tiles), FALSE);
 }
 
 /* Start the current stage; score, lives and the chain carry over. */
@@ -350,18 +366,15 @@ static void game_frame(void)
 {
     switch (gstate) {
     case GS_TITLE:
-        bg_update();
         gtimer++;
-        title_draw();
-        hud_center(21, (gtimer & 32) ? "PRESS START" : "           ", HC_YELLOW);
+        if (!(gtimer & 31))
+            scr_center(TITLE_ROW + 5, (gtimer & 32) ? "" : "PRESS START", INK_AMBER);
         if (in_pressed)
             gtimer = 0;
         if (gtimer > TITLE_IDLE && !no_cutscenes) {
             /* Left alone: the high scores. */
+            leave_title();
             gstate = GS_HISCORE;
-            reset_world();
-            clear_playfield();
-            pft_overlay(FALSE);
             hiscore_attract();
         } else if (in_pressed & (IN_UP | IN_DOWN)) {
             if ((in_pressed & IN_UP) && difficulty > 0)
@@ -376,12 +389,11 @@ static void game_frame(void)
             title_stage();
             sfx_player(SFX_LOCK, SFX_PRI_EVENT);
         } else if ((in_pressed & (IN_START | IN_FIRE)) && first_stage == SEL_JUKEBOX) {
+            leave_title();
             gstate = GS_JUKEBOX;
-            reset_world();
-            clear_playfield();
-            pft_overlay(FALSE);
             jukebox_start();
         } else if (in_pressed & (IN_START | IN_FIRE)) {
+            leave_title();
             enter_play();
         }
         break;
@@ -475,10 +487,7 @@ int main(bool hard_reset)
     bg_init();
     hud_init();
     PAL_setPalette(PAL_FIRE, pal_fire, CPU);
-    PAL_setPalette(PAL_ENEMY, pal_enemy, CPU);
-    for (u8 i = 0; i < (u8)(sizeof(resident) / sizeof(resident[0])); i++)
-        VDP_loadTileData(resident[i].sh->tiles, resident[i].vt,
-                         (u16)(resident[i].sh->frames * resident[i].sh->lay->tiles), DMA);
+    load_resident();
     music_init();
     sfx_init();
     rng_seed((u8)GET_HVCOUNTER);
@@ -510,8 +519,8 @@ int main(bool hard_reset)
         pft_draw();
         prof(1);
         spr_end();
-        if (gstate < GS_CUTSCENE)
-            bg_commit();
+        if (gstate != GS_TITLE && gstate < GS_CUTSCENE)
+            bg_commit(); /* the title is a picture */
         prof(2);
         u16 fe = line_now();
         if (fe > frame_end_max)

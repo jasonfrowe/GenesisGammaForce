@@ -55,8 +55,6 @@ bool boss_wreck_load(u8 img);
  * its frame f if another is there; if the vblank is too full it waits. */
 void boss_frame_load(u8 part, u8 img, u8 f);
 extern u16 boss_part_vt[];
-/* The title's logo (stage 1's), over the enemies' art. */
-void stage_logo_load(void);
 bool stage_is_last(void);
 const char *stage_title(u8 n);
 void stage_reset(void);
@@ -72,6 +70,5 @@ extern volatile u16 boss_vt_end; /* the first tile after them, for play scripts:
 extern const sheet_t *const *boss_sheets; /* and the sheets themselves */
 extern u16 boss_portrait_vt;
 extern u8 boss_wreck_pal; /* the palette of its wrecks */
-extern u16 logo_vt;
 
 #endif

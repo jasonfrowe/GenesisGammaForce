@@ -26,6 +26,9 @@
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
+- The title (main.c's `enter_title()`): AtariGammaForce's ship concept art, letterboxed, with a GENESIS
+  GAMMA FORCE logo in MGF's lettering (`gtools/import_pictures.py`), the choices in the band below. Its
+  tiles borrow the panel font's and resident sprites' VRAM: `leave_title()` reloads them.
 - Colours (genpal.py): MGF's colours go to the nearest of the 8 Genesis colours around them in CIELAB
   (`q()`), not channel by channel, which turned blue-grays teal (stage 5's ice was mint). `GROUND_FIX`
   picks a stage's ground colours by hand (stage 1's sea, which still read teal); `BULLET_MAPS` the bullets'
@@ -91,7 +94,9 @@
      whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
-3. Open question to the user: the title's logo still says MEGA GAMMA FORCE. A GENESIS GAMMA FORCE one?
+3. Polish asked for after play-testing, in progress: the cutscenes enhanced for the Genesis: portraits
+   from the concept art (`story/art/characters_concept.jpg`), the 13 pictures redrawn at full resolution,
+   presentation (framed text, slide-ins, fades, a text blip), and GAMMA PRIME's concept art as a scene.
 
 ## Backlog
 - Stage 5's last blizzard loses 4 frames with the spread shot on the move, and stage 7's waves 3 (with or

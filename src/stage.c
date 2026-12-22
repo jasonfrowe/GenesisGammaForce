@@ -146,8 +146,6 @@ u16 boss_part_vt[BOSS_PARTS_MAX];
 static u8 part_frame[BOSS_PARTS_MAX]; /* the frame loaded there */
 u16 boss_portrait_vt;
 u8 boss_wreck_pal;
-u16 logo_vt;
-
 /* The stage's waves and ground units (MGF read them from its bank). */
 static const wave_t *waves;
 static const ground_t *ground;
@@ -231,14 +229,6 @@ void boss_frame_load(u8 part, u8 img, u8 f)
     u8 t = sh->lay->tiles;
     VDP_loadTileData(sh->tiles + f * t * 8, boss_part_vt[part], t, DMA_QUEUE);
     part_frame[part] = f;
-}
-
-void stage_logo_load(void)
-{
-    const sheet_t *sh = stage_gfx[0].logo;
-    logo_vt = bg_sky_vt;
-    VDP_loadTileData(sh->tiles, logo_vt, (u16)(sh->frames * sh->lay->tiles), DMA);
-    PAL_setPalette(PAL_BOSS, stage_gfx[0].pal_boss, CPU);
 }
 
 void stage_load(u8 n)
