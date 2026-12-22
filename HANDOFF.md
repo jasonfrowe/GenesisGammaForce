@@ -161,9 +161,9 @@
    `--preview`, look at `story_hi_<name>.png`, build, play the scene. `HIRES_TILES` must stay within 807.
 
 ## Backlog
-- The web build rebuilds the toolchain every time (7 to 9 minutes): nothing is ever cached, as
-  actions/cache refuses the `..` in web.yml's paths (`Invalid pattern`, in the Post step's log). It also fails when `ftpmirror.gnu.org` picks a bad mirror (once, 2026-12-22); `gh run rerun <id> --failed`
-  got past it.
+- The web build fails when `ftpmirror.gnu.org` picks a bad mirror (once, 2026-12-22); `gh run rerun <id> --failed`
+  got past it. It only downloads when the toolchain isn't cached: after a change to `tools/setup_linux.sh`, or a week
+  or so without a build.
 - HIVE MOTHERSHIP (`boss8`) is at the edge of its frame: `boss8` and `boss8_shut` lose 2 (the contact test cost one of
   them), and changes that never run there move it, by code layout or the RNG's seed. Lighten its frame. GAMMA
   PRIME's `boss9_nodes` loses 2 since the contact test.
