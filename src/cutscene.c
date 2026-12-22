@@ -52,7 +52,7 @@ static const char *text; /* the next letter; its end: the page is all there */
 static u8 row, col;
 static bool amber; /* the callsign's row */
 static u8 prompt_timer;
-static u8 tick, step[4];
+static u8 tick, step[8]; /* import_story.py's MAX_ANIMS */
 
 /* Fading: the palettes the page is drawn in, and how the fade goes. */
 enum
@@ -174,6 +174,18 @@ static void scroll_top(void)
     VDP_setHorizontalScrollTile(BG_A, 0, hs, 16, DMA_QUEUE);
 }
 
+/* An animation's colour: a 7800 picture's entry is in PAL2; a picture drawn
+ * again has the entry in each of its three palettes. */
+static void anim_set(const story_anim_t *a, u16 colour)
+{
+    if (!scene->hires) {
+        PAL_setColor((u16)(PAL_PICTURE * 16 + a->entry), colour);
+        return;
+    }
+    for (u16 p = PAL1; p <= PAL3; p++)
+        PAL_setColor((u16)(p * 16 + a->entry), colour);
+}
+
 /* The picture's moving colours. */
 static void animate(void)
 {
@@ -186,7 +198,7 @@ static void animate(void)
             step[i]++;
         else if (!a->once)
             step[i] = 0;
-        PAL_setColor((u16)(PAL_PICTURE * 16 + a->entry), a->seq[step[i]]);
+        anim_set(a, a->seq[step[i]]);
     }
 }
 
@@ -208,7 +220,7 @@ void cutscene_start(u8 n)
         pic_load(&pic_portraits[i], (u16)(VT_PORTRAIT + i * PIC_PORTRAIT_TILES), 0xFFFF, 0);
     draw_page();
     for (u8 i = 0; i < scene->anim_n; i++)
-        PAL_setColor((u16)(PAL_PICTURE * 16 + scene->anim[i].entry), scene->anim[i].seq[0]);
+        anim_set(&scene->anim[i], scene->anim[i].seq[0]);
     PAL_getColors(0, target, 64);
     PAL_setColors(0, black, 64, CPU);
     fade_start(FADE_IN, FADE_SCENE);

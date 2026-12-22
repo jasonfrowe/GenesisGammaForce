@@ -102,12 +102,13 @@ def _pal_lab(pal):
     return srgb_to_lab(shown([c for c in pal[1:] if c is not None]))
 
 
-def _tile_errors(tlab, pals_lab):
-    """(tiles, palettes): how far each tile's pixels are from a palette, summed."""
+def _tile_errors(tlab, pals_lab, weight):
+    """(tiles, palettes): how far each tile's pixels are from a palette, summed
+    (weight 0 leaves a pixel out)."""
     out = np.zeros((len(tlab), len(pals_lab)))
     for p, pl in enumerate(pals_lab):
         d = ((tlab[:, :, None, :] - pl[None, None]) ** 2).sum(-1).min(-1)
-        out[:, p] = d.sum(1)
+        out[:, p] = (d * weight).sum(1)
     return out
 
 
@@ -134,16 +135,30 @@ def _smooth(err, th, tw, strength, passes=4):
     return a.ravel()
 
 
-def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15, smooth=0.0):
+def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15, smooth=0.0, reserve=None,
+            reserved=()):
     """rgb: (H, W, 3) uint8, H and W multiples of 8. fixed: palettes as
     genpal gives them (16 entries, 8-bit colours, entry 0 None). dither: a
-    number, or an (H, W) array of strengths. Returns a Picture."""
+    number, or an (H, W) array of strengths.
+
+    reserve: an (H, W) array, 0 for most pixels, g for those that colour
+    animation g (1 on) changes; reserved: each animation's colour (Genesis
+    levels). Animation g's entry is 15 - len(reserved) + g in every free
+    palette, so it changes whichever palette a tile has; tiles with such
+    pixels keep off the fixed palettes, and the other colours are fewer.
+    Returns a Picture."""
     rgb = np.asarray(rgb, dtype=float)[..., :3]
     H, W = rgb.shape[:2]
     assert H % 8 == 0 and W % 8 == 0, (H, W)
     th, tw = H // 8, W // 8
     lab = srgb_to_lab(rgb)
-    tlab = lab.reshape(th, 8, tw, 8, 3).transpose(0, 2, 1, 3, 4).reshape(th * tw, 64, 3)
+    tiled = lambda a: a.reshape(th, 8, tw, 8, *a.shape[2:]).swapaxes(1, 2).reshape(th * tw, 64, *a.shape[2:])  # noqa: E731
+    tlab = tiled(lab)
+    R = len(reserved)
+    res = np.zeros((H, W), dtype=int) if reserve is None else np.asarray(reserve, dtype=int)
+    tres = tiled(res)
+    keep = (tres == 0).astype(float)
+    colours = min(colours, 15 - R)
     fixed_lv = [[None] + [genpal.q(c) if c is not None else None for c in pal[1:]] for pal in fixed]
 
     # First grouping: k-means on each tile's mean and spread of colour.
@@ -159,10 +174,10 @@ def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15, smoo
     for it in range(iters):
         pals = []
         for j in range(free):
-            px = tlab[group == j + len(fixed)] if it else tlab[group == j]
-            px = px.reshape(-1, 3)
+            sel = group == j + len(fixed) if it else group == j
+            px = tlab[sel][tres[sel] == 0]
             if len(px) == 0:
-                px = tlab.reshape(-1, 3)
+                px = tlab[tres == 0]
             # Quantize to a coarse grid with counts first: k-means on weights is quicker.
             key = np.round(px / 2).astype(int)
             uniq, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
@@ -171,18 +186,19 @@ def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15, smoo
             mean /= cnt[:, None]
             cent_lab = _kmeans_palette(mean, cnt.astype(float), colours, seed=seed + j)
             lv = _lab_to_levels(cent_lab, _ALL_LAB)
-            pals.append([None] + lv + [None] * (15 - len(lv)))
+            pals.append([None] + lv + [None] * (15 - R - len(lv)) + [tuple(c) for c in reserved])
         allp = fixed_lv + pals
-        err = _tile_errors(tlab, [_pal_lab(p) for p in allp])
+        err = _tile_errors(tlab, [_pal_lab(p if k < len(fixed) else p[:16 - R]) for k, p in enumerate(allp)], keep)
+        err[(tres > 0).any(1), :len(fixed)] = np.inf  # animated pixels: only in a free palette
         group = _smooth(err, th, tw, smooth)
 
     allp = fixed_lv + pals
     pal_rgb = [np.array([shown(c) if c is not None else (1e6, 1e6, 1e6) for c in p], dtype=float) for p in allp]
     pal_lab = [srgb_to_lab(np.clip(pr, 0, 255)) for pr in pal_rgb]
-    for pl, p in zip(pal_lab, allp):
+    for k, (pl, p) in enumerate(zip(pal_lab, allp)):
         for i, c in enumerate(p):
-            if c is None or i == 0:
-                pl[i] = 1e6  # never chosen
+            if c is None or i == 0 or (k >= len(fixed) and i > 15 - R):
+                pl[i] = 1e6  # never chosen: the animations' are given
     cellpal = group.reshape(th, tw)
 
     # Draw: Floyd-Steinberg in each pixel's tile palette, in RGB, nearest in CIELAB.
@@ -195,6 +211,11 @@ def convert(rgb, free=3, fixed=(), dither=0.8, iters=5, seed=0, colours=15, smoo
         step = 1 if y % 2 == 0 else -1
         for x in xs:
             p = cellpal[y >> 3, x >> 3]
+            if res[y, x]:
+                i = 15 - R + res[y, x]
+                idx[y, x] = i
+                out[y, x] = pal_rgb[p][i]
+                continue
             c = np.clip(work[y, x], 0, 255)
             cl = srgb_to_lab(c)
             i = int(((pal_lab[p] - cl) ** 2).sum(-1).argmin())

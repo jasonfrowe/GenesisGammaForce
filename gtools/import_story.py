@@ -47,6 +47,138 @@ HIRES = {
                                             "scorched_sands", "frozen_strait", "tranquility")},
 }
 SMOOTH = 1.5  # genimage.convert's: against blocks in the skies' gradients
+SMOOTH_BY = {"act3": 0.0}  # all fire and detail: smoothing only blurs it into blocks
+
+
+# Colour animations in the full-resolution pictures, in place of the 7800's
+# ANIMS: what moves gets a palette entry of its own (genimage's reserve).
+# A picture's: (frames a step, [animation, ...]); an animation picks pixels
+# in boxes (x0, y0, x1, y1 on the 320 x 96 or 128 picture), but not in
+# `exclude`, that pass `test` (on 0-255 r, g, b), and gives them one colour,
+# their mean; or, split ("y" or "x" in bands, "scatter" in 2 x 2 specks),
+# one each, the sequence starting a share later for each (a chase, a
+# twinkle). A step is a brightness (times the colour) or Genesis levels.
+def _red(r, g, b): return (r > 120) & (r > 1.8 * g) & (r > 1.5 * b)
+def _cyan(r, g, b): return (b > 150) & (g > 150) & (r < 0.9 * g)
+def _orange(r, g, b): return (r > 170) & (g > 70) & (g < 200) & (b < 110) & (r > 1.2 * g)
+def _yellow(r, g, b): return (r > 170) & (g > 150) & (b < 150)
+def _green(r, g, b): return (g > 110) & (g > 1.4 * r) & (g > 1.2 * b)
+def _pink(r, g, b): return (r > 170) & (b > 140) & (g < 150)
+def _hot(r, g, b): return (r > 230) & (g > 200)
+def _bright(r, g, b): return (r + g + b > 560)
+
+
+PULSE = [1.0, 1.0, 0.9, 0.75, 0.6, 0.75, 0.9]
+SHIP = (118, 48, 206, 96)  # the prologue's
+NIGHT = (1, 1, 2)
+ANIMATE = {
+    # the launch: the lights blink red, then amber, then hold green; the
+    # rails chase toward the tube's mouth, which glows
+    "prologue": (4, [
+        dict(boxes=[(0, 0, 320, 96)], exclude=[SHIP], test=_red,
+             seq=[(7, 1, 1)] * 3 + [(2, 0, 0)], once=[(7, 1, 1)] * 3 + [(2, 0, 0)], times=11,
+             then=[(7, 5, 1)] * 3 + [(2, 1, 0)], then_times=6, end=[(1, 7, 2)]),
+        dict(boxes=[(134, 16, 190, 40)], test=_cyan, seq=PULSE),
+        dict(boxes=[(96, 36, 224, 96)], exclude=[SHIP, (134, 16, 190, 40)], test=_cyan, split=("y", 3),
+             seq=[1.0, 0.55, 0.3], reverse=True),
+    ]),
+    # the climb: the plume flickers, the station's beacons blink
+    "act1": (3, [
+        dict(boxes=[(138, 60, 186, 96)], test=_bright, seq=[1.0, 0.85, 1.0, 0.7, 1.0, 0.9]),
+        dict(boxes=[(210, 0, 300, 50)], test=_orange, seq=[1.0] * 12 + [0.3] * 4),
+    ]),
+    # the deep field: the hive's green glow pulses, its beams shimmer
+    "act2": (4, [
+        dict(boxes=[(205, 0, 320, 96)], test=_green, seq=PULSE),
+        dict(boxes=[(100, 0, 320, 96)], test=_pink, split=("scatter", 2), seq=[1.0, 0.7]),
+    ]),
+    # the corona: Gamma Prime's core pulses
+    "act3": (3, [
+        dict(boxes=[(205, 40, 235, 65)], test=_hot, seq=PULSE),
+    ]),
+    # the grid back on: the night side's cities light up, a group at a
+    # time; the Sun's loops flicker
+    "epilogue": (4, [
+        dict(boxes=[(245, 0, 300, 96)], test=_orange, split=("scatter", 2),
+             seqs=[[NIGHT] * 40 + [0.5, NIGHT, 0.7, NIGHT, NIGHT, 0.8, 0.9, 1.0],
+                   [NIGHT] * 70 + [0.5, NIGHT, 0.7, NIGHT, 0.8, NIGHT, 0.9, 1.0]], hold=True),
+        dict(boxes=[(60, 0, 110, 96)], test=_hot, seq=[1.0, 0.85, 1.0, 1.0, 0.9, 1.0]),
+    ]),
+    # the briefings: the city's windows twinkle and its signs flicker; the
+    # sunset glitters on the sea; the dust spout glows; the crawler's eye
+    # and the rail bases' beacons
+    "neon_spires": (4, [
+        dict(boxes=[(0, 0, 320, 96)], exclude=[(100, 36, 210, 96)], test=_yellow, split=("scatter", 2),
+             seq=[1.0] * 6 + [0.5, 0.3, 0.5]),
+        dict(boxes=[(40, 36, 60, 60), (92, 28, 108, 52), (260, 56, 276, 72)], test=_pink,
+             seq=[1.0] * 3 + [0.4, 1.0, 0.4] + [1.0] * 6),
+    ]),
+    "iron_tide": (4, [
+        dict(boxes=[(205, 41, 300, 62)], test=lambda r, g, b: _orange(r, g, b) | _yellow(r, g, b),
+             split=("scatter", 2), seq=[1.0, 0.7, 1.0, 0.85]),
+    ]),
+    "scorched_sands": (3, [
+        dict(boxes=[(238, 38, 282, 72)], test=lambda r, g, b: (r > 215) & (g > 185) & (b < 1.0 * g - 90),
+             seq=PULSE),
+    ]),
+    "frozen_strait": (4, [
+        dict(boxes=[(140, 0, 200, 30)], test=_red, seq=PULSE),
+    ]),
+    "tranquility": (4, [
+        dict(boxes=[(66, 30, 78, 42), (240, 26, 290, 46)], test=_red, seq=[1.0] * 10 + [0.25] * 6),
+    ]),
+}
+MAX_ANIMS = 8  # cutscene.c's step[]
+
+
+def animations(name, rgb):
+    """A picture's animations: the reserve map for genimage, each one's
+    colour, and its sequence as Genesis levels (and whether it holds its
+    last)."""
+    rate, specs = ANIMATE.get(name, (0, []))
+    h, w = rgb.shape[:2]
+    r, g, b = (rgb[..., i].astype(float) for i in range(3))
+    yy, xx = np.mgrid[0:h, 0:w]
+    reserve = np.zeros((h, w), dtype=int)
+    colours, seqs = [], []
+    for sp in specs:
+        m = np.zeros((h, w), dtype=bool)
+        for x0, y0, x1, y1 in sp["boxes"]:
+            m[y0:y1, x0:x1] = True
+        for x0, y0, x1, y1 in sp.get("exclude", []):
+            m[y0:y1, x0:x1] = False
+        m &= sp["test"](r, g, b) & (reserve == 0)
+        kind, k = sp.get("split", (None, 1))
+        if kind == "y" or kind == "x":
+            v = yy if kind == "y" else xx
+            lo, hi = v[m].min(), v[m].max() + 1
+            part = np.minimum((v - lo) * k // max(1, hi - lo), k - 1)
+        elif kind == "scatter":
+            part = ((xx // 2) * 7 + (yy // 2) * 13) % k
+        else:
+            part = np.zeros((h, w), dtype=int)
+        for j in range(k):
+            mj = m & (part == j)
+            if not mj.any():
+                sys.exit(f"{name}: an animation picks no pixels ({sp['boxes']}, part {j})")
+            base = genpal.q(tuple(int(v) for v in rgb[mj].mean(0)))
+            if "seqs" in sp:
+                seq = sp["seqs"][j]
+            elif "times" in sp:
+                seq = sp["once"] * sp["times"] + sp["then"] * sp["then_times"] + sp["end"]
+            else:
+                seq = sp["seq"]
+                shift = len(seq) * j // k
+                if sp.get("reverse"):
+                    shift = -shift
+                seq = seq[shift:] + seq[:shift]
+            lv = [tuple(st) if isinstance(st, tuple) else tuple(min(7, round(c * st)) for c in base) for st in seq]
+            reserve[mj] = len(colours) + 1
+            colours.append(lv[0])
+            seqs.append((lv, "times" in sp or sp.get("hold", False)))
+            print(f"    {name} animation {len(colours)}: {int(mj.sum())} pixels, {base}")
+    assert len(colours) <= MAX_ANIMS, name
+    return rate, reserve, colours, seqs
 
 
 def _hold(color, steps):
@@ -191,6 +323,7 @@ def main():
     assert sorted(scenes) == list(range(1, 11)), sorted(scenes)
     most = hi_most = 0
     hires = {}
+    hi_anims = {}
     for n in sorted(scenes):
         sc = scenes[n]
         name = sc["picture"]
@@ -198,8 +331,17 @@ def main():
             art, box, size = HIRES[name]
             img = Image.open(STORY / "art" / art).convert("RGB")
             rgb = np.asarray((img.crop(box) if box else img).resize(size, Image.LANCZOS))
-            p = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=0.6, smooth=SMOOTH)
+            rate, reserve, colours, seqs = animations(name, rgb)
+            p = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=0.6, smooth=SMOOTH_BY.get(name, SMOOTH),
+                                 reserve=reserve, reserved=colours)
             f.c += [f"static const picture_t hi_{name} = {emit(f, f'hi_{name}', p, [0, 1, 2, 3], '', static=True)};", ""]
+            rows = []
+            for i, (lv, hold) in enumerate(seqs):
+                f.words(f"anim_{name}{i}", [(c[2] << 9) | (c[1] << 5) | (c[0] << 1) for c in lv])
+                rows.append(f"{{anim_{name}{i}, {len(lv)}, {15 - len(seqs) + i + 1}, {'TRUE' if hold else 'FALSE'}}}")
+            if rows:
+                f.c += [f"static const story_anim_t anim_{name}[] = {{{', '.join(rows)}}};", ""]
+            hi_anims[name] = (rate, len(rows))
             hires[name] = len(p.tiles)
             hi_most = max(hi_most, len(p.tiles))
             print(f"  hi_{name}: {len(p.tiles)} tiles")
@@ -229,11 +371,15 @@ def main():
     for n in sorted(scenes):
         sc = scenes[n]
         name = sc["picture"]
-        rate, chans = ANIMS.get(name, (0, [])) if name not in hires else (0, [])
+        if name in hires:
+            rate, n_anim = hi_anims[name]
+        else:
+            rate, chans = ANIMS.get(name, (0, []))
+            n_anim = len(chans)
         heads = ", ".join(f'"{h}"' for h in sc["headers"]) or "NULL, NULL"
         f.c.append(f"    {{{'{NULL, NULL, NULL, 0}' if name in hires else pic('pic_' + name)}, "
                    f"{'&hi_' + name if name in hires else 'NULL'}, {{{heads}}}, pages{n}, {len(sc['pages'])}, "
-                   f"{'anim_' + name if chans else 'NULL'}, {len(chans)}, {rate}}}, /* {n} */")
+                   f"{'anim_' + name if n_anim else 'NULL'}, {n_anim}, {rate}}}, /* {n} */")
     f.c.append("};")
     f.write()
     print(f"story: {len(scenes)} scenes, {sum(len(s['pages']) for s in scenes.values())} pages, "

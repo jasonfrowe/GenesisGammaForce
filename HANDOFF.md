@@ -14,9 +14,12 @@
   up to 320x128 over 8 lines of text (two pages of the script split at a paragraph for it), all drawn
   again from `story/art/` (`HIRES` in import_story.py): act 3's is GAMMA PRIME's concept art, 320x128;
   the other nine the user's new art, 320x96, centred. PAL1-3, their tiles also over the panel font and
-  resident sprites, which `restore_vram()` in main.c reloads after every scene. The 7800's colour
-  animations (`ANIMS`) no longer play: the epilogue's cities don't light up in turn, nor the prologue's
-  launch lights. The portraits are the character sheet's, 80x112
+  resident sprites, which `restore_vram()` in main.c reloads after every scene. Colour animations again
+  (`ANIMATE` in import_story.py, in place of the 7800's `ANIMS`): pixels picked by boxes and a colour
+  test get palette entries of their own, at the top of all three palettes (genimage's `reserve`), which
+  cutscene.c steps through: the launch lights, the tube's mouth and rails, the plume and beacons, the
+  hive's glow and beams, GAMMA PRIME's core, the epilogue's cities and the Sun's rim, and one or two in
+  each briefing. Act 3 isn't smoothed (`SMOOTH_BY`): it blurred into blocks. The portraits are the character sheet's, 80x112
   (`import_pictures.py`), sliding in with the briefing's header (rows 0-15 in per-row scroll). Scenes
   and changes of look fade through black (`PAL_initFade`); the teletype ticks (`SFX_BLIP`). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
   prologue's buttons. A scene overwrites the stage's art, PAL2, PAL3 and the overlay: `stage_load()` follows it.
@@ -101,9 +104,8 @@
      whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
-3. The user is reviewing the new title, pictures and cutscene presentation. Ideas not done: palette
-   cycling in the new pictures in place of `ANIMS` (the epilogue's cities, the launch lights). To change
-   a picture: replace `story/art/<name>.jpg` (or its box and size in `HIRES`), run import_story.py with
+3. The user is reviewing the new title, pictures, their animations and the cutscene presentation. To
+   check what an animation picks, overlay `animations()`'s reserve map on the picture. To change a picture: replace `story/art/<name>.jpg` (or its box and size in `HIRES`), run import_story.py with
    `--preview`, look at `story_hi_<name>.png`, build, play the scene. `HIRES_TILES` must stay within 807.
 
 ## Backlog
