@@ -30,7 +30,7 @@ enum
 #define IMG(name) B6_##name /* the art's index in stage 6's boss art */
 #define AT(name) S6_##name##_OX, S6_##name##_OY
 #define TUR(n) {AT(TUR##n), 16, 16, 7, 7, 70, 5, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 1000}
-#define SAT {0, 0, 32, 32, 10, 10, 110, 10, IMG(BOSS_SAT), 0, PK_SPRITE, NO_PARENT, 2500}
+#define SAT {0, 0, 32, 32, 10, 10, 110, 10, IMG(BOSS_SAT), PART_LOOSE, PK_SPRITE, NO_PARENT, 2500}
 
 static const part_t parts[BP_N] = {
     TUR(0), TUR(1), TUR(2), TUR(3), TUR(4), TUR(5),
@@ -101,6 +101,7 @@ const boss_def_t boss6 = {
     .core = BP_CORE,
     .time_limit = BOSS_TIME,
     .frame = frame,
+    .solid = SOLID_ART,
     .bullet_cap = 36,
     .guard_first = BP_SAT0, /* not in MGF: the 7800's, and Dr. Thorne says so */
     .guard_n = 4,

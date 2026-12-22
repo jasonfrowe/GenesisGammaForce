@@ -473,19 +473,61 @@ static void draw(void)
     }
 }
 
-/* The ship against the parts still standing: its middle inside a part's hit
- * box (the 7800's rule). */
-static void crash(void)
+volatile u8 boss_touch;
+
+/* Is a part's art drawn at this game pixel? Its first frame stands for all:
+ * they, and its wreck, have the same outline or nearly. */
+static bool part_pixel(u8 i, s16 gx, s16 gy)
+{
+    const part_t *p = &def->parts[i];
+    s16 x = (s16)(gx - part_px[i] + (p->w >> 1)), y = (s16)(gy - part_py[i] + (p->h >> 1));
+    if (x < 0 || y < 0 || x >= p->w || y >= p->h || p->kind == PK_HIDDEN)
+        return FALSE;
+    if (p->opt & PART_HFLIP)
+        x = (s16)(p->w - 1 - x);
+    const sheet_t *sh = boss_sheets[p->img];
+    const piece_t *q = sh->lay->p;
+    for (u8 n = sh->lay->n; n; n--, q++) {
+        s16 px = (s16)(x - q->dx), py = (s16)(y - q->dy);
+        u8 w = (u8)((q->size >> 2) + 1), h = (u8)((q->size & 3) + 1); /* cells */
+        if (px < 0 || py < 0 || px >= w * 8 || py >= h * 8)
+            continue;
+        u16 cell = (u16)(q->tile + (px >> 3) * h + (py >> 3)); /* down, then across */
+        return (sh->tiles[cell * 8 + (py & 7)] >> (28 - ((px & 7) << 2))) & 15;
+    }
+    return FALSE;
+}
+
+/* Is the ship in the boss? */
+static bool touching(void)
 {
     s16 x = pl_x >> 4, y = pl_y >> 4;
     const part_t *p = def->parts;
-    for (u8 i = 0; i < def->n; i++, p++) {
-        s16 dx = (s16)(part_px[i] - x), dy = (s16)(part_py[i] - y);
-        if (!part_dead[i] && dx < p->hw && -dx < p->hw && dy < p->hh && -dy < p->hh) {
-            player_hit();
-            return;
+    if (def->solid == SOLID_PARTS) {
+        /* Its middle, in a part's hit box (the 7800's rule). */
+        for (u8 i = 0; i < def->n; i++, p++) {
+            s16 dx = (s16)(part_px[i] - x), dy = (s16)(part_py[i] - y);
+            if (!part_dead[i] && dx < p->hw && -dx < p->hw && dy < p->hh && -dy < p->hh)
+                return TRUE;
         }
+        return FALSE;
     }
+    /* Two points, SHIP_HALF either side of its middle: the gap between GAMMA
+     * CORE and its wings is no place to hide. */
+#define SHIP_HALF 4
+    if (def->hull && (bg_layer_pixel((s16)(x - SHIP_HALF), y) || bg_layer_pixel((s16)(x + SHIP_HALF), y)))
+        return TRUE;
+    for (u8 i = 0; i < def->n; i++, p++) {
+        if (part_dead[i] && ((p->opt & PART_LOOSE) || p->kind == PK_TURRET))
+            continue; /* a wrecked turret isn't drawn */
+        s16 dx = (s16)(part_px[i] - x), dy = (s16)(part_py[i] - y);
+        s16 rx = (s16)((p->w >> 1) + SHIP_HALF), ry = (s16)(p->h >> 1);
+        if (dx > rx || -dx > rx || dy > ry || -dy > ry)
+            continue;
+        if (part_pixel(i, (s16)(x - SHIP_HALF), y) || part_pixel(i, (s16)(x + SHIP_HALF), y))
+            return TRUE;
+    }
+    return FALSE;
 }
 
 void boss_update(void)
@@ -568,9 +610,12 @@ void boss_update(void)
                     tgt[t].shut = TRUE;
             }
         }
-        if (def->solid && pl_state == PL_ALIVE)
-            crash();
     }
+    /* A flying boss is solid as it comes in, too. Not as it burns or leaves. */
+    boss_touch = def->solid && pl_state == PL_ALIVE &&
+                 (state == BS_FIGHT || (state == BS_ENTER && def->solid == SOLID_ART)) && touching();
+    if (boss_touch)
+        player_hit();
     draw();
 }
 

@@ -114,6 +114,7 @@ const boss_def_t boss8 = {
     .core = BP_EYE,
     .time_limit = BOSS_TIME,
     .frame = frame,
+    .solid = SOLID_ART,
     .bullet_cap = 36,
     .guard_first = BP_CLAW_L, /* not in MGF: the 7800's, and Dr. Thorne says so */
     .guard_n = 2,

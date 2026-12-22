@@ -151,6 +151,8 @@ void bg_layer_move(s16 gx, s16 gy);
 void bg_layer_tile(u8 col, u8 row, u8 t);
 /* The tile there now: 0 where the hull has a hole. */
 u8 bg_layer_at(u8 col, u8 row);
+/* Is the hull drawn at this game pixel? */
+bool bg_layer_pixel(s16 gx, s16 gy);
 void bg_layer_hide(void);
 
 /* Pixels scrolled since the stage began. Drives the stage script. */

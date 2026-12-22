@@ -44,10 +44,9 @@ static u8 spin, spell, dive;
 static u8 burst, burst_part; /* concentrated fire: steps left, one every 4 frames; and who fires */
 static s16 dive_x; /* pixels: where the ship was as the swoop began */
 
-/* Half the swoop in pixels: the cannon reaches the ship's row at the bottom,
- * or the core does once the cannon is gone. (The 7800's went 72 down.) */
+/* Half the swoop in pixels: the cannon, or its wreck, reaches the ship's row
+ * at the bottom. (The 7800's went 72 down.) */
 #define DIVE 45
-#define DIVE_CORE 60
 #define DIVE_X0 58 /* the nearest its middle goes to a side */
 
 static void start(void)
@@ -157,7 +156,7 @@ static void fight(void)
     if ((u8)t == 0) {
         if (++spell > 3)
             spell = 1;
-        dive = spell < 3 ? 0 : part_dead[BP_CANNON] ? DIVE_CORE : DIVE;
+        dive = spell < 3 ? 0 : DIVE;
         if (dive) {
             sfx_enemy(SFX_WARNING, SFX_PRI_EVENT);
             dive_x = pl_x >> 4;
@@ -190,7 +189,7 @@ const boss_def_t boss1 = {
     .n = BP_N,
     .core = BP_CORE,
     .time_limit = BOSS_TIME,
-    .solid = TRUE, /* or the swoop would be no threat */
+    .solid = SOLID_ART,
     .start = start,
     .enter = enter,
     .fight = fight,

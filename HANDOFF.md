@@ -35,12 +35,17 @@
   enemies.c's `spawn_hp()`; since the game began, as it can begin at stage 9 with LV1 weapons; the user's). LV3's
   vulcan falls from 68% to 58%, then 56% (`balance.py --done 3`, stages 5 and 8). Not yet played by hand.
 - Bosses, from AtariGammaForce (2026-12-22, the user's; not yet played by hand): GAMMA CORE swoops at the ship's
-  column every third 256 frames and kills on contact (`solid`); in the other spells the part nearest the ship flashes, then fires six fast
+  column every third 256 frames; in the other spells the part nearest the ship flashes, then fires six fast
   shots. SPIRE WARDEN's core is shut while a pod stands (its art now ends at tile 1531 of 1536); its two turrets sit behind the core,
   for the sword or the Hyper Sword (100%). The big ships' cores (stages 3, 5-9) fire `boss_spray()`, pink and
   blue arms within 15 degrees of the ship, where MGF's spun spirals. Every boss with its core under half sends
   for fighters (boss.c's `escorts`): four waves at most, 7 seconds apart; HALO STATION's second is a gunship.
   With the core held there and nothing destroyed (EXPERT), SPIRE WARDEN loses 3 frames in 35 seconds, those of stages 1, 4, 5 and 7 one.
+- Flying into a flying boss kills (the user's; not yet played by hand): stages 1, 2 and 6 to 9 are `SOLID_ART`
+  (boss.h), tested against the pixels drawn, sprites and hull, wreckage still attached included; pods, satellites
+  and prisms (`PART_LOOSE`) only while they stand. Stages 3 and 5 are flown over. Stage 7 counts as flying because
+  its briefing says it hovers. The turrets atop SPIRE WARDEN are in the sword's reach from 34 to 41 pixels beside
+  its middle, clear of it. `boss_touch` is the test scripts' view of it.
 - High scores (hiscore.c): five for each difficulty and five for the boss rush, with initials, in battery
   RAM (a mark and a sum guard it). Shown after a game and when the title is left alone.
 - The jukebox (jukebox.c): 24 tracks. Its meters look up what each voice plays in `src/gen/meters.c`, which
@@ -112,7 +117,7 @@
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
-  `boss1_dive`, `boss2_tops`, `escort` (above),
+  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above),
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
   `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 5.
   The whole suite takes about 4 minutes, nine at a time.
@@ -161,7 +166,7 @@
   the boss's own palette instead (`WRECK_OWN` in genpal.py); others could be.
 - The Gamma Core fills the 80 sprites: shots and explosions flicker in the thick of it.
 - The DUNE WYRM moves as AtariGammaForce's (path to the bottom, a chase per 3 parts down) and, as there,
-  kills on contact (`solid`); the other bosses can still be flown over. The 7800's head can't be hurt
+  kills on contact, by its parts' hit boxes (`SOLID_PARTS`), though it is on the ground. The 7800's head can't be hurt
   until the rest is down: not done here. (The user: maybe.) Not wanted: HALO STATION's debris,
   GLACIER CRAWLER's falling ice, SPIRE WARDEN's dive.
 - LEVIATHAN loses about 1 frame in a minute with the spread shot (its turrets and darts together).

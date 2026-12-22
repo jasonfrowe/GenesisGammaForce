@@ -38,6 +38,17 @@ enum
 #define PART_STREAM 2
 /* Only the Hyper Sword hurts it (GAMMA PRIME's nodes). */
 #define PART_HYPER 4
+/* It circles the boss, joined to nothing: once destroyed, a SOLID_ART boss's
+ * can be flown over. */
+#define PART_LOOSE 8
+
+/* boss_def_t.solid: what of the boss destroys a ship that flies into it. */
+enum
+{
+    SOLID_NO,    /* nothing: it is on the ground (or the sea), the ship above it */
+    SOLID_PARTS, /* the hit boxes of the parts still standing, as on the Atari 7800 */
+    SOLID_ART,   /* it flies: all that is drawn of it, wrecked or not, but for wrecked PART_LOOSE parts */
+};
 
 typedef struct
 {
@@ -155,9 +166,9 @@ struct boss_def
     /* A volley that would put more bullets than this in the air is skipped
      * (0: no limit but the bullet slots). MGF capped only LEVIATHAN's. */
     u8 bullet_cap;
-    /* Flying into a part still standing destroys the ship, as on the Atari
-     * 7800. (MGF's bosses, and the others here, can be flown over.) */
-    bool solid;
+    /* SOLID_: flying into it destroys the ship. (MGF's could all be flown
+     * over.) */
+    u8 solid;
     /* The core is shut (it stops shots and takes no harm) while any of the
      * parts guard_first to guard_first + guard_n - 1 stands, as on the
      * Atari 7800. guard_n 0 for a core that is always open. guard_open
@@ -180,6 +191,7 @@ extern bool part_dead[BOSS_PARTS_MAX];
 extern u8 part_aim[BOSS_PARTS_MAX]; /* turret frame, 0 = down, clockwise */
 extern u8 boss_destruction;         /* percent of the boss destroyed */
 extern bool boss_escaped;
+extern volatile u8 boss_touch; /* the ship is in a solid boss, hurt by it or not; for test scripts */
 /* It stops shots and takes no harm, and nothing homes on it. boss.c keeps the
  * core's, for a boss with guards (guard_n); others may set them. */
 extern bool part_shut[BOSS_PARTS_MAX];

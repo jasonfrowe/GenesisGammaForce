@@ -1,7 +1,8 @@
 # SPIRE WARDEN's two top turrets (part_hp's last two, 0064 each): the vulcan
 # from below leaves them all but whole (the core stops it), and the core whole
-# too (01f4: shut while a pod stands); the sword, from up beside the core, takes them (part_dead's
-# 6th and 7th).
+# too (01f4: shut while a pod stands); the sword takes them (part_dead's
+# 6th and 7th). The ship is up in the core, where only test_god lets it be: a
+# player has to come at them from beside it.
 # tools/play.sh tests/boss2_tops.txt
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01

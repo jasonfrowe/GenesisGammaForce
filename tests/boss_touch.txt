@@ -1,0 +1,20 @@
+# Flying into SPIRE WARDEN (solid, SOLID_ART). boss_touch is 1 when the ship
+# is in it, whether or not it can be hurt. Moved onto its core: 1, and
+# pl_lives goes from 3 to 2. At 1000, clear of it, 0.
+# tools/play.sh tests/boss_touch.txt
+100 poke {difficulty} 00
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 01
+120 tap P1 Start
+1000 peek {boss_touch} 1
+1000 peek {pl_lives} 1
+1000 poke {pl_x} 06 00
+1000 poke {pl_y} 04 80
+1000 poke {test_god} 00
+1001 peek {boss_touch} 1
+1002 snap struck
+1003 poke {test_god} 01
+1003 peek {pl_lives} 1
+1004 exit

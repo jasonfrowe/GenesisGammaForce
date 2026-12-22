@@ -116,6 +116,7 @@ const boss_def_t boss7 = {
     .core = BP_BREECH,
     .time_limit = BOSS_TIME,
     .frame = frame,
+    .solid = SOLID_ART,
     .bullet_cap = 40,
     .motion = &motion,
     .patterns = patterns,

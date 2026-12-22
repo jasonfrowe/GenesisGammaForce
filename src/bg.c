@@ -360,6 +360,18 @@ u8 bg_layer_at(u8 col, u8 row)
     return layer_map[row * layer->hull_w + col];
 }
 
+bool bg_layer_pixel(s16 gx, s16 gy)
+{
+    gx -= layer_x;
+    gy -= layer_y;
+    if (gx < 0 || gy < 0 || gx >= layer->hull_w * TILE || gy >= layer->hull_h * TILE)
+        return FALSE;
+    u8 id = bg_layer_at((u8)(gx >> 4), (u8)(gy >> 4));
+    /* The tile's cells go down, then across. */
+    u16 k = layer->hull_cells[id * 4 + ((gx & 8) >> 2) + ((gy & 8) >> 3)];
+    return (layer->hull_tiles[k * 8 + (gy & 7)] >> (28 - ((gx & 7) << 2))) & 15;
+}
+
 void bg_layer_hide(void)
 {
     if (!layer_on)

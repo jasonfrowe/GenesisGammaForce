@@ -49,7 +49,7 @@ enum
 /* PK_TURRET: gone once destroyed (its crater shows); its frame is frame()'s. */
 #define NODE(n) {AT(n), 16, 16, 7, 7, NODE_HP, 9, IMG(BOSS_NODE), PART_HYPER, PK_TURRET, NO_PARENT, 5000}
 #define TUR(n) {AT(TUR##n), 16, 16, 7, 7, 80, 5, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 1000}
-#define PRISM {0, 0, 32, 32, 10, 10, 80, 4, IMG(BOSS_PRISM), 0, PK_SPRITE, NO_PARENT, 2500}
+#define PRISM {0, 0, 32, 32, 10, 10, 80, 4, IMG(BOSS_PRISM), PART_LOOSE, PK_SPRITE, NO_PARENT, 2500}
 #define CANNON(n) {AT(n), 32, 32, 12, 12, 220, 10, IMG(BOSS_CANNON), 0, PK_TURRET, NO_PARENT, 4000}
 
 static const part_t parts[BP_N] = {
@@ -210,6 +210,7 @@ const boss_def_t boss9 = {
     .start = start,
     .fight = fight,
     .frame = frame,
+    .solid = SOLID_ART,
     .bullet_cap = 36,
     .motion = &motion,
     .patterns = patterns,

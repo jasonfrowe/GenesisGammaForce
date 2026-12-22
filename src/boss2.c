@@ -33,9 +33,9 @@ enum
 static const part_t parts[BP_N] = {
     [BP_CANNON] = {0, 42, 32, 32, 11, 10, 160, 20, IMG(BOSS_CANNON), 0, PK_SPRITE, NO_PARENT, 2000},
     [BP_CORE] = {0, 0, 64, 64, 18, 18, 500, 30, IMG(BOSS_CORE), 0, PK_SPRITE, NO_PARENT, 10000},
-    [BP_POD0] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
-    [BP_POD1] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
-    [BP_POD2] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
+    [BP_POD0] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), PART_LOOSE, PK_SPRITE, NO_PARENT, 2000},
+    [BP_POD1] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), PART_LOOSE, PK_SPRITE, NO_PARENT, 2000},
+    [BP_POD2] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), PART_LOOSE, PK_SPRITE, NO_PARENT, 2000},
     [BP_TUR_L] = {-11, -30, 16, 16, 7, 7, 100, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
     [BP_TUR_R] = {11, -30, 16, 16, 7, 7, 100, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
 };
@@ -155,6 +155,7 @@ const boss_def_t boss2 = {
     .n = BP_N,
     .core = BP_CORE,
     .time_limit = BOSS_TIME,
+    .solid = SOLID_ART,
     .guard_first = BP_POD0, /* not in MGF: the 7800's */
     .guard_n = 3,
     .start = start,
