@@ -19,8 +19,9 @@
  *   2  the core at half: it seals again, the prisms grow back, and the
  *      other node can be broken
  *   3  both broken: the core opens for good, and pours out its light
- * Every so often it dives at the ship. The core and the prisms fire pink
- * throughout, for the sword to soak up, toward the Hyper.
+ * Every so often it dives at the ship. The prisms' and the emitter's shots are
+ * pink, for the sword to soak up, toward the Hyper; the turrets' are blue; and
+ * the rings of the core and the cannons are both (MGF's cannons' were pink).
  */
 
 enum
@@ -99,14 +100,18 @@ static const pattern_t patterns[] = {
     {BP_PRISM0, PT_AIM, BK_PINK, 26, 160, 0, 3, 12, WHEN_ALWAYS, 0},
     {BP_PRISM1, PT_AIM, BK_PINK, 26, 160, 53, 3, 12, WHEN_ALWAYS, 0},
     {BP_PRISM2, PT_AIM, BK_PINK, 26, 160, 107, 3, 12, WHEN_ALWAYS, 0},
-    {BP_CANNON_L, PT_RING, BK_PINK, 20, 130, 30, 8, 7, WHEN_ALWAYS, 0},
-    {BP_CANNON_R, PT_RING, BK_PINK, 20, 130, 95, 8, 7, WHEN_ALWAYS, 0},
+    {BP_CANNON_L, PT_MIXED, BK_PINK, 20, 130, 30, 8, 7, WHEN_ALWAYS, 0},
+    {BP_CANNON_R, PT_MIXED, BK_BLUE, 20, 130, 95, 8, 7, WHEN_ALWAYS, 0},
     /* The emitter glows, then fires three quick fans of needles straight down. */
     {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, CHARGE, 7, 8, WHEN_ALWAYS, 0},
     {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, CHARGE + 6, 6, 8, WHEN_ALWAYS, 0},
     {BP_EMITTER, PT_DOWN, BK_NEEDLE, 52, BEAM_PERIOD, CHARGE + 12, 7, 8, WHEN_ALWAYS, 0},
-    /* The core's pink rings never stop (the 7800's)... */
-    {BP_CORE, PT_RING, BK_PINK, 20, 64, 20, 8, 7, WHEN_ALWAYS, 0},
+    /* The core's rings never stop (the 7800's, of 8, all pink while it is
+     * shut): half pink, so there is always some for the sword... */
+    {BP_CORE, PT_MIXED, BK_PINK, 20, 64, 20, 12, 7, WHEN_ALWAYS, 0},
+    /* ...with a fan at the ship once the emitter's needles are gone, or the
+     * Hyper Sword would take minutes to charge. */
+    {BP_CORE, PT_AIM, BK_PINK, 26, 64, 52, 5, 10, WHEN_DEAD, BP_EMITTER},
     {BP_CORE, PT_RING, BK_BLUE_BIG, 16, 170, 85, 10, 10, WHEN_OPEN, 0},
     /* ...and open for good, it pours its light out at the ship. */
     {BP_CORE, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_WILD, 0},

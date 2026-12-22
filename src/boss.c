@@ -122,10 +122,12 @@ void boss_script_attack(void)
             bullet_fan(x, y, a, p->speed, p->bullet, p->count, p->step);
             break;
         case PT_RING:
+        case PT_MIXED:
         case PT_SPIRAL: {
             u8 s = spin[k & 15];
             u8 gap = (u8)(256 / p->count);
-            bullet_volley(x, y, s, p->speed, p->bullet, p->bullet, p->count, gap);
+            u8 other = p->kind == PT_MIXED ? BK_PINK + BK_BLUE - p->bullet : p->bullet;
+            bullet_volley(x, y, s, p->speed, p->bullet, other, p->count, gap);
             spin[k & 15] = (u8)(s + p->step);
             break;
         }

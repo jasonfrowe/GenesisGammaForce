@@ -38,7 +38,9 @@
   column every third 256 frames; in the other spells the part nearest the ship flashes, then fires six fast
   shots. SPIRE WARDEN's core is shut while a pod stands (its art now ends at tile 1531 of 1536); its two turrets sit behind the core,
   for the sword or the Hyper Sword (100%). The big ships' cores (stages 3, 5-9) fire `boss_spray()`, pink and
-  blue arms within 15 degrees of the ship, where MGF's spun spirals. Every boss with its core under half sends
+  blue arms within 15 degrees of the ship, where MGF's spun spirals. GAMMA PRIME's rings are pink and blue by turns
+  (`PT_MIXED`; nearly all its bullets were pink), and its core adds a pink fan at the ship once the emitter is gone,
+  to charge the Hyper Sword: a third to a half of it in 14 seconds then, on NORMAL (a tenth to a sixth before). Every boss with its core under half sends
   for fighters (boss.c's `escorts`): four waves at most, 7 seconds apart; HALO STATION's second is a gunship.
   With the core held there and nothing destroyed (EXPERT), SPIRE WARDEN loses 3 frames in 35 seconds, those of stages 1, 4, 5 and 7 one.
 - Flying into a flying boss kills (the user's; not yet played by hand): stages 1, 2 and 6 to 9 are `SOLID_ART`

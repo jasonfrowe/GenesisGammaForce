@@ -78,6 +78,7 @@ enum
     PT_RING,   /* count evenly around, turning step each time */
     PT_SPIRAL, /* count arms, turning step each time: fire it often */
     PT_SPAWN,  /* launch an enemy: type arg, color step */
+    PT_MIXED,  /* PT_RING, pink and blue by turns: an even count */
     PT_SPRAY,  /* boss_spray(): count 2, for bullet_cap; fire it every 8 frames */
 };
 
