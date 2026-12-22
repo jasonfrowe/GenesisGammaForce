@@ -164,11 +164,11 @@ static void draw_labels(void)
 /* The art every screen of the game expects in VRAM, and PAL1's colours. */
 static void load_resident(void)
 {
-    VDP_loadTileData(font_panel, VT_FONT, FONT_PANEL_TILES, DMA);
+    tiles_dma(font_panel, VT_FONT, FONT_PANEL_TILES);
     PAL_setPalette(PAL_ENEMY, pal_enemy, CPU);
     for (u8 i = 0; i < (u8)(sizeof(resident) / sizeof(resident[0])); i++)
-        VDP_loadTileData(resident[i].sh->tiles, resident[i].vt,
-                         (u16)(resident[i].sh->frames * resident[i].sh->lay->tiles), DMA);
+        tiles_dma(resident[i].sh->tiles, resident[i].vt,
+                         (u16)(resident[i].sh->frames * resident[i].sh->lay->tiles));
 }
 
 /* After the title, or a cutscene with a full-resolution picture: what they
@@ -529,6 +529,12 @@ int main(bool hard_reset)
             frame_end_max = fe;
         game_state = gstate;
 
+        /* On some consoles a DMA that starts while the Z80 reads the
+         * cartridge fails and stalls the Z80, whose sound chip then holds its
+         * notes (MAME doesn't). SGDK can wait a moment (3 lines) before the
+         * queue's DMAs to let it off: for the big ones, like a boss's art (a
+         * frame's are about 200 bytes), as every frame it costs lag. */
+        Z80_setForceDelayDMA(DMA_getQueueTransferSize() > 1024);
         SYS_doVBlankProcess();
         u16 now = vint_count;
         if ((u16)(now - last) > 1 && !frame_loaded) {

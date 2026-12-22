@@ -14,12 +14,11 @@
   up to 320x128 over 8 lines of text (two pages of the script split at a paragraph for it), all drawn
   again from `story/art/` (`HIRES` in import_story.py): act 3's is GAMMA PRIME's concept art, 320x128;
   the other nine the user's new art, 320x96, centred. PAL1-3, their tiles also over the panel font and
-  resident sprites, which `restore_vram()` in main.c reloads after every scene. Colour animations again
-  (`ANIMATE` in import_story.py, in place of the 7800's `ANIMS`): pixels picked by boxes and a colour
-  test get palette entries of their own, at the top of all three palettes (genimage's `reserve`), which
-  cutscene.c steps through: the launch lights, the tube's mouth and rails, the plume and beacons, the
-  hive's glow and beams, GAMMA PRIME's core, the epilogue's cities and the Sun's rim, and one or two in
-  each briefing. Act 3 isn't smoothed (`SMOOTH_BY`): it blurred into blocks. The portraits are the character sheet's, 80x112
+  resident sprites, which `restore_vram()` in main.c reloads after every scene. One colour animation,
+  the prologue's hangar lights (`ANIMATE` in import_story.py): pixels picked by boxes and a colour test
+  get palette entries of their own, at the top of all three palettes (genimage's `reserve`), which
+  cutscene.c steps through. The user found more of them poor on hardware: keep to that. `PAINT_OUT`
+  removes stage 4's figure-eight from the user's picture (it read as odd). Act 3 isn't smoothed (`SMOOTH_BY`): it blurred into blocks. The portraits are the character sheet's, 80x112
   (`import_pictures.py`), sliding in with the briefing's header (rows 0-15 in per-row scroll). Scenes
   and changes of look fade through black (`PAL_initFade`); the teletype ticks (`SFX_BLIP`). None in the boss rush, nor when GAMMA PRIME is fought again. The script's one change is the
   prologue's buttons. A scene overwrites the stage's art, PAL2, PAL3 and the overlay: `stage_load()` follows it.
@@ -32,7 +31,10 @@
   `gtools/gen_meters.py` makes from the .vgm files; `tools/build.sh` runs it when a track is newer.
 - screen.c: the text screens all three and the cutscenes use. Their states come last in main.c's list
   (from `GS_CUTSCENE`): `bg_commit()` stands still in them.
-- Music by XGM2 (`res/resources.res`, 24 tracks); the user is mastering it. Sound effects: MGF's 18 as
+- Music by XGM2 (`res/resources.res`, 24 tracks); the user is mastering it. On hardware the music hung
+  as stage 1's boss came (not in MAME). Guessed cause, a DMA stalling the Z80: the boss music now starts
+  4 frames after the boss's art DMA, frames with over 1 KB of DMA wait for the Z80
+  (`Z80_setForceDelayDMA`), and the DMAs outside the queue raise the bus protection (`tiles_dma()`). Sound effects: MGF's 18 as
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
@@ -40,8 +42,10 @@
   GAMMA FORCE logo in MGF's lettering (`gtools/import_pictures.py`), the choices in the band below. Its
   tiles borrow the panel font's and resident sprites' VRAM: `leave_title()` reloads them.
 - Colours (genpal.py): MGF's colours go to the nearest of the 8 Genesis colours around them in CIELAB
-  (`q()`), not channel by channel, which turned blue-grays teal (stage 5's ice was mint). `GROUND_FIX`
-  picks a stage's ground colours by hand (stage 1's sea, which still read teal); `BULLET_MAPS` the bullets'
+  (`q()`), not channel by channel, which turned blue-grays teal (stage 5's ice was mint). On a
+  console and TV the blues with green close under them still read green (MAME shows them blue): stages
+  1, 3 and 5's water and ice are made bluer (`COOL_STAGES`, `cool()`). `GROUND_FIX` picks a stage's
+  ground colours by hand (stage 1's sea); `BULLET_MAPS` the bullets'
   (solid pink and light blue, no white cores, after play-testing on stage 9).
 - Stage 9: the flares (bg.c, at AtariGammaForce's pace; they scroll with the ground, not 1.5 times as fast as
   MGF's did, so they stay on the surface: `all_stages()` in import_mgf.py), then GAMMA PRIME: MegaGammaForce's hull,
@@ -96,10 +100,11 @@
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. The user is testing on real hardware: fix what they find first. New since the last hardware test, and
-   only seen in MAME: the title picture and `restore_vram()` after it; cutscene fades (`PAL_initFade`,
-   `PAL_getColors` reading CRAM, the DMA queue flushed in `finish()`), the portrait slide (per-row
-   scroll), the picture animations, the teletype tick; the new colours and bullets; stage 9's flares.
+1. The user is testing on real hardware: fix what they find first. To confirm there: the music at
+   stage 1's boss (and every boss), the bluer water (stages 1, 3) and ice (5), stage 4's picture.
+   Also only seen in MAME so far: the title picture and `restore_vram()` after it; cutscene fades
+   (`PAL_initFade`, `PAL_getColors` reading CRAM, the DMA queue flushed in `finish()`), the portrait
+   slide (per-row scroll), the teletype tick; the bullets; stage 9's flares.
    Not yet confirmed by hand from before:
    - the two fixes above, on every boss, and dying in stages 2, 3, 5, 6, 8 and 9;
    - stages 6 to 9: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`, `RISE` in

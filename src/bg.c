@@ -1,3 +1,4 @@
+#include "util.h"
 #include "bg.h"
 #include "game.h"
 #include "sprites.h"
@@ -252,11 +253,11 @@ u16 bg_load(const stage_gfx_t *g, u16 gap)
     PAL_setPalette(PAL_GROUND, g->pal_ground, CPU);
     VDP_setBackgroundColor(PAL_GROUND * 16); /* entry 0, the stage's backdrop */
     ground_vt = VT_STAGE;
-    VDP_loadTileData(g->ground_tiles, ground_vt, g->ground_tiles_n, DMA);
+    tiles_dma(g->ground_tiles, ground_vt, g->ground_tiles_n);
     bg_sky_vt = (u16)(ground_vt + g->ground_tiles_n + gap);
     if (g->sky_rows) {
         PAL_setPalette(PAL_SKY, g->pal_sky, CPU);
-        VDP_loadTileData(g->sky_tiles, bg_sky_vt, g->sky_tiles_n, DMA);
+        tiles_dma(g->sky_tiles, bg_sky_vt, g->sky_tiles_n);
     }
     capture();
     map_h_px = g->map_rows * TILE;

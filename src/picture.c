@@ -1,12 +1,13 @@
 // Full-colour pictures (picture.h).
+#include "util.h"
 #include "picture.h"
 
 void pic_load(const picture_t *p, u16 vt, u16 split, u16 vt2)
 {
     u16 n = p->tiles_n < split ? p->tiles_n : split;
-    VDP_loadTileData(p->tiles, vt, n, DMA);
+    tiles_dma(p->tiles, vt, n);
     if (p->tiles_n > n)
-        VDP_loadTileData(p->tiles + n * 8, vt2, (u16)(p->tiles_n - n), DMA);
+        tiles_dma(p->tiles + n * 8, vt2, (u16)(p->tiles_n - n));
 }
 
 void pic_show(const picture_t *p, VDPPlane plane, u8 col, u8 row, u16 vt, u16 split, u16 vt2)

@@ -617,6 +617,8 @@ def stage(st, preview, enemy_tiles, combo_index):
 
     ground = st["palettes"]["TILES"]
     gpal = genpal.stage_palette(ground)
+    if n in genpal.COOL_STAGES:
+        gpal[1:13] = [genpal.cool(c, *genpal.COOL_STAGES[n]) for c in gpal[1:13]]
     for i, c in genpal.GROUND_FIX.get(n, {}).items():
         gpal[i] = c
     f.words(f"s{n}_pal_ground", palette_words(gpal), "PAL2; entry 0 is the backdrop")
@@ -640,6 +642,8 @@ def stage(st, preview, enemy_tiles, combo_index):
     if sky_rows:
         sky = st["palettes"]["SKY"]
         spal = genpal.stage_palette(sky)
+        if n in genpal.COOL_STAGES:
+            spal[1:13] = [genpal.cool(c, *genpal.COOL_STAGES[n]) for c in spal[1:13]]
         f.words(f"s{n}_pal_sky", palette_words(spal), "PAL3; entry 0 is transparent")
         stiles = items["sky_tiles"]["frames"]
         need["sky"] = ground_layer(f, f"s{n}_sky", stiles)

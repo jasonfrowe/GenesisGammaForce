@@ -222,13 +222,34 @@ BOSS_FIX = {
     },
 }
 
+# Water and ice, bluer than the nearest Genesis colour (stages, entries
+# 1-12 of the ground and sky palettes). On a console and a TV the blues
+# with green a step or two under them read green (MAME shows them blue):
+# the DAC lifts the low levels more than the high, and a TV tints. So a
+# blue gets a step more blue, and green `gap` under it (but not under red:
+# the grays and lavenders stay). The sea's dark blues need 3; the ice's
+# pale ones only 2, and a green a step over red, or they turn lavender.
+COOL_STAGES = {1: (3, 0), 3: (3, 0), 5: (2, 1)}
+
+
+def cool(c, gap, over_red):
+    if c is None:
+        return c
+    r, g, b = q(c)
+    if not (b > g >= r and b - r >= 2):
+        return c
+    b = min(7, b + 1)
+    return L(r, min(g, max(r + (over_red if g > r else 0), b - gap)), b)
+
+
 # Ground and sky colours chosen by hand, by stage and palette entry, where
 # the nearest Genesis colour still reads wrong.
 GROUND_FIX = {
     1: {
         # The sea: (0,1,2) is the nearest to MGF's navy, and on screen it is
-        # teal. One step bluer, its shimmer (2-4 rotate) kept a step apart.
-        0: L(0, 0, 1), 1: L(0, 1, 3), 2: L(0, 1, 3), 3: L(0, 1, 4), 4: L(0, 2, 4),
+        # teal (and (0,1,3) on a console still is). Bluer, its shimmer (2-4
+        # rotate) kept a step apart.
+        0: L(0, 0, 1), 1: L(0, 0, 4), 2: L(0, 0, 4), 3: L(0, 1, 5), 4: L(0, 2, 5),
         # The deck's lines and edges: grays, not the lavender of (4,4,5).
         6: L(1, 1, 2), 8: L(3, 3, 4), 10: L(0, 0, 1),
     },

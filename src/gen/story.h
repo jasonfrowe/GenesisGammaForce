@@ -5,29 +5,8 @@
 #include "../story.h"
 
 extern const u16 anim_prologue0[69];
-extern const u16 anim_prologue1[7];
-extern const u16 anim_prologue2[3];
-extern const u16 anim_prologue3[3];
-extern const u16 anim_prologue4[3];
-extern const u16 anim_neon_spires0[9];
-extern const u16 anim_neon_spires1[9];
-extern const u16 anim_neon_spires2[12];
-extern const u16 anim_iron_tide0[4];
-extern const u16 anim_iron_tide1[4];
-extern const u16 anim_scorched_sands0[7];
-extern const u16 anim_frozen_strait0[7];
-extern const u16 anim_act10[6];
-extern const u16 anim_act11[16];
-extern const u16 anim_tranquility0[16];
-extern const u16 anim_act20[7];
-extern const u16 anim_act21[2];
-extern const u16 anim_act22[2];
-extern const u16 anim_act30[7];
-extern const u16 anim_epilogue0[48];
-extern const u16 anim_epilogue1[78];
-extern const u16 anim_epilogue2[6];
 #define PICTURE_TILES 0 /* the most in one, of the 7800's */
-#define HIRES_TILES 640 /* the most in one, of the full-resolution ones */
+#define HIRES_TILES 632 /* the most in one, of the full-resolution ones */
 extern const story_scene_t story_scenes[10];
 
 #endif

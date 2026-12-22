@@ -1,3 +1,4 @@
+#include "util.h"
 #include "hud.h"
 #include "pftext.h"
 #include "vram.h"
@@ -49,7 +50,7 @@ static inline bool on_panel(u8 col)
 
 void hud_init(void)
 {
-    VDP_loadTileData(font_panel, VT_FONT, FONT_PANEL_TILES, DMA);
+    tiles_dma(font_panel, VT_FONT, FONT_PANEL_TILES);
     pft_init();
     hud_frame();
 }

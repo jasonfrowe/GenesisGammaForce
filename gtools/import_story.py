@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 import genimage
 import genpal
@@ -59,76 +59,51 @@ SMOOTH_BY = {"act3": 0.0}  # all fire and detail: smoothing only blurs it into b
 # one each, the sequence starting a share later for each (a chase, a
 # twinkle). A step is a brightness (times the colour) or Genesis levels.
 def _red(r, g, b): return (r > 120) & (r > 1.8 * g) & (r > 1.5 * b)
-def _cyan(r, g, b): return (b > 150) & (g > 150) & (r < 0.9 * g)
-def _orange(r, g, b): return (r > 170) & (g > 70) & (g < 200) & (b < 110) & (r > 1.2 * g)
-def _yellow(r, g, b): return (r > 170) & (g > 150) & (b < 150)
-def _green(r, g, b): return (g > 110) & (g > 1.4 * r) & (g > 1.2 * b)
-def _pink(r, g, b): return (r > 170) & (b > 140) & (g < 150)
-def _hot(r, g, b): return (r > 230) & (g > 200)
-def _bright(r, g, b): return (r + g + b > 560)
 
 
-PULSE = [1.0, 1.0, 0.9, 0.75, 0.6, 0.75, 0.9]
 SHIP = (118, 48, 206, 96)  # the prologue's
-NIGHT = (1, 1, 2)
 ANIMATE = {
-    # the launch: the lights blink red, then amber, then hold green; the
-    # rails chase toward the tube's mouth, which glows
+    # the launch: the hangar's lights blink red, then amber, then hold green
     "prologue": (4, [
         dict(boxes=[(0, 0, 320, 96)], exclude=[SHIP], test=_red,
              seq=[(7, 1, 1)] * 3 + [(2, 0, 0)], once=[(7, 1, 1)] * 3 + [(2, 0, 0)], times=11,
              then=[(7, 5, 1)] * 3 + [(2, 1, 0)], then_times=6, end=[(1, 7, 2)]),
-        dict(boxes=[(134, 16, 190, 40)], test=_cyan, seq=PULSE),
-        dict(boxes=[(96, 36, 224, 96)], exclude=[SHIP, (134, 16, 190, 40)], test=_cyan, split=("y", 3),
-             seq=[1.0, 0.55, 0.3], reverse=True),
-    ]),
-    # the climb: the plume flickers, the station's beacons blink
-    "act1": (3, [
-        dict(boxes=[(138, 60, 186, 96)], test=_bright, seq=[1.0, 0.85, 1.0, 0.7, 1.0, 0.9]),
-        dict(boxes=[(210, 0, 300, 50)], test=_orange, seq=[1.0] * 12 + [0.3] * 4),
-    ]),
-    # the deep field: the hive's green glow pulses, its beams shimmer
-    "act2": (4, [
-        dict(boxes=[(205, 0, 320, 96)], test=_green, seq=PULSE),
-        dict(boxes=[(100, 0, 320, 96)], test=_pink, split=("scatter", 2), seq=[1.0, 0.7]),
-    ]),
-    # the corona: Gamma Prime's core pulses
-    "act3": (3, [
-        dict(boxes=[(205, 40, 235, 65)], test=_hot, seq=PULSE),
-    ]),
-    # the grid back on: the night side's cities light up, a group at a
-    # time; the Sun's loops flicker
-    "epilogue": (4, [
-        dict(boxes=[(245, 0, 300, 96)], test=_orange, split=("scatter", 2),
-             seqs=[[NIGHT] * 40 + [0.5, NIGHT, 0.7, NIGHT, NIGHT, 0.8, 0.9, 1.0],
-                   [NIGHT] * 70 + [0.5, NIGHT, 0.7, NIGHT, 0.8, NIGHT, 0.9, 1.0]], hold=True),
-        dict(boxes=[(60, 0, 110, 96)], test=_hot, seq=[1.0, 0.85, 1.0, 1.0, 0.9, 1.0]),
-    ]),
-    # the briefings: the city's windows twinkle and its signs flicker; the
-    # sunset glitters on the sea; the dust spout glows; the crawler's eye
-    # and the rail bases' beacons
-    "neon_spires": (4, [
-        dict(boxes=[(0, 0, 320, 96)], exclude=[(100, 36, 210, 96)], test=_yellow, split=("scatter", 2),
-             seq=[1.0] * 6 + [0.5, 0.3, 0.5]),
-        dict(boxes=[(40, 36, 60, 60), (92, 28, 108, 52), (260, 56, 276, 72)], test=_pink,
-             seq=[1.0] * 3 + [0.4, 1.0, 0.4] + [1.0] * 6),
-    ]),
-    "iron_tide": (4, [
-        dict(boxes=[(205, 41, 300, 62)], test=lambda r, g, b: _orange(r, g, b) | _yellow(r, g, b),
-             split=("scatter", 2), seq=[1.0, 0.7, 1.0, 0.85]),
-    ]),
-    "scorched_sands": (3, [
-        dict(boxes=[(238, 38, 282, 72)], test=lambda r, g, b: (r > 215) & (g > 185) & (b < 1.0 * g - 90),
-             seq=PULSE),
-    ]),
-    "frozen_strait": (4, [
-        dict(boxes=[(140, 0, 200, 30)], test=_red, seq=PULSE),
-    ]),
-    "tranquility": (4, [
-        dict(boxes=[(66, 30, 78, 42), (240, 26, 290, 46)], test=_red, seq=[1.0] * 10 + [0.25] * 6),
     ]),
 }
 MAX_ANIMS = 8  # cutscene.c's step[]
+
+
+# Painted out of the user's art before it is converted: in a box (on the
+# 320-wide picture), the pixels that pass a test, grown a little, filled in
+# from each side along the row, following a slope (the rails').
+PAINT_OUT = {
+    # the glowing figure-eight over the rails: it read as odd
+    "scorched_sands": [((236, 40, 284, 72),
+                        lambda r, g, b: (g > 150) & (r > 180) & (b < g - 40) & (g > 0.75 * r), 1 / 16)],
+}
+
+
+def paint_out(name, img):
+    if name not in PAINT_OUT:
+        return img
+    im = np.asarray(img).astype(float)
+    out = im.copy()
+    s = im.shape[1] / 320
+    for (bx0, by0, bx1, by1), test, slope in PAINT_OUT[name]:
+        x0, y0, x1, y1 = (int(v * s) for v in (bx0, by0, bx1, by1))
+        m = np.zeros(im.shape[:2], dtype=np.uint8)
+        sub = im[y0:y1, x0:x1]
+        m[y0:y1, x0:x1] = test(sub[..., 0], sub[..., 1], sub[..., 2]) * 255
+        m = np.asarray(Image.fromarray(m).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MaxFilter(9))) > 0
+        for y in range(y0 - 20, y1 + 20):
+            xs = np.where(m[y])[0]
+            for run in np.split(xs, np.where(np.diff(xs) > 1)[0] + 1) if len(xs) else []:
+                a, b = run[0] - 1, run[-1] + 1
+                for x in run:
+                    t = (x - a) / (b - a)
+                    ya, yb = int(round(y - slope * (x - a))), int(round(y + slope * (b - x)))
+                    out[y, x] = (1 - t) * im[ya, a] + t * im[yb, b]
+    return Image.fromarray(out.astype(np.uint8))
 
 
 def animations(name, rgb):
@@ -329,7 +304,7 @@ def main():
         name = sc["picture"]
         if name in HIRES and name not in hires:
             art, box, size = HIRES[name]
-            img = Image.open(STORY / "art" / art).convert("RGB")
+            img = paint_out(name, Image.open(STORY / "art" / art).convert("RGB"))
             rgb = np.asarray((img.crop(box) if box else img).resize(size, Image.LANCZOS))
             rate, reserve, colours, seqs = animations(name, rgb)
             p = genimage.convert(rgb, free=3, fixed=[genpal.FIRE], dither=0.6, smooth=SMOOTH_BY.get(name, SMOOTH),

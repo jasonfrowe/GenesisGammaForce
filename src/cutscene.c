@@ -1,4 +1,5 @@
 // The story: AtariGammaForce's cutscenes, from story/ (gtools/import_story.py).
+#include "util.h"
 #include "cutscene.h"
 #include "game.h"
 #include "gen/story.h"
@@ -215,7 +216,7 @@ void cutscene_start(u8 n)
     if (scene->hires)
         pic_load(scene->hires, VT_PICTURE, HIRES_SPLIT, VT_FONT);
     else
-        VDP_loadTileData(scene->pic.tiles, VT_PICTURE, scene->pic.tiles_n, DMA);
+        tiles_dma(scene->pic.tiles, VT_PICTURE, scene->pic.tiles_n);
     for (u8 i = 0; i < 2; i++)
         pic_load(&pic_portraits[i], (u16)(VT_PORTRAIT + i * PIC_PORTRAIT_TILES), 0xFFFF, 0);
     draw_page();

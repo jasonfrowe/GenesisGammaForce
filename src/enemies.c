@@ -56,7 +56,7 @@ void enemies_load(const stage_gfx_t *g, u16 vt)
     for (u8 k = 0; k < g->enemy_sets_n; k++) {
         const enemy_art_t *a = &enemy_art[g->enemy_sets[k]];
         u16 n = (u16)(a->sh->frames * a->sh->lay->tiles);
-        VDP_loadTileData(a->sh->tiles, vt, n, DMA);
+        tiles_dma(a->sh->tiles, vt, n);
         en_vt[a->type][a->color] = vt;
         vt += n;
     }

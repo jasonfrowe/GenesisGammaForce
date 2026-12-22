@@ -1,3 +1,4 @@
+#include "util.h"
 #include "jukebox.h"
 #include "game.h"
 #include "gen/gfx.h"
@@ -173,7 +174,7 @@ void jukebox_start(void)
         if ((a->type != ET_DART && a->type != ET_SAUCER && a->type != ET_DRONE) || a->color != want[a->type])
             continue;
         dancer_vt[a->type] = vt;
-        VDP_loadTileData(a->sh->tiles, vt, 2 * 4, DMA); /* two frames of 16x16 */
+        tiles_dma(a->sh->tiles, vt, 2 * 4); /* two frames of 16x16 */
         vt += 2 * 4;
     }
     PAL_setPalette(PAL_BARS, bar_pal, CPU);

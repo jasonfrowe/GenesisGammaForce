@@ -28,4 +28,14 @@ static inline u8 absdiff8(u8 a, u8 b)
     return a > b ? (u8)(a - b) : (u8)(b - a);
 }
 
+/* VDP_loadTileData(..., DMA) for loads outside the DMA queue (whose flush
+ * does this itself): the sound driver keeps off the cartridge meanwhile.
+ * See Z80_setForceDelayDMA in main.c. */
+static inline void tiles_dma(const u32 *tiles, u16 vt, u16 n)
+{
+    Z80_enableBusProtection();
+    VDP_loadTileData(tiles, vt, n, DMA);
+    Z80_disableBusProtection();
+}
+
 #endif

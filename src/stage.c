@@ -367,7 +367,8 @@ static void begin_boss(void)
     phase_timer = 0;
     boss_art_load(stage_num);
     boss_start(stage->boss);
-    music_play(stage->boss_music);
+    /* The music starts in SP_BOSS, after the art's DMA: the driver starting a
+     * track reads the cartridge hard just as the frame's biggest DMA runs. */
 }
 
 void stage_update(u8 scroll)
@@ -421,6 +422,8 @@ void stage_update(u8 scroll)
         }
         break;
     case SP_BOSS:
+        if (phase_timer == 4)
+            music_play(stage->boss_music);
         if (boss_done()) {
             stage_phase = SP_CLEAR;
             phase_timer = 0;
