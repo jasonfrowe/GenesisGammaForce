@@ -44,7 +44,7 @@ if [ ! -x "$TC/bin/m68k-elf-gcc" ]; then
     --enable-lto
   PATH="$TC/bin:$PATH" make -j"$J" all-gcc all-target-libgcc
   PATH="$TC/bin:$PATH" make install-gcc install-target-libgcc
-  rm -rf "$B"
+  cd "$TOP" && rm -rf "$B"
 fi
 
 # --- SGDK, its host tools, and its library rebuilt with this gcc
