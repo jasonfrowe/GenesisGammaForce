@@ -1,4 +1,4 @@
-# Handoff — 2026-12-20 (milestones 1 to 5 done; play-testing before milestone 6)
+# Handoff — 2026-12-21 (milestones 1 to 5 done; play-test polish done; testing on real hardware)
 
 ## State
 - All nine stages play: title (stage select, boss rush, jukebox, difficulty), waves and ground units, the warning, the boss
@@ -96,16 +96,21 @@
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
 ## Next
-1. The user is taking a break, then testing more: fix what they find first. Not yet confirmed by hand:
+1. The user is testing on real hardware: fix what they find first. New since the last hardware test, and
+   only seen in MAME: the title picture and `restore_vram()` after it; cutscene fades (`PAL_initFade`,
+   `PAL_getColors` reading CRAM, the DMA queue flushed in `finish()`), the portrait slide (per-row
+   scroll), the picture animations, the teletype tick; the new colours and bullets; stage 9's flares.
+   Not yet confirmed by hand from before:
    - the two fixes above, on every boss, and dying in stages 2, 3, 5, 6, 8 and 9;
    - stages 6 to 9: HALO STATION with its core shut, the rockets' pace (`EVERY`, `WAIT`, `RISE` in
      rockets.c), MASS DRIVER, HIVE MOTHERSHIP, the flares, GAMMA PRIME (`NODE_HP`, the dives);
    - NORMAL and TEDDY BEAR (only measured: on stage 8, NORMAL has about half EXPERT's bullets), above all
      whether NORMAL leaves enough pink bullets to charge the Hyper Sword against GAMMA PRIME in 4 minutes;
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
-2. Then milestone 6 (docs/PLAN.md): balance, the pictures redrawn, a stricter emulator, PAL, a manual.
-3. The user is reviewing the new title, pictures, their animations and the cutscene presentation. To
-   check what an animation picks, overlay `animations()`'s reserve map on the picture. To change a picture: replace `story/art/<name>.jpg` (or its box and size in `HIRES`), run import_story.py with
+2. Then milestone 6 (docs/PLAN.md): balance, a stricter emulator, PAL, a manual (the pictures are
+   redrawn: the user's art).
+3. The pictures: to check what an animation picks, overlay `animations()`'s reserve map on the picture.
+   To change a picture: replace `story/art/<name>.jpg` (or its box and size in `HIRES`), run import_story.py with
    `--preview`, look at `story_hi_<name>.png`, build, play the scene. `HIRES_TILES` must stay within 807.
 
 ## Backlog
