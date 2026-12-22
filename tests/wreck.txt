@@ -1,6 +1,7 @@
 # Milestone 3: the Spire Warden's core destroyed by the hyper sword, whose
 # art takes most of the vblank as the core's wreck loads (ov_quiet): no lag.
-# The gauge is kept full. tools/play.sh tests/wreck.txt
+# The gauge is kept full, and the core open (part_shut:
+# each pod that falls shuts it again). At the end 64 (100%) and phase 4. tools/play.sh tests/wreck.txt
 100 poke {difficulty} 00
 100 poke {no_cutscenes} 01
 100 poke {test_god} 01
@@ -8,6 +9,56 @@
 100 poke {first_stage} 01
 120 tap P1 Start
 700 poke {sword_gauge} ff
+700 poke {part_shut} 00 00
+720 poke {part_shut} 00 00
+740 poke {part_shut} 00 00
+760 poke {part_shut} 00 00
+780 poke {part_shut} 00 00
+800 poke {part_shut} 00 00
+820 poke {part_shut} 00 00
+840 poke {part_shut} 00 00
+860 poke {part_shut} 00 00
+880 poke {part_shut} 00 00
+900 poke {part_shut} 00 00
+920 poke {part_shut} 00 00
+940 poke {part_shut} 00 00
+960 poke {part_shut} 00 00
+980 poke {part_shut} 00 00
+1000 poke {part_shut} 00 00
+1020 poke {part_shut} 00 00
+1040 poke {part_shut} 00 00
+1060 poke {part_shut} 00 00
+1080 poke {part_shut} 00 00
+1100 poke {part_shut} 00 00
+1120 poke {part_shut} 00 00
+1140 poke {part_shut} 00 00
+1160 poke {part_shut} 00 00
+1180 poke {part_shut} 00 00
+1200 poke {part_shut} 00 00
+1220 poke {part_shut} 00 00
+1240 poke {part_shut} 00 00
+1260 poke {part_shut} 00 00
+1280 poke {part_shut} 00 00
+1300 poke {part_shut} 00 00
+1320 poke {part_shut} 00 00
+1340 poke {part_shut} 00 00
+1360 poke {part_shut} 00 00
+1380 poke {part_shut} 00 00
+1400 poke {part_shut} 00 00
+1420 poke {part_shut} 00 00
+1440 poke {part_shut} 00 00
+1460 poke {part_shut} 00 00
+1480 poke {part_shut} 00 00
+1500 poke {part_shut} 00 00
+1520 poke {part_shut} 00 00
+1540 poke {part_shut} 00 00
+1560 poke {part_shut} 00 00
+1580 poke {part_shut} 00 00
+1600 poke {part_shut} 00 00
+1620 poke {part_shut} 00 00
+1640 poke {part_shut} 00 00
+1660 poke {part_shut} 00 00
+1680 poke {part_shut} 00 00
 700 tap P1 Y
 760 snap hyper1
 900 poke {sword_gauge} ff

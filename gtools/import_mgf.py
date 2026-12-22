@@ -424,6 +424,21 @@ def shut_eye(frame):
     return out
 
 
+def warden_shut(frame):
+    """SPIRE WARDEN's eye with its lids closed (MGF's never shuts; AtariGammaForce's does, until the pods fall):
+    hull over its glow, the lids meeting in a dark line either side of the spine. BOSS2's indices."""
+    out = np.array(frame)
+    eye = np.zeros(out.shape, bool)
+    eye[21:33, 20:44] = np.isin(out[21:33, 20:44], (10, 11, 12, 13, 15))
+    eye[:, 31:33] = False  # the spine
+    assert eye.sum() > 80, "SPIRE WARDEN's eye has moved"
+    lid = np.full(out.shape, 4, np.uint8)
+    lid[21:24] = 5  # lit from above
+    lid[28:33] = 3
+    lid[26:28] = 1
+    return np.where(eye, lid, out).astype(np.uint8)
+
+
 def sealed_core(frame):
     """GAMMA PRIME's core sealed, as AtariGammaForce's: a gold iris over its glow. BOSS9's indices."""
     out = np.array(frame)
@@ -735,6 +750,8 @@ def stage(st, preview, enemy_tiles, combo_index):
         src = [np.asarray(fr) for fr in it["frames"]]
         if (n, nm) == (8, "boss_eye"):
             src = it["frames"] = list(src) + [shut_eye(src[0])]
+        if (n, nm) == (2, "boss_core"):
+            src = it["frames"] = list(src) + [warden_shut(src[0])]
         if (n, nm) == (9, "boss_core"):
             src = it["frames"] = list(src) + [sealed_core(src[0])]
         frames = [remap(fr, bmap) for fr in src]

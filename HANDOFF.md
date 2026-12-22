@@ -26,6 +26,21 @@
 - Difficulty (`difficulty`, game.h's `DIFF_`; the title's up and down; it starts at NORMAL, as on the 7800):
   EXPERT is MegaGammaForce's fire, what this was until now. NORMAL thins every volley in bullets.c. TEDDY
   BEAR adds five ships and armour (the ship's art in VRAM is swapped for a blue copy, `spr_player_blue`).
+- Weapons (2026-12-22, the user's: the top levels were too strong, the missiles too slow to lock): LV1 to LV3, at 100
+  and 300 XP. LV3 is the old LV3 for spread, homing, plasma and wide; the Vulcan's is halfway to its old top,
+  the sword's near its old LV4. Missiles lock faster, within 80 pixels (128 was too strong), 2 to 4 a sweep, 5 damage each.
+  `gtools/balance.py` measures it (percent of enemies an unaimed, sweeping ship destroys; `--boss` times bosses):
+  LV3 is 73-83% (missiles 75%, the sword 50%), the old LV5 was up to 96%. Every stage throws the same 7 to 13 HP a second, so the
+  bigger enemies (8 HP up) toughen, by a quarter after three stages done and a half after six (`stages_done`,
+  enemies.c's `spawn_hp()`; since the game began, as it can begin at stage 9 with LV1 weapons; the user's). LV3's
+  vulcan falls from 68% to 58%, then 56% (`balance.py --done 3`, stages 5 and 8). Not yet played by hand.
+- Bosses, from AtariGammaForce (2026-12-22, the user's; not yet played by hand): GAMMA CORE swoops at the ship's
+  column every third 256 frames and kills on contact (`solid`); in the other spells the part nearest the ship flashes, then fires six fast
+  shots. SPIRE WARDEN's core is shut while a pod stands (its art now ends at tile 1531 of 1536); its two turrets sit behind the core,
+  for the sword or the Hyper Sword (100%). The big ships' cores (stages 3, 5-9) fire `boss_spray()`, pink and
+  blue arms within 15 degrees of the ship, where MGF's spun spirals. Every boss with its core under half sends
+  for fighters (boss.c's `escorts`): four waves at most, 7 seconds apart; HALO STATION's second is a gunship.
+  With the core held there and nothing destroyed (EXPERT), SPIRE WARDEN loses 3 frames in 35 seconds, those of stages 1, 4, 5 and 7 one.
 - High scores (hiscore.c): five for each difficulty and five for the boss rush, with initials, in battery
   RAM (a mark and a sum guard it). Shown after a game and when the title is left alone.
 - The jukebox (jukebox.c): 24 tracks. Its meters look up what each voice plays in `src/gen/meters.c`, which
@@ -69,7 +84,7 @@
     from tables names its craters and sockets in a `hull_t`; boss.c does the rest (stage 5's is the first).
   - `boss_wreck_load()`: a boss sheet only one part uses gets its wreck loaded over it when the part
     dies. `boss_frame_load()`: a 32x32 gun loads the frame it shows. Stage 2's boss art ends at tile
-    1463 of 1536, stage 3's at 1468, stage 5's at 1527, stage 7's at 1521: some of
+    1531 of 1536, stage 3's at 1468, stage 5's at 1527, stage 7's at 1521: some of
     their parts load the frame they show too (`PART_STREAM`; stage 7's small turrets as well).
   - Bosses run from tables (`motion_t`, `pattern_t`): stage 4's is the first. `draw_link()` leaves out
     the hidden columns of a chain's links, or the wyrm loses its tail to the 320 pixels a line.
@@ -97,11 +112,12 @@
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
+  `boss1_dive`, `boss2_tops`, `escort` (above),
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
-  `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 4.
+  `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 5.
   The whole suite takes about 4 minutes, nine at a time.
   - Test hooks: `no_cutscenes` (poke 1 before Start, or the stage waits for the story; it
-    skips the high scores too), `difficulty` (0 EXPERT, which the lag tests use: it has the most bullets), `test_god` (poke 1), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
+    skips the high scores too), `difficulty` (0 EXPERT, which the lag tests use: it has the most bullets), `test_god` (poke 1), `test_level` (1 to 3 holds every weapon there), `first_stage` (0-based; 9 = boss rush), `test_boss` (1: skip each
     stage to its boss), `sword_gauge`, `lag_at[8]`, `frame_end_max`, `prof_line[4]`, `spr_dropped`,
     `pft_missing`, `enemy_no_art`, `boss_vt_end` (0x600 at most).
 
@@ -146,7 +162,8 @@
 - The Gamma Core fills the 80 sprites: shots and explosions flicker in the thick of it.
 - The DUNE WYRM moves as AtariGammaForce's (path to the bottom, a chase per 3 parts down) and, as there,
   kills on contact (`solid`); the other bosses can still be flown over. The 7800's head can't be hurt
-  until the rest is down: not done here.
+  until the rest is down: not done here. (The user: maybe.) Not wanted: HALO STATION's debris,
+  GLACIER CRAWLER's falling ice, SPIRE WARDEN's dive.
 - LEVIATHAN loses about 1 frame in a minute with the spread shot (its turrets and darts together).
 - Stage 3's waves drop sprites for a few moments (149 sprite-frames, vulcan held): the masks leave 66.
 

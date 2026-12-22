@@ -67,6 +67,7 @@ enum
     PT_RING,   /* count evenly around, turning step each time */
     PT_SPIRAL, /* count arms, turning step each time: fire it often */
     PT_SPAWN,  /* launch an enemy: type arg, color step */
+    PT_SPRAY,  /* boss_spray(): count 2, for bullet_cap; fire it every 8 frames */
 };
 
 enum
@@ -162,6 +163,8 @@ struct boss_def
      * Atari 7800. guard_n 0 for a core that is always open. guard_open
      * of them down is enough, if it isn't 0. */
     u8 guard_first, guard_n, guard_open;
+    /* Its second wave of reinforcements is a gunship (boss.c's escorts). */
+    bool gunship;
     /* Optional: the boss's body is a tile map (stages 5-9). */
     const hull_t *hull;
 };
@@ -196,6 +199,12 @@ void boss_script_attack(void);
 bool boss_done(void);
 bool boss_fighting(void);
 void boss_hud(bool force);
+/* AtariGammaForce's spray for the big ships' cores: a pink shot and a blue one
+ * at the player, their arms swinging across each other through 30 degrees.
+ * (MGF's cores spun spirals, half of them wasted away from the ship.) */
+void boss_spray(s16 x, s16 y, u8 speed);
+/* Flash a part, as a hit does: a warning. */
+void boss_flash(u8 part);
 /* Turn a turret part toward the player; returns the angle to the player. */
 u8 boss_aim(u8 part);
 

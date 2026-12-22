@@ -1,0 +1,18 @@
+# A boss's reinforcements: GLACIER CRAWLER's core (part_hp's last) set to under
+# half its hit points sends fighters, a wave at a time (boss_escorts 0, then 1,
+# then 2), and its reactor sprays at the ship.
+# tools/play.sh tests/escort.txt
+100 poke {difficulty} 00
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 04
+120 tap P1 Start
+1000 peek {boss_escorts} 1
+1000 poke {part_hp} 00 6e 00 6e 00 3c 00 3c 00 3c 00 3c 00 b4 00 b4 01 04 01 10
+1060 snap wave1
+1100 peek {boss_escorts} 1
+1200 snap spray
+1700 peek {boss_escorts} 1
+1700 peek {lag_frames} 2
+1701 exit

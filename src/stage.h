@@ -35,6 +35,8 @@ typedef struct
 
 extern u8 stage_phase;
 extern u8 stage_num;                /* 0-based */
+extern volatile u8 stages_done;     /* finished since the game began, wherever it began:
+                                     * enemies.c's toughness; volatile for test scripts */
 extern const stage_def_t *stage;    /* stage_defs[stage_num] */
 extern volatile u8 first_stage;     /* where a new game starts, for testing;
                                      * STAGE_COUNT for the boss rush */
@@ -58,6 +60,8 @@ extern u16 boss_part_vt[];
 bool stage_is_last(void);
 const char *stage_title(u8 n);
 void stage_reset(void);
+/* Send a group of enemies in now: a boss's reinforcements (boss.c). */
+void stage_escort(const wave_t *w);
 /* Runs the script for this frame; scroll is the pixels scrolled. */
 void stage_update(u8 scroll);
 void stage_chain_popup(u16 bonus);

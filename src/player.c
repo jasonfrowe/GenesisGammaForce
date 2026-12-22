@@ -38,10 +38,10 @@ u8 wp_level[10];
 u8 hit_weapon;
 static u16 wp_xp[10];
 /* Experience to reach each level. */
-static const u16 level_xp[WP_LEVELS] = {0, 50, 150, 300, 500};
+static const u16 level_xp[WP_LEVELS] = {0, 100, 300};
 #define LEVEL_ROW 19
 
-/* A firing interval at the current weapon's level: x1 down to x1/2. */
+/* A firing interval at the current weapon's level: x1 down to x3/4. */
 static u8 cd(u8 w, u8 base)
 {
     return (u8)((base * (8 - wp_level[w]) + 7) >> 3);
@@ -54,15 +54,20 @@ static u8 cd(u8 w, u8 base)
  * Homing missiles: while the button is held, a lock-on ring grows out from
  * the ship. Each target it sweeps over is locked, marked with a reticle,
  * and LOCK_DELAY frames later gets a missile of its own. After a full sweep
- * the ring starts again with fresh locks.
+ * the ring starts again with fresh locks. MGF's ring took half a
+ * second to reach 96 pixels, and a missile waited 12 frames more. This one
+ * is out in 9 and launches at once, but it stops at 80 (further, it was too
+ * strong), locks fewer targets a sweep (lock_most) and its missiles hit less
+ * hard (shots.c).
  */
 #define SPR_LOCK_RING 8 /* MGF's lock-on sprites: ring dots, then reticles */
 #define LOCK_N 6
-#define LOCK_DELAY 12 /* less 2 a level */
+#define LOCK_DELAY 5 /* less 1 a level */
 #define RING_MIN 10
-#define RING_MAX 96
-#define RING_GROW 3  /* pixels a frame, plus 1 a level */
-#define RING_REST 16 /* frames at full size before the next sweep, less 2 a level */
+#define RING_MAX 80
+#define RING_GROW 8  /* pixels a frame, plus 1 a level */
+#define RING_REST 24 /* frames at full size before the next sweep, less 4 a level */
+static const u8 lock_most[WP_LEVELS] = {2, 3, 4}; /* targets a sweep */
 static u8 ring_r, ring_rest;
 static u8 lock_n;
 static u8 lock_ref[LOCK_N], lock_timer[LOCK_N]; /* timer 0 = missile away */
@@ -123,21 +128,21 @@ static void missiles(void)
         lock_n = 0;
     } else if (ring_r < RING_MAX) {
         ring_r += (u8)(RING_GROW + wp_level[WP_MISSILE]);
-    } else if (++ring_rest >= RING_REST - 2 * wp_level[WP_MISSILE]) {
+    } else if (++ring_rest >= RING_REST - 4 * wp_level[WP_MISSILE]) {
         ring_rest = 0;
         ring_r = RING_MIN;
         lock_n = 0;
     }
 
     /* Lock anything inside the ring. Distance is max + min/2, near enough a circle. */
-    for (u8 i = 0; i < tgt_n && lock_n < LOCK_N; i++) {
+    for (u8 i = 0; i < tgt_n && lock_n < lock_most[wp_level[WP_MISSILE]]; i++) {
         u8 cx = tgt[i].mx;
         u8 cy = tgt[i].my;
         u8 ax = absdiff8(cx, pl_bx), ay = absdiff8(cy, pl_by);
         u16 d = ax > ay ? (u16)ax + (ay >> 1) : (u16)ay + (ax >> 1);
         if (d <= ring_r && !tgt[i].shut && !locked(tgt[i].ref)) {
             lock_ref[lock_n] = tgt[i].ref;
-            lock_timer[lock_n] = (u8)(LOCK_DELAY - 2 * wp_level[WP_MISSILE]);
+            lock_timer[lock_n] = (u8)(LOCK_DELAY - wp_level[WP_MISSILE]);
             lock_n++;
             sfx_player(SFX_LOCK, SFX_PRI_FIRE);
         }
@@ -192,6 +197,9 @@ void player_respawn(void)
     sword_active = FALSE;
 }
 
+/* Test hook: 1 to WP_LEVELS holds every weapon at that level (poke it before Start). */
+volatile u8 test_level;
+
 void player_reset(void)
 {
     pl_lives = difficulty == DIFF_TEDDY ? 5 : 3;
@@ -199,7 +207,7 @@ void player_reset(void)
     hyper_timer = 0;
     pl_weapon = WP_VULCAN;
     for (u8 w = 0; w < 10; w++) {
-        wp_level[w] = 0;
+        wp_level[w] = test_level ? (u8)(test_level - 1) : 0;
         wp_xp[w] = 0;
     }
     level_timer = 0;
@@ -273,9 +281,11 @@ static void fire(u8 w)
     case WP_VULCAN:
         if (fire_cd == 0 && shots_count(SK_VULCAN) < 8 + 2 * wp_level[w]) {
             shot_fire(SK_VULCAN, nx, (u8)(ny - 4), ANG_UP, 128);
-            /* Its rate tops out early: it is the strongest gun as it is. */
-            static const u8 vulcan_cd[WP_LEVELS] = {4, 4, 4, 3, 3};
-            fire_cd = vulcan_cd[wp_level[w]];
+            /* It is the strongest gun as it is: every 4 frames, and from LV2
+             * one bolt in four comes a frame sooner, at LV3 one in two. */
+            static const u8 sooner[WP_LEVELS] = {0, 1, 2};
+            static u8 bolt;
+            fire_cd = (++bolt & 3) < sooner[wp_level[w]] ? 3 : 4;
             sfx_player(SFX_VULCAN, SFX_PRI_FIRE);
         }
         break;
@@ -297,9 +307,8 @@ static void fire(u8 w)
         break;
     case WP_SPREAD:
         if (fire_cd == 0) {
-            /* Five orbs; seven from LV3. Its rate only climbs to LV2's, and
-             * from LV4 the orbs hit harder instead (shots.c). */
-            static const u8 spread_cd[WP_LEVELS] = {10, 9, 9, 8, 8};
+            /* Five orbs; seven at LV3, at LV2's rate. */
+            static const u8 spread_cd[WP_LEVELS] = {10, 9, 9};
             s8 step = wp_level[w] >= 2 ? 8 : 12;
             for (s8 a = -24; a <= 24; a += step)
                 shot_fire(SK_SPREAD, nx, ny, (u8)(ANG_UP + a), 88);
@@ -392,11 +401,12 @@ static void update_sword(u8 w, s16 sx, s16 sy)
         sword_x1 = pl_bx < 231 ? (u8)(pl_bx + 24) : 255;
         sword_y0 = pl_by > 36 ? (u8)(pl_by - 36) : 0;
         sword_y1 = (u8)(pl_by - 4);
-        /* 3 every 8 frames = 22/s at LV1, faster and harder each level;
-         * it also absorbs pink bullets. fire() counts fire_cd down. */
+        /* 3 every 8 frames = 22/s at LV1, 30/s, then 4 every 5 = 48/s: it has
+         * to get close. It also absorbs pink bullets. fire() counts fire_cd down. */
         if (fire_cd == 0) {
-            sword_strike((u8)(3 + (wp_level[WP_SWORD] >> 1)));
-            fire_cd = cd(WP_SWORD, 8);
+            static const u8 sword_dmg[WP_LEVELS] = {3, 3, 4}, sword_cd[WP_LEVELS] = {8, 6, 5};
+            sword_strike(sword_dmg[wp_level[WP_SWORD]]);
+            fire_cd = sword_cd[wp_level[WP_SWORD]];
         }
         if ((sword_tick & 15) == 0)
             sfx_player(SFX_SWORD, SFX_PRI_FIRE);
@@ -406,7 +416,7 @@ static void update_sword(u8 w, s16 sx, s16 sy)
 void weapon_xp(u8 xp)
 {
     u8 w = hit_weapon;
-    if (w == WP_NONE || w >= WP_HYPER || w == WP_ALL)
+    if (w == WP_NONE || w >= WP_HYPER || w == WP_ALL || test_level)
         return;
     u8 lv = wp_level[w];
     if (lv >= WP_LEVELS - 1)

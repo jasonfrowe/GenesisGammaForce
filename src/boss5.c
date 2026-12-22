@@ -84,7 +84,7 @@ static const pattern_t patterns[] = {
     /* The reactor wakes once the drill is gone, or late in the fight. */
     {BP_REACTOR, PT_RING, BK_PINK, 20, 80, 20, 12, 7, WHEN_DEAD, BP_DRILL},
     {BP_REACTOR, PT_RING, BK_BLUE, 22, 70, 55, 14, 5, WHEN_LATE, 0},
-    {BP_REACTOR, PT_SPIRAL, BK_PINK, 22, 7, 0, 3, 9, WHEN_ANGRY, 0},
+    {BP_REACTOR, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_ANGRY, 0}, /* the 7800's */
 };
 
 static u8 frame(u8 i)

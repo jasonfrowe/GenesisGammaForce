@@ -21,9 +21,9 @@ extern const wave_t s2_waves[23];
 extern const ground_t s2_ground[24];
 extern const u8 s2_enemy_sets[18]; /* indices in enemy_art */
 extern const u16 s2_pal_boss[16]; /* PAL3 during the boss (and the title's logo) */
-extern const u32 spr_b2_boss_core[512]; /* 1 frames 64x64, PAL3 */
-#define SPR_B2_BOSS_CORE_TILES 64
-#define B2_BOSS_CORE_FRAMES 1
+extern const u32 spr_b2_boss_core[1024]; /* 2 frames 64x64, PAL3 */
+#define SPR_B2_BOSS_CORE_TILES 128
+#define B2_BOSS_CORE_FRAMES 2
 #define B2_BOSS_CORE_FT 64 /* tiles a frame */
 #define B2_BOSS_CORE_W 64
 #define B2_BOSS_CORE_H 64

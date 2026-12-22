@@ -127,10 +127,12 @@ static const stage_def_t stage_defs[] = {
 _Static_assert(N(stage_defs) == STAGE_COUNT, "a stage in the art has no stage_defs entry, or the other way");
 
 #define GROUPS 4
-static u8 g_wave[GROUPS], g_left[GROUPS], g_timer[GROUPS], g_x[GROUPS];
+static const wave_t *g_wave[GROUPS];
+static u8 g_left[GROUPS], g_timer[GROUPS], g_x[GROUPS];
 
 u8 stage_phase;
 u8 stage_num;
+volatile u8 stages_done;
 const stage_def_t *stage = &stage_defs[0];
 volatile u8 first_stage; /* poked by test scripts */
 bool stage_boss_rush;
@@ -320,14 +322,14 @@ void stage_reset(void)
     music_play(stage->music);
 }
 
-static void start_group(u8 w)
+void stage_escort(const wave_t *w)
 {
     for (u8 i = 0; i < GROUPS; i++) {
         if (g_left[i] == 0) {
             g_wave[i] = w;
-            g_left[i] = waves[w].count;
+            g_left[i] = w->count;
             g_timer[i] = 0;
-            g_x[i] = waves[w].x;
+            g_x[i] = w->x;
             return;
         }
     }
@@ -342,7 +344,7 @@ static void run_groups(void)
             g_timer[i]--;
             continue;
         }
-        const wave_t *w = &waves[g_wave[i]];
+        const wave_t *w = g_wave[i];
         s16 y = w->type == ET_GUNSHIP ? -20 : -12;
         enemy_spawn(w->type, w->color, g_x[i], y, w->param);
         g_x[i] = (u8)(g_x[i] + w->dx);
@@ -402,7 +404,7 @@ void stage_update(u8 scroll)
         break;
     case SP_WAVES:
         while (next_wave < n_waves && bg_distance >= waves[next_wave].at)
-            start_group(next_wave++);
+            stage_escort(&waves[next_wave++]);
         run_groups();
         if (bg_looping && next_wave >= n_waves)
             warn(stage->warning);
@@ -424,6 +426,7 @@ void stage_update(u8 scroll)
     case SP_BOSS:
         if (phase_timer == 4)
             music_play(stage->boss_music);
+        run_groups(); /* the boss's reinforcements */
         if (boss_done()) {
             stage_phase = SP_CLEAR;
             phase_timer = 0;

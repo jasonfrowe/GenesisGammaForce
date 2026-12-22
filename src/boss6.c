@@ -66,8 +66,8 @@ static const motion_t motion = {
     .orbit_ry = 74,
 };
 
-/* The last two are thinner than MGF's (four arms every 6 frames, a ring of
- * 16), to fit under bullet_cap with the others. */
+/* The last is thinner than MGF's ring of 16, to fit under bullet_cap with
+ * the others. */
 static const pattern_t patterns[] = {
     /* part, kind, bullet, speed, period, phase, count, step, when, arg */
     {BP_TUR0, PT_AIM, BK_BLUE, 28, 96, 0, 1, 0, WHEN_ALWAYS, 0},
@@ -81,7 +81,7 @@ static const pattern_t patterns[] = {
     {BP_SAT2, PT_AIM, BK_PINK, 26, 120, 60, 3, 14, WHEN_ALWAYS, 0},
     {BP_SAT3, PT_AIM, BK_PINK, 26, 120, 90, 3, 14, WHEN_ALWAYS, 0},
     {BP_CORE, PT_RING, BK_BLUE_BIG, 18, 150, 75, 10, 13, WHEN_ALWAYS, 0},
-    {BP_CORE, PT_SPIRAL, BK_PINK, 22, 8, 0, 3, 7, WHEN_ANGRY, 0},
+    {BP_CORE, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_ANGRY, 0}, /* the 7800's */
     {BP_CORE, PT_RING, BK_PINK, 22, 60, 30, 12, 6, WHEN_LATE, 0},
 };
 
@@ -104,6 +104,7 @@ const boss_def_t boss6 = {
     .bullet_cap = 36,
     .guard_first = BP_SAT0, /* not in MGF: the 7800's, and Dr. Thorne says so */
     .guard_n = 4,
+    .gunship = TRUE,
     .motion = &motion,
     .patterns = patterns,
     .n_patterns = sizeof(patterns) / sizeof(patterns[0]),

@@ -39,6 +39,8 @@ static const etype_t etypes[] = {
  * the enemies here share PAL1, so each colour is its own copy. */
 static u16 en_vt[ET_COUNT][4];
 volatile u8 enemy_no_art;
+/* For weighing the weapons (gtools/balance.py): enemies that came, those destroyed, and their HP. */
+volatile u16 en_came, en_killed, en_killed_hp;
 
 u16 enemies_art_tiles(const stage_gfx_t *g)
 {
@@ -97,6 +99,23 @@ u8 enemies_alive(void)
     return n;
 }
 
+/*
+ * The bigger enemies toughen as the game goes on: a quarter more hit points
+ * once three stages are done, a half more after six. (Not MGF's: the weapons
+ * grow, and its last stage threw no more at them than its first.) Stages done
+ * since the game began, not the stage's number: a game can begin at stage 9,
+ * its weapons at LV1. The small fry still die to one good hit, and all pay the
+ * same points and experience.
+ */
+#define TOUGH_HP 8 /* hit points that make an enemy a bigger one: a turret's */
+static u8 spawn_hp(u8 type)
+{
+    u8 hp = etypes[type].hp, done = stages_done;
+    if (hp < TOUGH_HP || done < 3)
+        return hp;
+    return (u8)(hp + ((hp * (done < 6 ? 1 : 2) + 3) >> 2));
+}
+
 s8 enemy_spawn(u8 type, u8 color, s16 gx, s16 gy, u8 param)
 {
     /* Ground units need a plane 0 sprite, which only the low slots have. */
@@ -114,13 +133,14 @@ s8 enemy_spawn(u8 type, u8 color, s16 gx, s16 gy, u8 param)
         memset(e, 0, sizeof(*e));
         e->type = type;
         e->color = color;
-        e->hp = etypes[type].hp;
+        e->hp = spawn_hp(type);
         e->param = param;
         e->x = e->base = Q4(gx);
         e->y = Q4(gy);
         e->amp = 16;
         e->i = j;
         e->vt = en_vt[type][color];
+        en_came++;
         return (s8)j;
     }
     return -1;
@@ -144,6 +164,8 @@ static void destroy(enemy_t *e)
         fx_explode(gx, gy, e->type == ET_DRONE);
         sfx_enemy(SFX_EXPLODE, SFX_PRI_DESTROY);
     }
+    en_killed++;
+    en_killed_hp += spawn_hp(e->type);
     score_add(t->score);
     weapon_xp((u8)(1 + (t->hp >> 2)));
     u16 bonus = chain_kill(e->color);

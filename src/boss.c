@@ -39,7 +39,7 @@ static const boss_def_t *def;
 
 /* ---- scripted bosses ---------------------------------------------- */
 
-static u8 orbit, spin[16];
+static u8 orbit, swing, spin[16];
 /* Frames to each pattern's next volley, and (a bit each) those due. MGF took
  * boss_t % period for each, every frame: 140 cycles a divide here. */
 static u8 due_in[16];
@@ -49,6 +49,15 @@ static u16 due;
 #define TRAIL 128
 static s16 trail_x[TRAIL], trail_y[TRAIL];
 static u8 trail_i;
+
+void boss_spray(s16 x, s16 y, u8 speed)
+{
+    u8 a = angle_to((pl_x >> 4) - x, (pl_y >> 4) - y);
+    s8 off = (s8)(((s16)COS8(swing) * 11) >> 7);
+    swing += 16;
+    bullet_fire(x, y, (u8)(a + off), speed, BK_PINK);
+    bullet_fire(x, y, (u8)(a - off), speed, BK_BLUE);
+}
 
 /* Is the core shut: does a part that guards it still stand? */
 static void check_guards(void)
@@ -120,6 +129,9 @@ void boss_script_attack(void)
             spin[k & 15] = (u8)(s + p->step);
             break;
         }
+        case PT_SPRAY:
+            boss_spray(x, y, p->speed);
+            break;
         case PT_SPAWN:
             enemy_spawn(p->arg, p->step, x, y, 0);
             break;
@@ -175,6 +187,42 @@ static void script_place(void)
 }
 static u8 state;
 static u16 state_t;
+
+/*
+ * Reinforcements: with the core below half, fighters come down to defend it,
+ * a wave every ESCORT_EVERY frames while it stands, four at most (a boss is no
+ * place to farm them). AtariGammaForce's LEVIATHAN does this, and its HALO
+ * STATION calls gunships; here every boss does. Every stage has this art.
+ */
+#define ESCORT_EVERY 420
+#define ESCORT_CROWD 4 /* wait while this many fly already */
+static const wave_t escorts[] = {
+    /* at (unused), type, color, x, dx, count, gap, param */
+    {0, ET_DART, COL_RED, 24, 72, 3, 14, 60},
+    {0, ET_SAUCER, COL_BLUE, 48, 96, 2, 20, 30},
+    {0, ET_DART, COL_YELLOW, 168, -72, 3, 14, 60},
+    {0, ET_DRONE, COL_RED, 32, 128, 2, 24, 50},
+};
+/* HALO STATION's second wave: the 7800's pair of gunships, one at a time here. */
+static const wave_t escort_gunship = {0, ET_GUNSHIP, COL_GRAY, 96, 0, 1, 1, 40};
+volatile u8 boss_escorts; /* waves sent; volatile for the play scripts */
+static u16 escort_t;
+
+static void send_escorts(void)
+{
+    if (escort_t) {
+        escort_t--;
+        return;
+    }
+    if (boss_escorts >= sizeof(escorts) / sizeof(escorts[0]) || pl_state != PL_ALIVE || !core_angry() ||
+        enemies_alive() >= ESCORT_CROWD)
+        return;
+    stage_escort(boss_escorts == 1 && def->gunship ? &escort_gunship : &escorts[boss_escorts]);
+    if (!boss_escorts)
+        sfx_enemy(SFX_WARNING, SFX_PRI_EVENT);
+    boss_escorts++;
+    escort_t = ESCORT_EVERY;
+}
 static u8 flash[BOSS_PARTS_MAX];
 static u8 shown_pct = 0xFF, shown_hp = 0xFF;
 
@@ -219,7 +267,9 @@ void boss_start(const boss_def_t *d)
     }
     boss_limit = def->time_limit;
     check_guards();
-    orbit = 0;
+    orbit = swing = 0;
+    boss_escorts = 0;
+    escort_t = 0;
     for (u8 k = 0; k < 16; k++)
         spin[k] = 0;
     due = 0;
@@ -324,6 +374,11 @@ void boss_damage(u8 i, u8 dmg)
     } else {
         part_hp[i] -= dmg;
     }
+}
+
+void boss_flash(u8 i)
+{
+    flash[i] = 3;
 }
 
 static void place(void)
@@ -454,6 +509,7 @@ void boss_update(void)
             def->fight();
         else
             boss_script_fight();
+        send_escorts();
         if (state_t > boss_limit) {
             state = BS_ESCAPE;
             boss_escaped = TRUE;

@@ -83,7 +83,6 @@ static const u8 socket[BP_N][2] = {
 #define BULLET_CAP 36
 
 static u8 bay_t[2];
-static u8 spin;
 
 /* Room for n more bullets under the cap. */
 static bool room(u8 n)
@@ -117,7 +116,6 @@ static void start(void)
     boss_y = Q4(-HULL_HALF_H - 8);
     bay_t[0] = 0;
     bay_t[1] = 80;
-    spin = 0;
     place();
 }
 
@@ -176,15 +174,11 @@ static void attack(void)
     /* Bridge: wide pink sprays, there for the sword. */
     if (!part_dead[BP_BRIDGE] && t % 125 == 62 && part_py[BP_BRIDGE] > 0 && room(6))
         bullet_fan(part_px[BP_BRIDGE], part_py[BP_BRIDGE] + 24, ANG_DOWN, 26, BK_PINK, 6, 11);
-    /* Reactor: spirals once the bridge falls, or as time runs on. */
+    /* Reactor: a spray at the ship once the bridge falls, or as time runs on. */
     if (part_dead[BP_BRIDGE] || t > 3600 || angry) {
         s16 x = part_px[BP_REACTOR], y = part_py[BP_REACTOR];
-        if (t % (angry ? 7 : 9) == 0 && room(3)) {
-            bullet_fire(x, y, spin, 22, (t & 16) ? BK_PINK : BK_BLUE);
-            bullet_fire(x, y, (u8)(spin + 85), 22, BK_BLUE);
-            bullet_fire(x, y, (u8)(spin + 170), 22, (t & 16) ? BK_BLUE : BK_PINK);
-            spin += 11;
-        }
+        if ((t & (angry ? 7 : 15)) == 0 && room(2))
+            boss_spray(x, y, 22);
     }
 }
 

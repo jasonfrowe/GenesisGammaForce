@@ -1,0 +1,14 @@
+# GAMMA CORE's swoop: a ship that sits still at the bottom is struck by the
+# hull (pl_lives 3, then 2). test_god is off only as the cannon reaches it.
+# tools/play.sh tests/boss1_dive.txt
+100 poke {difficulty} 00
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+100 poke {test_boss} 01
+120 tap P1 Start
+1150 snap struck
+1150 peek {pl_lives} 1
+1150 poke {test_god} 00
+1154 poke {test_god} 01
+1156 peek {pl_lives} 1
+1157 exit

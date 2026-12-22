@@ -108,9 +108,8 @@ static const pattern_t patterns[] = {
     /* The core's pink rings never stop (the 7800's)... */
     {BP_CORE, PT_RING, BK_PINK, 20, 64, 20, 8, 7, WHEN_ALWAYS, 0},
     {BP_CORE, PT_RING, BK_BLUE_BIG, 16, 170, 85, 10, 10, WHEN_OPEN, 0},
-    /* ...and open for good, it pours its light out in a spiral. */
-    {BP_CORE, PT_SPIRAL, BK_PINK, 22, 10, 0, 2, 13, WHEN_WILD, 0},
-    {BP_CORE, PT_SPIRAL, BK_BLUE, 22, 10, 5, 2, 7, WHEN_WILD, 0},
+    /* ...and open for good, it pours its light out at the ship. */
+    {BP_CORE, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_WILD, 0},
 };
 
 volatile u8 prime_phase;

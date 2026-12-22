@@ -1,0 +1,22 @@
+# SPIRE WARDEN's two top turrets (part_hp's last two, 0064 each): the vulcan
+# from below leaves them all but whole (the core stops it), and the core whole
+# too (01f4: shut while a pod stands); the sword, from up beside the core, takes them (part_dead's
+# 6th and 7th).
+# tools/play.sh tests/boss2_tops.txt
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+100 poke {test_boss} 01
+100 poke {first_stage} 01
+120 tap P1 Start
+260 press P1 A
+1000 peek {part_hp} 14
+1000 release P1 A
+1000 press P1 Up
+1080 release P1 Up
+1080 press P1 X
+1085 poke {part_hp} 00 a0 01 f4 00 78 00 78 00 78 00 64 00 64
+1100 snap sword
+1500 snap after
+1500 peek {part_hp} 14
+1500 peek {part_dead} 7
+1501 exit

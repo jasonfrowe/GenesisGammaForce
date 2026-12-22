@@ -10,7 +10,10 @@
 /*
  * Stage 2: SPIRE WARDEN. A defence core with three pods orbiting it, a twin
  * cannon slung beneath and two shoulder turrets. The pods spin faster as
- * they fall, and the core opens up once two are gone.
+ * they fall. The core is shut until all three are gone, as AtariGammaForce's
+ * ("break the Warden's shield pods", says Dr. Thorne). The turrets sit atop
+ * the core, which stops shots from below: they are for the sword, up close,
+ * or the Hyper Sword's beam, and for whoever wants the 100%.
  */
 
 enum
@@ -33,8 +36,8 @@ static const part_t parts[BP_N] = {
     [BP_POD0] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
     [BP_POD1] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
     [BP_POD2] = {0, 0, 32, 32, 11, 11, 120, 12, IMG(BOSS_POD), 0, PK_SPRITE, NO_PARENT, 2000},
-    [BP_TUR_L] = {-26, -20, 16, 16, 7, 7, 50, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
-    [BP_TUR_R] = {26, -20, 16, 16, 7, 7, 50, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
+    [BP_TUR_L] = {-11, -30, 16, 16, 7, 7, 100, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
+    [BP_TUR_R] = {11, -30, 16, 16, 7, 7, 100, 7, IMG(BOSS_TURRET), 0, PK_TURRET, NO_PARENT, 2000},
 };
 
 static u8 orbit, spin, sweep_t;
@@ -75,7 +78,7 @@ static void attack(void)
             bullet_fan(x, y, angle_to((pl_x >> 4) - x, (pl_y >> 4) - y), 30, BK_PINK, 3, 12);
         }
     }
-    /* Shoulder turrets: aimed blue shots. */
+    /* The turrets atop it: aimed blue shots. */
     for (u8 i = BP_TUR_L; i <= BP_TUR_R; i++) {
         if (part_dead[i])
             continue;
@@ -139,6 +142,8 @@ static u8 frame(u8 i)
 {
     if (i >= BP_POD0 && i <= BP_POD2)
         return ((boss_t >> 3) + i) & 1;
+    if (i == BP_CORE)
+        return part_shut[i]; /* 1: its eye closed (import_mgf.py's warden_shut) */
     if (i == BP_CANNON)
         return boss_t % 200 > 170 && (boss_t & 4) ? 1 : 0;
     return i >= BP_TUR_L ? part_aim[i] : 0;
@@ -150,6 +155,8 @@ const boss_def_t boss2 = {
     .n = BP_N,
     .core = BP_CORE,
     .time_limit = BOSS_TIME,
+    .guard_first = BP_POD0, /* not in MGF: the 7800's */
+    .guard_n = 3,
     .start = start,
     .enter = enter,
     .fight = fight,

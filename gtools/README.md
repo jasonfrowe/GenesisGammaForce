@@ -94,6 +94,15 @@ overwrites both files: once a track is mastered, regenerate only into `--scratch
 Patches are normalized so each one's loudest carrier sits at TL 4, a common starting level;
 snares still come out about half as loud as kicks.
 
+## Weighing the weapons: `balance.py`
+
+Flies a ship that sweeps left and right with one weapon held through the stages, in headless MAME, and
+prints how much of what comes each weapon destroys at each level. `--boss` times the bosses instead.
+
+```sh
+python3 gtools/balance.py --levels 1,2,3 --stages 1,3,8      # about a minute
+```
+
 ## The jukebox's meters: `gen_meters.py`
 
 Reads each `res/music/*.vgm` for when its voices are struck and writes `src/gen/meters.c`.

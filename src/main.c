@@ -268,6 +268,7 @@ static void enter_play(void)
     pft_overlay(FALSE);
     score_reset();
     player_reset();
+    stages_done = 0;
     stage_boss_rush = first_stage == SEL_RUSH;
     hs_table = stage_boss_rush ? HS_RUSH : difficulty;
     hiscore_select(hs_table);
@@ -282,6 +283,7 @@ static void next_stage(void)
         stage_load(stage_num);
         begin_stage();
     } else {
+        stages_done++;
         enter_stage((u8)(stage_num + 1));
     }
 }

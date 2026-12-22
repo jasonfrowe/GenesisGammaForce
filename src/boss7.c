@@ -85,7 +85,7 @@ static const pattern_t patterns[] = {
     {BP_HATCH_L, PT_SPAWN, 0, 0, 220, 70, 1, COL_YELLOW, WHEN_ALWAYS, ET_DART},
     {BP_HATCH_R, PT_SPAWN, 0, 0, 220, 180, 1, COL_RED, WHEN_ALWAYS, ET_DART},
     /* With the muzzle gone, the charge has nowhere to go but out. */
-    {BP_BREECH, PT_SPIRAL, BK_PINK, 22, 8, 0, 2, 11, WHEN_DEAD, BP_MUZZLE},
+    {BP_BREECH, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_DEAD, BP_MUZZLE}, /* the 7800's */
     {BP_BREECH, PT_RING, BK_BLUE_BIG, 18, 100, 50, 12, 9, WHEN_ANGRY, 0},
     {BP_BREECH, PT_RING, BK_PINK, 22, 70, 20, 12, 6, WHEN_LATE, 0},
 };

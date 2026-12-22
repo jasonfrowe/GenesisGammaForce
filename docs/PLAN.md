@@ -9,7 +9,7 @@ story and the things around the game.
 | From MGF (gameplay, art) | From AGF (story, meta) |
 |---|---|
 | Three guns, seven attacks, 6-button controls | Cutscene before every stage, and the epilogue (`storyboard/script.txt`) |
-| Radiant Sword, Hyper Sword, weapon levels LV1-5 | Thorne, Maya and Gamma Prime: portraits, briefings, act breaks |
+| Radiant Sword, Hyper Sword, weapon levels (LV1-5; here LV1-3) | Thorne, Maya and Gamma Prime: portraits, briefings, act breaks |
 | Colour chain, extends, score | Difficulty: EXPERT / NORMAL / TEDDY BEAR |
 | Nine stages: maps, waves, ground units, obstacle masks, flares, palette fades | High score table: five per difficulty, initials, saved |
 | Nine multi-part bosses (`boss1-3.c` code, the rest `boss.c` data) | Jukebox with meters and the dancing ship |

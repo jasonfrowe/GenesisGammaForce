@@ -68,8 +68,7 @@ static const motion_t motion = {
 #define RING_PERIOD 140
 #define GLARE 30 /* frames the eye glares first */
 
-/* The last two are thinner than MGF's (every 7 frames, a ring of 16), to fit
- * under bullet_cap. */
+/* The last is thinner than MGF's ring of 16, to fit under bullet_cap. */
 static const pattern_t patterns[] = {
     /* part, kind, bullet, speed, period, phase, count, step, when, arg */
     {BP_TUR0, PT_AIM, BK_BLUE, 28, 90, 0, 1, 0, WHEN_ALWAYS, 0},
@@ -83,7 +82,7 @@ static const pattern_t patterns[] = {
     {BP_EYE, PT_RING, BK_BLUE_BIG, 18, RING_PERIOD, GLARE, 12, 10, WHEN_ALWAYS, 0},
     /* A mandible gone, it spits needles from the maw. */
     {BP_EYE, PT_DOWN, BK_NEEDLE, 44, 50, 25, 5, 10, WHEN_DEAD, BP_CLAW_L},
-    {BP_EYE, PT_SPIRAL, BK_PINK, 22, 8, 0, 3, 9, WHEN_ANGRY, 0},
+    {BP_EYE, PT_SPRAY, 0, 22, 8, 0, 2, 0, WHEN_ANGRY, 0}, /* the 7800's */
     {BP_EYE, PT_RING, BK_PINK, 22, 64, 32, 12, 6, WHEN_LATE, 0},
 };
 
