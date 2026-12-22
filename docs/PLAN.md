@@ -21,7 +21,7 @@ story and the things around the game.
 
 - **Controls:** A Vulcan, B Homing, C Spread. Holding two guns fires
   their combo, as in MGF: A+B Homing Plasma, A+C Wide Shot, B+C Homing
-  Missile. X is the Radiant Sword, Y the Hyper Sword; Z is free. On a
+  Missile. X and Z are the Radiant Sword, Y the Hyper Sword. On a
   3-button pad, A+B+C is the sword, and the Hyper Sword when the gauge
   is full.
 - **Difficulty:** AGF's three modes. EXPERT is MGF's full patterns

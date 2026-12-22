@@ -27,13 +27,13 @@ void input_update(void)
         held |= IN_B;
     if (pad & BUTTON_C)
         held |= IN_C;
-    if (pad & BUTTON_X)
+    if (pad & (BUTTON_X | BUTTON_Z)) /* either side of the hyper: whichever the thumb is near */
         held |= IN_SWORD;
     if (pad & BUTTON_Y)
         held |= IN_HYPER;
     if (pad & BUTTON_START)
         held |= IN_START;
-    /* A 3-button pad has no X or Y: all three guns are the sword. */
+    /* A 3-button pad has no X, Y or Z: all three guns are the sword. */
     if (JOY_getJoypadType(JOY_1) != JOY_TYPE_PAD6 && (held & IN_GUNS) == IN_GUNS)
         held = (u16)((held & ~IN_GUNS) | IN_SWORD | IN_HYPER);
     in_pressed = (u16)(held & ~in_held);

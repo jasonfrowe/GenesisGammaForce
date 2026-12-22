@@ -553,7 +553,8 @@ static const story_page_t pages1[] = {
     {2, "EDC GROUND CONTROL // DR. THORNE\n"
      "A FIRES YOUR VULCAN, B HOMING SHOTS,\n"
      "C THE SPREAD. HOLD TWO TO COMBINE\n"
-     "THEM. X SWINGS THE RADIANT SWORD.\n"
+     "THEM. X OR Z SWINGS THE RADIANT\n"
+     "SWORD.\n"
      "\n"
      "ON A THREE-BUTTON PAD, A+B+C SWINGS\n"
      "THE SWORD."},

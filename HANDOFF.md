@@ -93,7 +93,7 @@
   `boss6_shut` (its core can't be hurt before the satellites are gone),
   `stage7`, `boss7` (MASS DRIVER), `rocket` (a rocket destroys a ship that sits still),
   `stage8`, `boss8` (HIVE MOTHERSHIP), `boss8_shut` (its eye),
-  `stage9`, `flare` (kills only as it erupts), `boss9` (GAMMA PRIME; it escapes and the stage
+  `sword` (X and Z both swing it, also over a held gun), `stage9`, `flare` (kills only as it erupts), `boss9` (GAMMA PRIME; it escapes and the stage
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
@@ -110,7 +110,7 @@
    stage 1's boss (and every boss), the bluer water (stages 1, 3) and ice (5), stage 4's picture,
    the cutscenes' animations (the hangar lights looping, the others back).
    The web player (https://jasonfrowe.github.io/GenesisGammaForce/, `.github/workflows/web.yml`): not
-   yet tried by hand. Whether EmulatorJS's Genesis Plus GX gives a 6-button pad (the swords on A and S)
+   yet tried by hand. Whether EmulatorJS's Genesis Plus GX gives a 6-button pad (the swords on A, S and D)
    is unconfirmed; on a 3-button pad Z+X+C is the sword.
    Also only seen in MAME so far: the title picture and `restore_vram()` after it; cutscene fades
    (`PAL_initFade`, `PAL_getColors` reading CRAM, the DMA queue flushed in `finish()`), the portrait

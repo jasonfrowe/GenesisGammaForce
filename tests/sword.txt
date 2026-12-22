@@ -1,0 +1,25 @@
+# The Radiant Sword is on X and on Z, also over a held gun, and stays out while
+# either is down. in_held: 0100 X, 0110 A and Z, 0100 X and Z, 0100 Z alone, 0010 A alone.
+# tools/play.sh tests/sword.txt
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+120 tap P1 Start
+300 press P1 X
+320 snap x
+320 peek {in_held} 2
+330 release P1 X
+350 press P1 A
+370 press P1 Z
+390 snap a_z
+390 peek {in_held} 2
+400 release P1 A
+410 press P1 X
+420 peek {in_held} 2
+430 release P1 X
+440 snap z
+440 peek {in_held} 2
+450 release P1 Z
+460 press P1 A
+480 snap a
+480 peek {in_held} 2
+481 exit

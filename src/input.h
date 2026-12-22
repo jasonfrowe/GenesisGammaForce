@@ -8,7 +8,7 @@
  *
  *   d-pad  move          A  Vulcan     B  Homing     C  Spread
  *   A+B    Homing Plasma A+C Wide Shot B+C Homing Missile
- *   X      Radiant Sword Y  Hyper Sword Start  start / pause
+ *   X or Z Radiant Sword Y  Hyper Sword Start  start / pause
  *
  * On a 3-button pad A+B+C is the sword, and the Hyper Sword once the gauge
  * is full (both bits are set; the player takes the hyper only when full).

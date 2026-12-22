@@ -36,7 +36,7 @@
     <tr><td>Guns (A, B, C)</td><td><kbd>Z</kbd> Vulcan, <kbd>X</kbd> Homing, <kbd>C</kbd> Spread</td></tr>
     <tr><td>Combinations</td><td>hold two: <kbd>Z</kbd>+<kbd>X</kbd> Homing Plasma, <kbd>Z</kbd>+<kbd>C</kbd> Wide Shot,
       <kbd>X</kbd>+<kbd>C</kbd> Homing Missile</td></tr>
-    <tr><td>Radiant Sword (X)</td><td><kbd>A</kbd>: cuts, and absorbs pink bullets</td></tr>
+    <tr><td>Radiant Sword (X, Z)</td><td><kbd>A</kbd> or <kbd>D</kbd>: cuts, and absorbs pink bullets</td></tr>
     <tr><td>Hyper Sword (Y)</td><td><kbd>S</kbd> when the gauge is full</td></tr>
     <tr><td>Start / pause</td><td><kbd>Enter</kbd></td></tr>
     <tr><td>Title</td><td><kbd>←</kbd> <kbd>→</kbd> the stage, the boss rush or the jukebox; <kbd>↑</kbd> <kbd>↓</kbd> the mode</td></tr>
@@ -61,7 +61,7 @@
   EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
   EJS_color = "#f0b030";
   // Genesis Plus GX reads RetroPad Y as A, B as B, A as C, L as X, X as Y and R as Z.
-  // Keys: Z X C for A B C, A S for X Y (the swords), Enter for Start.
+  // Keys: Z X C for A B C, A S D for X Y Z (the swords), Enter for Start.
   EJS_defaultControls = {
     0: {
       0: { value: "x" },            // B: Homing
@@ -74,7 +74,7 @@
       8: { value: "c" },            // C: Spread
       9: { value: "s" },            // Y: Hyper Sword
       10: { value: "a" },           // X: Radiant Sword
-      11: { value: "d" },           // Z: unused
+      11: { value: "d" },           // Z: Radiant Sword too
     },
     1: {}, 2: {}, 3: {},
   };
