@@ -161,7 +161,9 @@ def _instrument_block(ins) -> bytes:
     out.u32(0)
     start = out.tell()
     if isinstance(ins, FmPatch):
-        version = ins.fins_version or FORMAT_VERSION
+        # Furnace reads a module's instruments by the module's version, not their own: writing an
+        # older .fui's version and layout here shifts every operator by a byte.
+        version = FORMAT_VERSION
         out.u16(version)
         out.u16(INS_FM)
         _feature(out, b"NA", ins.name.encode("utf-8") + b"\0")

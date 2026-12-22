@@ -68,7 +68,7 @@ class FmPatch:
     ops: List[FmOp]
     source: str = ""  # path under fui/
     # New-format (FINS) files: their version, and every feature but NA/FM/EN, kept verbatim
-    # and written back at that version (features are read per instrument version).
+    # and written back at the module's version (Furnace reads features by that one).
     fins_version: Optional[int] = None
     extra: List[Tuple[bytes, bytes]] = field(default_factory=list)
     # Old-format files: their standard macros as (code, values, loop), loop 255 = none.

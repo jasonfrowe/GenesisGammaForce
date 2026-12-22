@@ -32,7 +32,10 @@
   `gtools/gen_meters.py` makes from the .vgm files; `tools/build.sh` runs it when a track is newer.
 - screen.c: the text screens all three and the cutscenes use. Their states come last in main.c's list
   (from `GS_CUTSCENE`): `bg_commit()` stands still in them.
-- Music by XGM2 (`res/resources.res`, 24 tracks); the user is mastering it. On hardware the music hung
+- Music by XGM2 (`res/resources.res`, 24 tracks); the user is mastering it. All 24 were made again on
+  2026-12-22, same notes: 11 instruments in 23 tracks (all but Boss7) had played with their operators read a
+  byte off (furwriter.py now writes every instrument at the module's version). Their tone and balance are new,
+  not yet heard by the user: do that before mastering. On hardware the music hung
   as stage 1's boss came (not in MAME). Guessed cause, a DMA stalling the Z80: the boss music now starts
   4 frames after the boss's art DMA, frames with over 1 KB of DMA wait for the Z80
   (`Z80_setForceDelayDMA`), and the DMAs outside the queue raise the bus protection (`tiles_dma()`). Sound effects: MGF's 18 as
