@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Genesis Gamma Force in the browser: EmulatorJS (Genesis Plus GX) playing
+     the ROM that .github/workflows/web.yml builds beside this page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis Gamma Force</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #07081a; color: #d8dcf0; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0; font-size: 2rem; letter-spacing: .04em; }
+  h1 span { color: #f0b030; }
+  .tag { margin: 4px 0 20px; color: #8890b8; }
+  #box { width: 100%; aspect-ratio: 4 / 3; background: #000; border: 1px solid #262a50; }
+  .ready { margin: 10px 0 24px; color: #8890b8; font-size: .95rem; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; color: #f0b030; }
+  table { border-collapse: collapse; }
+  td { padding: 3px 18px 3px 0; vertical-align: top; }
+  td:first-child { color: #9fb0ff; white-space: nowrap; }
+  kbd { background: #1a1d40; border: 1px solid #353a70; border-radius: 4px; padding: 0 6px; font: inherit; }
+  a { color: #9fb0ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Genesis <span>Gamma Force</span></h1>
+  <p class="tag">A vertical shooter for the Sega Genesis / Mega Drive</p>
+  <div id="box"><div id="game"></div></div>
+  <p class="ready">Click to start, then press <kbd>Enter</kbd>. A gamepad works too.</p>
+
+  <h2>Controls</h2>
+  <table>
+    <tr><td>Move</td><td>the arrow keys</td></tr>
+    <tr><td>Guns (A, B, C)</td><td><kbd>Z</kbd> Vulcan, <kbd>X</kbd> Homing, <kbd>C</kbd> Spread</td></tr>
+    <tr><td>Combinations</td><td>hold two: <kbd>Z</kbd>+<kbd>X</kbd> Homing Plasma, <kbd>Z</kbd>+<kbd>C</kbd> Wide Shot,
+      <kbd>X</kbd>+<kbd>C</kbd> Homing Missile</td></tr>
+    <tr><td>Radiant Sword (X)</td><td><kbd>A</kbd>: cuts, and absorbs pink bullets</td></tr>
+    <tr><td>Hyper Sword (Y)</td><td><kbd>S</kbd> when the gauge is full</td></tr>
+    <tr><td>Start / pause</td><td><kbd>Enter</kbd></td></tr>
+    <tr><td>Title</td><td><kbd>←</kbd> <kbd>→</kbd> the stage, the boss rush or the jukebox; <kbd>↑</kbd> <kbd>↓</kbd> the mode</td></tr>
+    <tr><td>Story</td><td><kbd>Z</kbd> the next page, <kbd>Enter</kbd> skips it</td></tr>
+  </table>
+
+  <h2>About</h2>
+  <p>A port of MegaGammaForce (Picocomputer 6502) to the Genesis, with the story of Atari Gamma Force
+    (Atari 7800): nine stages, from a fortress at sea to a flight low over the Sun, each with a boss taken
+    apart piece by piece, and a cutscene before each.</p>
+  <p>Three guns that combine into seven attacks, the Radiant Sword that cuts through enemies and absorbs
+    pink bullets (absorb enough to charge the Hyper Sword), a color chain, and three modes: EXPERT,
+    NORMAL and TEDDY BEAR. Built with SGDK; music for the YM2612 and PSG.</p>
+  <p><a href="https://github.com/jasonfrowe/GenesisGammaForce">Source on GitHub</a> ·
+    <a href="rom.bin">Download the ROM</a> (for an emulator or a flash cartridge)</p>
+</main>
+<script>
+  EJS_player = "#game";
+  EJS_core = "segaMD";
+  EJS_gameUrl = "rom.bin";
+  EJS_gameName = "Genesis Gamma Force";
+  EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+  EJS_color = "#f0b030";
+  // Genesis Plus GX reads RetroPad Y as A, B as B, A as C, L as X, X as Y and R as Z.
+  // Keys: Z X C for A B C, A S for X Y (the swords), Enter for Start.
+  EJS_defaultControls = {
+    0: {
+      0: { value: "x" },            // B: Homing
+      1: { value: "z" },            // A: Vulcan
+      3: { value: "enter" },        // Start
+      4: { value: "up arrow" },
+      5: { value: "down arrow" },
+      6: { value: "left arrow" },
+      7: { value: "right arrow" },
+      8: { value: "c" },            // C: Spread
+      9: { value: "s" },            // Y: Hyper Sword
+      10: { value: "a" },           // X: Radiant Sword
+      11: { value: "d" },           // Z: unused
+    },
+    1: {}, 2: {}, 3: {},
+  };
+</script>
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>

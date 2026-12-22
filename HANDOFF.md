@@ -104,6 +104,9 @@
 1. The user is testing on real hardware: fix what they find first. To confirm there: the music at
    stage 1's boss (and every boss), the bluer water (stages 1, 3) and ice (5), stage 4's picture,
    the cutscenes' animations (the hangar lights looping, the others back).
+   The web player (https://jasonfrowe.github.io/GenesisGammaForce/, `.github/workflows/web.yml`): not
+   yet tried by hand. Whether EmulatorJS's Genesis Plus GX gives a 6-button pad (the swords on A and S)
+   is unconfirmed; on a 3-button pad Z+X+C is the sword.
    Also only seen in MAME so far: the title picture and `restore_vram()` after it; cutscene fades
    (`PAL_initFade`, `PAL_getColors` reading CRAM, the DMA queue flushed in `finish()`), the portrait
    slide (per-row scroll), the teletype tick; the bullets; stage 9's flares.

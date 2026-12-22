@@ -7,6 +7,9 @@ weapons that combine into seven attacks on the 6-button pad, the Radiant Sword, 
 nine stages with bosses. It carries the story of
 [Atari Gamma Force](https://github.com/jasonfrowe/AtariGammaForce) (Atari 7800).
 
+**Play it in the browser:** https://jasonfrowe.github.io/GenesisGammaForce/ (built from `main` on every
+push; EmulatorJS's Genesis Plus GX core).
+
 **Status:** all nine stages play from the title to their bosses (GAMMA CORE, SPIRE WARDEN, LEVIATHAN,
 DUNE WYRM, GLACIER CRAWLER, HALO STATION, MASS DRIVER, HIVE MOTHERSHIP, GAMMA PRIME) and the results, with music and
 sound effects. The story is in too: a cutscene before every stage, and the epilogue.
@@ -24,6 +27,10 @@ MAME), then `tools/build.sh` → `out/rom.bin`. Run it in any Genesis emulator, 
 
 The art comes from [MegaGammaForce](https://github.com/jasonfrowe/MegaGammaForce)'s own generators:
 `.venv/bin/python gtools/import_mgf.py` (see `gtools/README.md`) writes `src/gen/`.
+
+Linux: `tools/setup_linux.sh` once (apt; builds binutils and m68k-elf-gcc 13.2.0, SGDK v2.11), then
+`tools/build.sh`. CI does the same (`.github/workflows/web.yml`), caching the toolchain, and publishes
+`web/index.html` with the ROM to GitHub Pages.
 
 Use GCC 13: GCC 16 miscompiles SGDK's Z80 driver upload, and the game has no sound.
 

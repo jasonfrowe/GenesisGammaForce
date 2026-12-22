@@ -15,6 +15,9 @@ A port of MegaGammaForce (Picocomputer 6502) with the story of AtariGammaForce (
   Toolchain: `tools/setup_macos.sh` (SGDK v2.11 in `../SGDK`, m68k-elf-gcc **13.2** in `../toolchain`).
   Never use GCC ≥15/16: GCC 16 miscompiles SGDK (Z80 driver loads 1 byte off → no sound).
 - `PROFILE=1 tools/build.sh`: a test build with extra counters (sprites per line).
+- Web: every push to main builds the ROM in CI (`tools/setup_linux.sh`, cached) and publishes
+  `web/index.html` (EmulatorJS, keys there) + `rom.bin` to https://jasonfrowe.github.io/GenesisGammaForce/.
+  Check the run with `gh run list --workflow web.yml`.
 - Headless: `tools/play.sh tests/scroll.txt [out_dir]` → `out/play/*.png` + `play.txt` (MAME `genesis`,
   6-button pad, ~10× speed). Script format (`<frame> press|release|tap|snap|peek|poke|pc|exit`) is at
   the top of `tools/emu/play.lua`; `{symbol}` becomes its address. Pokes are hex. Look at the PNGs.
