@@ -12,8 +12,8 @@
 758 snap dark
 762 peek {pl_lives} 1
 763 poke {test_god} 01
-815 poke {pl_x} 05 50
-815 poke {pl_y} 05 00
+815 poke {pl_x} 02 50
+815 poke {pl_y} 06 10
 816 poke {test_god} 00
 820 snap erupt
 822 peek {pl_lives} 1

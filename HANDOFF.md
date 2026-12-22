@@ -26,7 +26,12 @@
   PCM (`gtools/generate_sfx.py`), on XGM2's PCM channels 2 and 3.
 - A boss escapes after 4 minutes (`BOSS_TIME`), the user's rule: that is only there against camping for
   points. Tests shorten it by poking `boss_limit` once the boss is there.
-- Stage 9: the flares (bg.c, at AtariGammaForce's pace), then GAMMA PRIME: MegaGammaForce's hull,
+- Colours (genpal.py): MGF's colours go to the nearest of the 8 Genesis colours around them in CIELAB
+  (`q()`), not channel by channel, which turned blue-grays teal (stage 5's ice was mint). `GROUND_FIX`
+  picks a stage's ground colours by hand (stage 1's sea, which still read teal); `BULLET_MAPS` the bullets'
+  (solid pink and light blue, no white cores, after play-testing on stage 9).
+- Stage 9: the flares (bg.c, at AtariGammaForce's pace; they scroll with the ground, not 1.5 times as fast as
+  MGF's did, so they stay on the surface: `all_stages()` in import_mgf.py), then GAMMA PRIME: MegaGammaForce's hull,
   AtariGammaForce's fight. No rush of guardians before it (the user's choice), and if it escapes the
   stage is played again (boss9.c's top comment has its phases). `part_shut` seals any part, `PART_HYPER` ones yield only to the Hyper Sword,
   `boss_regrow()` brings a part back. The flares are on plane A, so they stop when a boss comes (the

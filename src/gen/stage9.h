@@ -14,7 +14,7 @@ extern const u16 s9_pal_sky[16]; /* PAL3; entry 0 is transparent */
 extern const u32 s9_sky_tiles[1480]; /* 55 16x16 tiles as 185 unique cells */
 #define S9_SKY_TILES_TILES 185
 extern const u16 s9_sky_cells[220]; /* each tile's cells: TL, BL, TR, BR */
-extern const u8 s9_sky_map[3504]; /* 12 x 292 tile ids, top row first */
+extern const u8 s9_sky_map[2400]; /* 12 x 200 tile ids, top row first */
 extern const wave_t s9_waves[32];
 extern const ground_t s9_ground[1];
 extern const u8 s9_enemy_sets[13]; /* indices in enemy_art */

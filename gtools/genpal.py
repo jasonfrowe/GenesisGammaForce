@@ -92,8 +92,39 @@ def level(v):
     return min(7, (v * 7 + 127) // 255)
 
 
+def _lab(c):
+    """An 8-bit sRGB colour in CIELAB (D65)."""
+    lin = [(v / 255 / 12.92) if v <= 10 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in c]
+    x = (0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.9505
+    y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    z = (0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.089
+    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in (x, y, z)]
+    return (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))
+
+
+_Q = {}
+
+
 def q(c):
-    return None if c is None else tuple(level(v) for v in c)
+    """A colour in Genesis levels, 0-7 a channel.
+
+    Rounding each channel on its own turns MGF's blue-grays and navies teal
+    (122,130,150 became 3,4,4): with 3 bits, green often rounds up where blue
+    rounds down. So of the 8 levels around the colour, take the nearest in
+    CIELAB, a shift in hue costing twice what one in lightness does."""
+    if c is None:
+        return None
+    c = tuple(c)
+    if c not in _Q:
+        lo = [min(6, v * 7 // 255) for v in c]
+        la, aa, ba = _lab(c)
+
+        def cost(g):
+            lb, ab, bb = _lab([round(v * 255 / 7) for v in g])
+            return (la - lb) ** 2 + (aa - ab) ** 2 + (ba - bb) ** 2
+
+        _Q[c] = min(((lo[0] + i, lo[1] + j, lo[2] + k) for i in (0, 1) for j in (0, 1) for k in (0, 1)), key=cost)
+    return _Q[c]
 
 
 def shown(c):
@@ -191,6 +222,18 @@ BOSS_FIX = {
     },
 }
 
+# Ground and sky colours chosen by hand, by stage and palette entry, where
+# the nearest Genesis colour still reads wrong.
+GROUND_FIX = {
+    1: {
+        # The sea: (0,1,2) is the nearest to MGF's navy, and on screen it is
+        # teal. One step bluer, its shimmer (2-4 rotate) kept a step apart.
+        0: L(0, 0, 1), 1: L(0, 1, 3), 2: L(0, 1, 3), 3: L(0, 1, 4), 4: L(0, 2, 4),
+        # The deck's lines and edges: grays, not the lavender of (4,4,5).
+        6: L(1, 1, 2), 8: L(3, 3, 4), 10: L(0, 0, 1),
+    },
+}
+
 # Stages whose boss's wrecks are drawn in its own palette, not PAL1, which
 # has no browns.
 WRECK_OWN = {4, 6, 7, 8, 9}
@@ -253,11 +296,22 @@ def report(name, src, pal, m):
     return out
 
 
+# The enemy bullets' colours, chosen by hand (MGF's 1-5: outline, body,
+# light, glow, core). Nearest colours gave both kinds the same silver and
+# white core, so pink and blue were hard to tell apart, worst on stage 9's
+# sun: here each is solid in its own colour, light toward the core (blue
+# more so, for stage 1 and 3's dark seas), with a dark outline round it.
+BULLET_MAPS = {
+    "BULLET_PINK": [0, 1, 9, 9, 10, 10] + [0] * 10,
+    "BULLET_BLUE": [0, 1, 6, 7, 7, 7] + [0] * 10,
+}
+
+
 def resident_maps():
     """Index maps for every MGF resident palette, keyed by its name."""
     maps = {}
     for name, target in RESIDENT.items():
-        maps[name] = remap(getattr(P, name), FIRE)
+        maps[name] = BULLET_MAPS.get(name) or remap(getattr(P, name), FIRE)
     for col, allowed in ENEMY_ALLOWED.items():
         maps["ENEMY_" + col] = remap(getattr(P, "ENEMY_" + col), ENEMY, allowed)
     return maps
