@@ -42,6 +42,7 @@ Homing, Homing Plasma and Wide Shot keep MGF's rule for their rate, and lose LV4
 - **Contact** [41c5ae9]: flying into an airborne boss (stages 1, 2, 6-9) destroys the ship; MGF's can all be
   flown over. Tested against the drawn pixels here; hit boxes would do on the 6502. Attached wreckage counts;
   destroyed pods, satellites and prisms don't. LEVIATHAN and GLACIER CRAWLER are still flown over.
+- **Contact with enemies**: flying into a dart, saucer, drone, wasp or gunship destroys the ship. In both versions now.
 - **Reinforcements** [05d3f33]: with the core under half, up to four waves, at least 7 seconds apart: 3 red darts,
   2 blue saucers, 3 yellow darts, 2 red drones. HALO STATION's second is a gunship.
 - **The spray** [05d3f33]: the big ships' cores (3, 5-9) fire a pink and a blue arm that swing within 15 degrees of

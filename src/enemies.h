@@ -25,6 +25,10 @@ u8 enemies_alive(void);
 /* Destroy every enemy on screen, as the hyper sword does to small fry. */
 void enemies_kill_all(void);
 
+/* Is the ship in a flying enemy? Ground units are flown over. */
+bool enemies_touch(void);
+
+extern volatile u8 enemy_touch;  /* the type (ET_) the ship is in, hurt by it or not; for test scripts */
 extern volatile u8 enemy_no_art; /* spawns whose art the stage didn't load */
 
 #endif

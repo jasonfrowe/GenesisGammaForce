@@ -345,6 +345,8 @@ static void play_frame(void)
     tgt_clear();
     stage_update(scroll);
     enemies_update(scroll);
+    if (stage_phase != SP_CLEAR && enemies_touch())
+        player_hit();
     boss_update();
     weather_update();
     rockets_update();

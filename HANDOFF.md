@@ -52,6 +52,9 @@
   and prisms (`PART_LOOSE`) only while they stand. Stages 3 and 5 are flown over. Stage 7 counts as flying because
   its briefing says it hovers. The turrets atop SPIRE WARDEN are in the sword's reach from 34 to 41 pixels beside
   its middle, clear of it. `boss_touch` is the test scripts' view of it.
+- Flying into a dart, saucer, drone, wasp or gunship kills (the user's; `enemies_touch()`, as in MegaGammaForce): a box
+  of 8 x 12 pixels in the ship against the enemy's hit box; the enemy isn't hurt. Ground units are flown over. Test
+  `enemy_touch`, which is also the test scripts' view of it.
 - High scores (hiscore.c): five for each difficulty and five for the boss rush, with initials, in battery
   RAM (a mark and a sum guard it). Shown after a game and when the title is left alone.
 - The jukebox (jukebox.c): 24 tracks. Its meters look up what each voice plays in `src/gen/meters.c`, which
@@ -126,7 +129,8 @@
   begins again), `boss9_nodes` (its phases, ALL CLEAR, the epilogue,
   the high scores and the title), `prologue`, `briefing` (stage 2's, skipped with Start), `hiscore`,
   `hiscore_saved` (after it, both with the same `MAME_ARGS="-nvram_directory <dir>"`), `jukebox`, `teddy`,
-  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above), `music_mute` (the sound driver's fix is in), `panel_level` (the panel's level follows the weapon),
+  `boss1_dive`, `boss2_tops`, `escort`, `boss_touch`, `boss_touch_hull` (above), `music_mute` (the sound driver's fix is in), `enemy_touch` (five lives lost, one to each type),
+  `panel_level` (the panel's level follows the weapon),
   `boss_after_scene` (look at its pictures: no cutscene tiles beside the hull),
   `empty_sky` (sprites come back after a frame without any), `bossrush` (the title's, all nine). `stage5_spread` still shows 5.
   The whole suite takes about a minute, eight at a time, longest first. The scripts assert nothing: compare their
@@ -156,6 +160,7 @@
    - NORMAL and TEDDY BEAR (only measured), above all whether NORMAL charges the Hyper Sword twice against GAMMA
      PRIME in 4 minutes: about 30 to 40 seconds a charge once its guns are gone;
    - the music made again on 2026-12-22, before mastering it;
+   - flying into enemies: is the ship's box (8 x 12) fair, above all with darts diving at it?
    - on hardware, no lead note left hanging as the music changes (skip the first cutscene a dozen times or more);
    - the story's pace (a letter a frame), its four new tunes, the high score entry and the jukebox.
 2. Then milestone 6 (docs/PLAN.md): balance, a stricter emulator, PAL, a manual (the pictures are

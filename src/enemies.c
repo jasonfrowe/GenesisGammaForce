@@ -537,6 +537,32 @@ void enemies_update(u8 scroll)
     }
 }
 
+/* The ship's body, half as wide and high, for flying into an enemy: well
+ * inside its 24 x 24 pixels, but more than the 3 that a bullet has to hit. */
+#define BODY_W 4
+#define BODY_H 6
+
+volatile u8 enemy_touch;
+
+/* Call it while the targets are the enemies alone, before boss_update(). */
+bool enemies_touch(void)
+{
+    u8 x0 = (u8)(pl_bx - BODY_W), x1 = (u8)(pl_bx + BODY_W);
+    u8 y0 = (u8)(pl_by - BODY_H), y1 = (u8)(pl_by + BODY_H);
+    enemy_touch = ET_NONE;
+    const tgt_t *t = tgt;
+    for (u8 i = tgt_n; i; i--, t++) {
+        if (t->y1 > y0 && t->y0 < y1 && t->x1 > x0 && t->x0 < x1) {
+            u8 type = en[t->ref].type;
+            if (!EN_GROUND(type)) {
+                enemy_touch = type;
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
 void enemies_draw(void)
 {
     for (u8 i = 0; i < EN_N; i++)

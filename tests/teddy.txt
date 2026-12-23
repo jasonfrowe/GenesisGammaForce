@@ -1,6 +1,6 @@
 # TEDDY BEAR (down once from NORMAL): five ships, blue while armoured. Stage
-# 2's first tower strikes the ship twice, sitting still: the armour goes, then
-# the ship (pl_lives 5, 5, 4), and the next is blue again.
+# 2's first tower strikes the ship, sitting still, and the armour goes; then a
+# wasp flies into it (pl_lives 5, 5, 4, 4), and the next is blue again.
 # tools/play.sh tests/teddy.txt
 100 poke {no_cutscenes} 01
 100 poke {first_stage} 01

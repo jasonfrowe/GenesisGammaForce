@@ -1,0 +1,51 @@
+# Flying into an enemy kills: a dart, a wasp, a saucer, a gunship and a drone of
+# stage 3, each met with the ship able to be hurt for just 2 frames, clear of the
+# bullets. enemy_touch is the type it is in (ET_): 01, 07, 02, 04, 03. After
+# each, pl_lives has gone from 03 to 02 (03: it flew through).
+# tools/play.sh tests/enemy_touch.txt
+100 poke {difficulty} 00
+100 poke {no_cutscenes} 01
+100 poke {test_god} 01
+100 poke {first_stage} 02
+120 tap P1 Start
+368 poke {pl_x} 08 00
+368 poke {pl_y} 04 c0
+378 poke {pl_lives} 03
+409 peek {enemy_touch} 1
+410 poke {test_god} 00
+412 poke {test_god} 01
+413 peek {pl_lives} 1
+413 snap dart
+632 poke {pl_x} 02 80
+632 poke {pl_y} 04 c0
+642 poke {pl_lives} 03
+663 peek {enemy_touch} 1
+664 poke {test_god} 00
+666 poke {test_god} 01
+667 peek {pl_lives} 1
+667 snap wasp
+921 poke {pl_x} 04 60
+921 poke {pl_y} 04 c0
+931 poke {pl_lives} 03
+954 peek {enemy_touch} 1
+955 poke {test_god} 00
+957 poke {test_god} 01
+958 peek {pl_lives} 1
+958 snap saucer
+1240 poke {pl_x} 09 00
+1240 poke {pl_y} 04 c0
+1250 poke {pl_lives} 03
+1274 peek {enemy_touch} 1
+1275 poke {test_god} 00
+1277 poke {test_god} 01
+1278 peek {pl_lives} 1
+1278 snap gunship
+1457 poke {pl_x} 09 60
+1457 poke {pl_y} 04 c0
+1467 poke {pl_lives} 03
+1489 peek {enemy_touch} 1
+1490 poke {test_god} 00
+1492 poke {test_god} 01
+1493 peek {pl_lives} 1
+1493 snap drone
+1494 exit
